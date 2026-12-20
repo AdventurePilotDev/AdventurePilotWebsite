@@ -130,6 +130,26 @@ export default function PortalForm() {
             </select>
           </label>
 
+          {type === "model" && (
+            <div className="md-field">
+              <span className="md-field-label">Overall Rating</span>
+              <div className="stars" role="radiogroup" aria-label="Overall rating">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    type="button"
+                    key={n}
+                    className={n <= rating ? "star on" : "star"}
+                    onClick={() => setRating(n)}
+                    aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                  >
+                    ★
+                  </button>
+                ))}
+                <span className="star-count">{rating} / 5</span>
+              </div>
+            </div>
+          )}
+
           <label>
             Title
             <input
@@ -141,32 +161,40 @@ export default function PortalForm() {
 
           <div className="md-field">
             <span className="md-field-label">Tags</span>
-            <div className="tag-row">
+            <select
+              value=""
+              onChange={(e) => {
+                const t = e.target.value;
+                if (t) {
+                  setTags((prev) => (prev.includes(t) ? prev : [...prev, t]));
+                  e.target.value = "";
+                }
+              }}
+            >
+              <option value="">Add a tag…</option>
               {TAG_POOL.map((t) => (
-                <button
-                  type="button"
-                  key={t}
-                  className={tags.includes(t) ? "tag-chip on" : "tag-chip"}
-                  aria-pressed={tags.includes(t)}
-                  onClick={() => toggleTag(t)}
-                >
+                <option key={t} value={t}>
                   {t}
-                </button>
+                </option>
               ))}
-              {tags
-                .filter((t) => !TAG_POOL.includes(t))
-                .map((t) => (
+            </select>
+            {tags.length > 0 ? (
+              <div className="tag-row" aria-label="Selected tags">
+                {tags.map((t) => (
                   <button
                     type="button"
                     key={t}
                     className="tag-chip on"
                     onClick={() => toggleTag(t)}
-                    title="Remove tag"
+                    title={`Remove ${t}`}
                   >
-                    {t} ×
+                    {t} <span aria-hidden="true">×</span>
                   </button>
                 ))}
-            </div>
+              </div>
+            ) : (
+              <p className="tag-hint">No tags selected.</p>
+            )}
             <div className="custom-tag-row">
               <input
                 value={customTag}
@@ -188,20 +216,6 @@ export default function PortalForm() {
 
           {type === "model" && (
             <>
-              <div className="stars" role="radiogroup" aria-label="Star rating">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    type="button"
-                    key={n}
-                    className={n <= rating ? "star on" : "star"}
-                    onClick={() => setRating(n)}
-                    aria-label={`${n} star${n > 1 ? "s" : ""}`}
-                  >
-                    ★
-                  </button>
-                ))}
-                <span className="star-count">{rating} / 5</span>
-              </div>
               {MODEL_FIELDS.map((f) => (
                 <MarkdownField
                   key={f.key}

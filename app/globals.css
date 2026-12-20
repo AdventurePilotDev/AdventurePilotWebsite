@@ -216,6 +216,7 @@ button.tag-chip.off {
 }
 .card-tags { margin-bottom: 14px; }
 .no-matches { color: var(--ink-soft); font-size: 14px; }
+.tag-hint { font-size: 13px; color: var(--ink-soft); }
 .custom-tag-row { display: flex; gap: 8px; }
 .custom-tag-row input {
   flex: 1; font-family: var(--font-body); font-size: 14px; color: var(--ink);
