@@ -64,18 +64,39 @@ nav {
   font-family: var(--font-display); font-weight: 900;
   text-transform: uppercase; letter-spacing: 0.06em; font-size: 15px;
 }
-.nav-links { display: flex; align-items: center; gap: 28px; }
-.nav-links a {
+.nav-links { display: flex; align-items: center; gap: 12px; }
+.nav-text-links { display: flex; align-items: center; gap: 28px; }
+.nav-text-links a {
   color: var(--ink-soft); text-decoration: none; font-size: 14px;
   font-weight: 600; padding: 4px 2px; transition: color 0.2s;
 }
-.nav-links a:hover { color: var(--ink); border-bottom: 3px solid var(--gold); }
-.nav-links a.current { color: var(--ink); border-bottom: 3px solid var(--gold); }
+.nav-text-links a:hover { color: var(--ink); border-bottom: 3px solid var(--gold); }
+.nav-text-links a.current { color: var(--ink); border-bottom: 3px solid var(--gold); }
 .nav-links a.cta {
-  color: var(--ink); border: 2px solid var(--ink); border-radius: 6px;
+  color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none;
+  border: 2px solid var(--ink); border-radius: 6px;
   padding: 7px 16px; transition: box-shadow 0.2s, transform 0.2s;
 }
 .nav-links a.cta:hover { box-shadow: 4px 4px 0 var(--gold); transform: translate(-1px, -1px); border-bottom: 2px solid var(--ink); }
+
+/* icon chip (Discord) — same shell as the GitHub cta, square */
+.nav-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 6px;
+  color: var(--ink); background: #fff; text-decoration: none;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.nav-icon:hover { box-shadow: 3px 3px 0 var(--gold); transform: translate(-1px, -1px); }
+.nav-icon svg { width: 18px; height: 18px; }
+
+/* burger — mobile only */
+.nav-burger {
+  display: none; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink);
+}
+.nav-burger svg { width: 18px; height: 18px; }
+.nav-menu { display: none; }
 
 /* ---------- hero ---------- */
 main > header {
@@ -440,7 +461,22 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   .hero-grid { grid-template-columns: 1fr; }
   .hero-logo-wrap { display: none; }
   .cards { grid-template-columns: 1fr; }
-  .nav-links a:not(.cta) { display: none; }
+  .nav-text-links { display: none; }
+  .nav-burger { display: inline-flex; }
+  .nav-menu {
+    display: flex; flex-direction: column; gap: 2px;
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--paper); border-bottom: 2px solid var(--ink);
+    padding: 10px 24px 18px;
+  }
+  .nav-menu a {
+    padding: 10px 4px; font-size: 16px; font-weight: 600;
+    color: var(--ink-soft); text-decoration: none;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-menu a:hover, .nav-menu a.current {
+    color: var(--ink); border-bottom-color: var(--gold);
+  }
 }
 /* ---------- portal editor layout ---------- */
 .portal-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 26px; align-items: start; }
