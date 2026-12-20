@@ -217,11 +217,25 @@ button.tag-chip.off {
 .card-tags { margin-bottom: 14px; }
 .no-matches { color: var(--ink-soft); font-size: 14px; }
 .tag-hint { font-size: 13px; color: var(--ink-soft); }
-.custom-tag-row { display: flex; gap: 8px; }
-.custom-tag-row input {
-  flex: 1; font-family: var(--font-body); font-size: 14px; color: var(--ink);
-  background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 12px;
+.custom-tag-row {
+  display: flex; align-items: stretch;
+  background: #fff; border: 2px solid var(--ink); border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--ink); overflow: hidden;
 }
+.custom-tag-row:focus-within { box-shadow: 4px 4px 0 var(--gold); }
+.custom-tag-row input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font-family: var(--font-body); font-size: 14px; color: var(--ink);
+  padding: 10px 12px;
+}
+.custom-tag-row button {
+  border: none; border-left: 2px solid var(--ink); cursor: pointer;
+  background: var(--ink); color: var(--gold);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; padding: 0 16px;
+  transition: background 0.15s, color 0.15s;
+}
+.custom-tag-row button:hover { background: var(--gold); color: var(--ink); }
 .models-more { margin-top: 28px; }
 .models-more a {
   color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none;

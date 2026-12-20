@@ -208,7 +208,7 @@ export default function PortalForm() {
                 placeholder="Custom tag…"
                 maxLength={40}
               />
-              <button type="button" className="md-btn" onClick={addCustomTag}>
+              <button type="button" onClick={addCustomTag}>
                 Add
               </button>
             </div>
