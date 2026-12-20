@@ -436,7 +436,7 @@ main.detail .back-link-row { margin-top: 42px; }
    a small padding-bottom keeps a little air without collapsing */
 .review-section .md-body > :last-child {
   margin-bottom: 0;
-  padding-bottom: 6px;
+  padding-bottom: 10px;
 }
 .card-stars {
   font-size: 16px; color: var(--gold); letter-spacing: 1px; margin-bottom: 8px;
