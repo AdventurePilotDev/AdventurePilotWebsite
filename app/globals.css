@@ -33,6 +33,19 @@ body {
 main { flex: 1; }
 .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
+/* ---------- scrollbars: ink rail, gold thumb ---------- */
+* {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: var(--gold) var(--ink);
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: var(--ink); }
+*::-webkit-scrollbar-thumb {
+  background: var(--gold); border-radius: 6px;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--gold-deep); }
+*::-webkit-scrollbar-corner { background: var(--ink); }
+
 /* ---------- nav ---------- */
 nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
