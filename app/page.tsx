@@ -1,6 +1,7 @@
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "./components/EmptyState";
+import CardAuthor from "./components/CardAuthor";
 
 export default function Home() {
   const models = getEntries("models").slice(0, 3);
@@ -80,6 +81,7 @@ export default function Home() {
                       </div>
                     )}
                     <p>{m.excerpt}</p>
+                    <CardAuthor author={m.author} />
                     <span className="meta">MODEL · {m.date || "LOREM"}</span>
                   </a>
                 ))}
@@ -125,12 +127,17 @@ export default function Home() {
           ) : (
             <div className="cards">
               {posts.map((p) => (
-                <article className="card reveal" key={p.slug}>
+                <a
+                  className="card reveal"
+                  href={`/blog/${p.slug}`}
+                  key={p.slug}
+                >
                   <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
                   <h3>{p.title}</h3>
                   <p>{p.excerpt}</p>
+                  <CardAuthor author={p.author} />
                   <span className="meta">POST · {p.date || "LOREM"}</span>
-                </article>
+                </a>
               ))}
             </div>
           )}

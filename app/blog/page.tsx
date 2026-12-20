@@ -1,5 +1,6 @@
 import { getEntries } from "@/lib/content";
 import RoadClosed from "../components/RoadClosed";
+import CardAuthor from "../components/CardAuthor";
 
 export default function Blog() {
   const posts = getEntries("blog");
@@ -24,6 +25,7 @@ export default function Blog() {
                 />
                 <h3>{p.title}</h3>
                 <p>{p.excerpt}</p>
+                <CardAuthor author={p.author} />
                 <span className="meta">POST · {p.date || "LOREM"}</span>
               </a>
             ))}

@@ -1,6 +1,7 @@
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "../components/EmptyState";
+import CardAuthor from "../components/CardAuthor";
 
 export default function Models() {
   const entries = getEntries("models");
@@ -48,6 +49,7 @@ export default function Models() {
                     </div>
                   )}
                   <p>{m.excerpt}</p>
+                  <CardAuthor author={m.author} />
                   <span className="meta">MODEL · {m.date || "LOREM"}</span>
                 </a>
               ))}
