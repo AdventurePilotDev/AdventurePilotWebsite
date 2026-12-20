@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
 import { getEntrySlugs } from "@/lib/content";
+import { mdToHtml } from "@/lib/review";
 
 export function generateStaticParams() {
   return getEntrySlugs("blog").map((slug) => ({ slug }));
@@ -30,9 +30,14 @@ export default async function BlogPost({
       </header>
       <section>
         <div className="container" style={{ maxWidth: 760 }}>
-          <MDXRemote source={content} />
-          <p style={{ marginTop: 48 }}>
-            <a href="/blog">← All posts</a>
+          <div
+            className="md-body"
+            dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
+          />
+          <p className="back-link-row">
+            <a className="back-link" href="/blog">
+              ← All posts
+            </a>
           </p>
         </div>
       </section>

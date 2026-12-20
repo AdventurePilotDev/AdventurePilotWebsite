@@ -1,5 +1,6 @@
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
+import EmptyState from "../components/EmptyState";
 
 export default function Models() {
   const entries = getEntries("models");
@@ -21,16 +22,37 @@ export default function Models() {
 
       <section>
         <div className="container">
-          <div className="cards">
-            {entries.map((m) => (
-              <article className="card reveal" key={m.slug}>
-                <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
-                <h3>{m.title}</h3>
-                <p>{m.excerpt}</p>
-                <span className="meta">MODEL · {m.date || "LOREM"}</span>
-              </article>
-            ))}
-          </div>
+          {entries.length === 0 ? (
+            <EmptyState
+              heading={COPY.BLOG_EMPTY_HEADING}
+              body="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+              linkHref="/contribute"
+              linkLabel="Contribute a review →"
+            />
+          ) : (
+            <div className="cards">
+              {entries.map((m) => (
+                <a
+                  className="card reveal"
+                  href={`/models/${m.slug}`}
+                  key={m.slug}
+                >
+                  <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
+                  <h3>{m.title}</h3>
+                  {typeof m.rating === "number" && (
+                    <div className="card-stars">
+                      {"★".repeat(m.rating)}
+                      <span className="star-off">
+                        {"★".repeat(5 - m.rating)}
+                      </span>
+                    </div>
+                  )}
+                  <p>{m.excerpt}</p>
+                  <span className="meta">MODEL · {m.date || "LOREM"}</span>
+                </a>
+              ))}
+            </div>
+          )}
           <div className="disclaimer-block reveal">
             <p>{COPY.DISCLAIMER_FULL}</p>
           </div>

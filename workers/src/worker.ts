@@ -176,18 +176,33 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   const token = parseCookies(request.headers.get("cookie")).portal_token;
   if (!token) return json({ ok: false, error: "login" }, 401);
 
-  let input: { type?: string; title?: string; body?: string };
+  let input: {
+    type?: string;
+    title?: string;
+    body?: string;
+    rating?: number;
+    lateral?: string;
+    longitudinal?: string;
+    traffic?: string;
+    summary?: string;
+  };
   try {
     input = await request.json();
   } catch {
     return json({ ok: false, error: "Bad request" }, 400);
   }
-  const kind = input.type === "blog" ? "blog" : input.type === "model" ? "models" : null;
+  const isModel = input.type === "model";
+  const kind = isModel ? "models" : input.type === "blog" ? "blog" : null;
   const title = (input.title ?? "").trim();
   const body = (input.body ?? "").trim();
-  if (!kind || !title || !body) {
-    return json({ ok: false, error: "type, title and body are required" }, 400);
+  const summary = (input.summary ?? "").trim();
+  if (!kind || !title || (!isModel && !body) || (isModel && !summary)) {
+    return json({ ok: false, error: "type, title and content are required" }, 400);
   }
+  const rating =
+    typeof input.rating === "number" && input.rating >= 0 && input.rating <= 5
+      ? Math.round(input.rating)
+      : null;
 
   const me = (await (await gh("/user", token)).json()) as { login?: string };
   if (!me.login) return json({ ok: false, error: "Session expired, sign in again" }, 401);
@@ -210,18 +225,30 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   });
   if (!refRes.ok) return json({ ok: false, error: "Branch creation failed" }, 502);
 
-  // write the MDX file on the branch
-  const excerpt = body.split("\n").find((l) => l.trim())?.slice(0, 140) ?? "";
-  const mdx = [
-    "---",
+  // write the MDX file on the branch (structured frontmatter for models)
+  const excerpt =
+    (isModel ? summary : body).split("\n").find((l) => l.trim())?.slice(0, 140) ??
+    "";
+  const fm: string[] = [
     `title: ${title}`,
     `date: ${new Date().toISOString().slice(0, 10)}`,
     `excerpt: ${excerpt}`,
-    "---",
-    "",
-    body,
-    "",
-  ].join("\n");
+    ...(isModel && rating !== null ? [`rating: ${rating}`] : []),
+    ...(isModel
+      ? [
+          (input.lateral ?? "").trim() &&
+            `lateral: ${JSON.stringify((input.lateral ?? "").trim())}`,
+          (input.longitudinal ?? "").trim() &&
+            `longitudinal: ${JSON.stringify((input.longitudinal ?? "").trim())}`,
+          (input.traffic ?? "").trim() &&
+            `traffic: ${JSON.stringify((input.traffic ?? "").trim())}`,
+          summary && `summary: ${JSON.stringify(summary)}`,
+        ].filter(Boolean)
+      : []),
+  ];
+  const mdx = isModel
+    ? ["---", ...fm, "---", ""].join("\n")
+    : ["---", ...fm, "---", "", body, ""].join("\n");
   const filePath = `content/${kind}/${slug}.mdx`;
   const existing = await gh(
     `/repos/${me.login}/AdventurePilotWebsite/contents/${filePath}?ref=${branch}`,
@@ -268,6 +295,13 @@ export default {
       });
     }
     if (url.pathname === "/api/portal/login") return portalLogin(request, env);
+    if (url.pathname === "/api/portal/session") {
+      const token = parseCookies(request.headers.get("cookie")).portal_token;
+      if (!token) return json({ ok: false });
+      const me = (await (await gh("/user", token)).json()) as { login?: string };
+      if (!me.login) return json({ ok: false });
+      return json({ ok: true, login: me.login });
+    }
     if (url.pathname === "/api/portal/callback") return portalCallback(request, env);
     if (url.pathname === "/api/portal/submit" && request.method === "POST") {
       return portalSubmit(request, env);

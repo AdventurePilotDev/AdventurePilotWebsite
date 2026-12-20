@@ -1,8 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 export default function RevealScript() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) =>
@@ -14,8 +17,11 @@ export default function RevealScript() {
         }),
       { threshold: 0.15 }
     );
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    // Re-arm on every client-side navigation: the layout persists, so the
+    // initial effect only ever sees the first page's .reveal nodes.
+    document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
+
   return null;
 }

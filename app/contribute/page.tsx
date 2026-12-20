@@ -7,17 +7,12 @@ export default function Contribute() {
         <div className="container">
           <span className="kicker">Contribute</span>
           <h1>
-            Share a <span className="swipe">model review</span>
+            Share <span className="swipe">your voice</span>
           </h1>
-          <p className="hero-sub" style={{ margin: "26px 0 0" }}>
-            AdventurePilot contributors have spent countless hours driving
-            different models. Their experiences can help inform what might work
-            best for you.
-          </p>
         </div>
       </header>
       <section style={{ paddingTop: 24 }}>
-        <div className="container" style={{ maxWidth: 760 }}>
+        <div className="container">
           <PortalForm />
         </div>
       </section>
