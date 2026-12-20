@@ -4,7 +4,11 @@ import EmptyState from "./components/EmptyState";
 import EntryCard from "./components/EntryCard";
 
 export default function Home() {
-  const models = getEntries("models").slice(0, 3);
+  // The "works best" teaser shows only highly-rated models (4 stars and up);
+  // unrated or sub-4 entries don't belong under that claim.
+  const models = getEntries("models")
+    .filter((m) => typeof m.rating === "number" && m.rating >= 4)
+    .slice(0, 3);
   const posts = getEntries("blog").slice(0, 3);
   return (
     <main>

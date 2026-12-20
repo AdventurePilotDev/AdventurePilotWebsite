@@ -13,6 +13,9 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 - **Primary CTA:** Getting Started → /getting-started
 - **Secondary CTA:** What models should I use? → /models
 - **Models teaser heading (home):** Models that work best with AdventurePilot
+  - Teaser shows **4-star-and-up** models only (owner's rule — the section
+    claims "works best", so sub-4 models don't belong there); 3 most recent
+    qualify, empty-state fallback when none do.
 - **Models page h1:** Models are the driving agents behind AdventurePilot
 - **Semantics:** "Models" = the driving models (agents) behind AdventurePilot,
   not vehicle models. Only one vehicle make is officially supported; its name
