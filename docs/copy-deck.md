@@ -60,7 +60,8 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 - **Sub:** Join the AdventurePilot Discord to chat with other users, share your
   experiences, or report bugs. *(owner-provided)*
 - **CTA:** AdventurePilot on Discord → https://discord.gg/eDteBxbte8
-- **Nav GitHub link:** https://github.com/AdventurePilotDev/AdventurePilotWebsite
+- **Nav GitHub link:** https://github.com/AdventurePilotDev/AdventurePilot
+  *(the fork repo itself, not the website repo)*
 
 ## Empty states & road-closed bodies
 

@@ -15,7 +15,7 @@ export const COPY = {
     "Join the AdventurePilot Discord to chat with other users, share your experiences, or report bugs.",
   DISCORD_CTA: "AdventurePilot on Discord",
   DISCORD_URL: "https://discord.gg/eDteBxbte8",
-  GITHUB_URL: "https://github.com/AdventurePilotDev/AdventurePilotWebsite",
+  GITHUB_URL: "https://github.com/AdventurePilotDev/AdventurePilot",
   MODELS_INTRO:
     "Finding the right model can be hard. AdventurePilot contributors have spent countless hours driving different models. Their experiences can help inform what might work best for you, but we always encourage you to explore!",
   GS_INTRO:
