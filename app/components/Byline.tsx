@@ -20,9 +20,16 @@ export default function Byline({
   return (
     <p className="byline">
       {author && (
-        <>
+        <span className="byline-author">
+          <img
+            className="byline-avatar"
+            src={`https://github.com/${author}.png?size=64`}
+            alt=""
+            width={24}
+            height={24}
+          />
           By <strong>@{author}</strong>
-        </>
+        </span>
       )}
       {author && formatted && <span className="byline-sep"> · </span>}
       {formatted && <time>{formatted}</time>}
