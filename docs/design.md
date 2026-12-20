@@ -63,13 +63,13 @@ may override `header`/`section` padding inline; new pages inherit it automatical
 | --- | --- | --- |
 | `--pad-head-top` | 130px | every page header top (fixed nav is 66px + 64px clearance) |
 | `--pad-head-bottom` | 44px | below the page title block |
-| `--pad-section-top` | 48px | above section content |
+| `--pad-section-top` | 19.2px | above section content |
 | `--pad-section-bottom` | 92px | before the footer |
 
 - Standard pages (home, models, blog, getting-started, contribute): header bottom
-  + section top = 92px between title block and content. Stacked home sections are
-  separated by 140px (92 + 48).
+  + section top ≈ 63px between title block and content. Stacked home sections are
+  separated by ≈ 111px (92 + 19.2).
 - Detail pages (`main.detail`): the one sanctioned override — article hierarchy is
-  intentionally tighter (header bottom 12px, section top 36px = 48px gap). Header
-  top and section bottom stay on the shared tokens.
+  intentionally tighter (header bottom 12px, section top = 75% of the token ≈ 14px,
+  ≈ 26px gap). Header top and section bottom stay on the shared tokens.
 - Road-closed pages are standalone centered layouts (`main.rc-main`) and exempt.
