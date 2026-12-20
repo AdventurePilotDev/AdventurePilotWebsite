@@ -35,6 +35,14 @@ export default function Models() {
                 <article className="card reveal" key={m.slug}>
                   <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
                   <h3>{m.title}</h3>
+                  {typeof m.rating === "number" && (
+                    <div className="card-stars">
+                      {"★".repeat(m.rating)}
+                      <span className="star-off">
+                        {"★".repeat(5 - m.rating)}
+                      </span>
+                    </div>
+                  )}
                   <p>{m.excerpt}</p>
                   <span className="meta">MODEL · {m.date || "LOREM"}</span>
                 </article>

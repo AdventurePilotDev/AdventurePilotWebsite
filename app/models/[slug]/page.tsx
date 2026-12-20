@@ -2,12 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
 import { getEntrySlugs } from "@/lib/content";
+import { mdToHtml } from "@/lib/review";
+import ReviewView from "../../components/ReviewView";
 
 export function generateStaticParams() {
   return getEntrySlugs("models").map((slug) => ({ slug }));
 }
+
+const FIELD_LABELS: [string, string][] = [
+  ["lateral", "Lateral performance (steering)"],
+  [
+    "longitudinal",
+    "Longitudinal performance (acceleration, braking, maintaining speed, cut-in performance)",
+  ],
+  ["traffic", "Traffic light and stop sign handling"],
+  ["summary", "Summary"],
+];
 
 export default async function ModelPage({
   params,
@@ -20,6 +31,10 @@ export default async function ModelPage({
 
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
 
+  const structured = FIELD_LABELS.some(
+    ([k]) => typeof data[k] === "string" && (data[k] as string).trim() !== ""
+  );
+
   return (
     <main>
       <header>
@@ -30,7 +45,20 @@ export default async function ModelPage({
       </header>
       <section>
         <div className="container" style={{ maxWidth: 760 }}>
-          <MDXRemote source={content} />
+          {structured ? (
+            <ReviewView
+              rating={typeof data.rating === "number" ? data.rating : null}
+              sections={FIELD_LABELS.map(([k, label]) => ({
+                label,
+                md: String(data[k] ?? ""),
+              }))}
+            />
+          ) : (
+            <div
+              className="md-body"
+              dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
+            />
+          )}
           <p style={{ marginTop: 48 }}>
             <a href="/models">← All models</a>
           </p>

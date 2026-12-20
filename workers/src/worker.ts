@@ -225,32 +225,30 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   });
   if (!refRes.ok) return json({ ok: false, error: "Branch creation failed" }, 502);
 
-  // write the MDX file on the branch
-  const sections = isModel
-    ? [
-        (input.lateral ?? "").trim() &&
-          `**Lateral performance (steering):** ${(input.lateral ?? "").trim()}`,
-        (input.longitudinal ?? "").trim() &&
-          `**Longitudinal performance (acceleration, braking, maintaining speed, cut-in performance):** ${(input.longitudinal ?? "").trim()}`,
-        (input.traffic ?? "").trim() &&
-          `**Traffic light and stop sign handling:** ${(input.traffic ?? "").trim()}`,
-        summary && `## Summary\n\n${summary}`,
-      ].filter(Boolean)
-    : [body];
+  // write the MDX file on the branch (structured frontmatter for models)
   const excerpt =
     (isModel ? summary : body).split("\n").find((l) => l.trim())?.slice(0, 140) ??
     "";
-  const mdx = [
-    "---",
+  const fm: string[] = [
     `title: ${title}`,
     `date: ${new Date().toISOString().slice(0, 10)}`,
     `excerpt: ${excerpt}`,
-    ...(rating !== null ? [`rating: ${rating}`] : []),
-    "---",
-    "",
-    ...sections,
-    "",
-  ].join("\n");
+    ...(isModel && rating !== null ? [`rating: ${rating}`] : []),
+    ...(isModel
+      ? [
+          (input.lateral ?? "").trim() &&
+            `lateral: ${JSON.stringify((input.lateral ?? "").trim())}`,
+          (input.longitudinal ?? "").trim() &&
+            `longitudinal: ${JSON.stringify((input.longitudinal ?? "").trim())}`,
+          (input.traffic ?? "").trim() &&
+            `traffic: ${JSON.stringify((input.traffic ?? "").trim())}`,
+          summary && `summary: ${JSON.stringify(summary)}`,
+        ].filter(Boolean)
+      : []),
+  ];
+  const mdx = isModel
+    ? ["---", ...fm, "---", ""].join("\n")
+    : ["---", ...fm, "---", "", body, ""].join("\n");
   const filePath = `content/${kind}/${slug}.mdx`;
   const existing = await gh(
     `/repos/${me.login}/AdventurePilotWebsite/contents/${filePath}?ref=${branch}`,

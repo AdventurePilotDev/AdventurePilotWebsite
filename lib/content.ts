@@ -7,6 +7,7 @@ export type Entry = {
   title: string;
   date: string;
   excerpt: string;
+  rating?: number;
 };
 
 function contentDir(kind: string): string {
@@ -39,6 +40,7 @@ export function getEntries(kind: "models" | "blog"): Entry[] {
             ? data.date.toISOString().slice(0, 10)
             : String(data.date ?? ""),
         excerpt: String(data.excerpt ?? content.trim().slice(0, 140)),
+        rating: typeof data.rating === "number" ? data.rating : undefined,
       };
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));
