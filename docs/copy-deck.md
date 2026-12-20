@@ -69,6 +69,8 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 
 ## Legal (disclaimer)
 
+- **Footer copyright:** © 2026 · AdventurePilot *(owner-set)*
+
 - **Short (footer, all pages):** AdventurePilot is alpha software, provided
   as-is with no warranty. Not affiliated with comma.ai, sunnypilot, or any
   automaker.

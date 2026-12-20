@@ -22,7 +22,7 @@ export default function Footer() {
             GitHub
           </a>
         </div>
-        <span className="copy">© 2026 · Lorem ipsum</span>
+        <span className="copy">© 2026 · AdventurePilot</span>
       </div>
       <div className="container">
         <p className="disclaimer">{COPY.DISCLAIMER_SHORT}</p>
