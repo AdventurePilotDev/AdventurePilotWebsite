@@ -40,12 +40,16 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
   easy.
 - **Branch presentation:** dev is the featured/preferred line (flashy
   treatment, "1.0" tag); stg and rel are the conservative options.
+- **Install instruction:** Enter the branch path in comma's Install custom
+  software flow. *(owner-provided)*
   - **DEV (featured):** The preferred latest line. Stable enough for most, with
-    the latest bug fixes and enhancements. *(drafted from owner notes — review)*
+    the latest bug fixes and enhancements. Path: `adventurepilotdev/dev`
+    *(drafted from owner notes — review)*
   - **STG:** Up-to-date and stable — reasonably current for those sensitive to
-    change. *(drafted — review)*
+    change. Path: `adventurepilotdev/stg` (Angle: `adventurepilotdev/stg-a`,
+    going away early 2027) *(drafted — review)*
   - **REL:** The most stable line, updated less often; misses out on a lot of
-    the latest work. *(drafted — review)*
+    the latest work. Path: `adventurepilotdev/rel` *(drafted — review)*
 
 ## Blog / Shop
 
