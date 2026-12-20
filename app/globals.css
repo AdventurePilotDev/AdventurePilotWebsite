@@ -451,7 +451,7 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
 }
 .md-btn:hover { box-shadow: 3px 3px 0 var(--gold-deep); }
-.emoji-wrap { position: relative; }
+.emoji-wrap { position: relative; display: flex; }
 .emoji-pop {
   position: absolute; top: 110%; left: 0; z-index: 50;
   display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;

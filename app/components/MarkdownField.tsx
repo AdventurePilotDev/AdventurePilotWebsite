@@ -91,7 +91,7 @@ export default function MarkdownField({
             title="Emoji"
             onClick={() => setEmojiOpen((o) => !o)}
           >
-            ☺
+            😀
           </button>
           {emojiOpen && (
             <div className="emoji-pop">
