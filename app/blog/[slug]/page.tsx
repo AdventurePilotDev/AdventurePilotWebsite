@@ -7,7 +7,12 @@ import { mdToHtml } from "@/lib/review";
 import Byline from "../../components/Byline";
 
 export function generateStaticParams() {
-  return getEntrySlugs("blog").map((slug) => ({ slug }));
+  const slugs = getEntrySlugs("blog");
+  // Next's export mode errors on an empty params array; emit one sentinel
+  // (the page 404s it) so an empty collection still builds.
+  return slugs.length > 0
+    ? slugs.map((slug) => ({ slug }))
+    : [{ slug: "placeholder" }];
 }
 
 export default async function BlogPost({
