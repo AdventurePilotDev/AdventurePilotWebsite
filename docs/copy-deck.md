@@ -1,0 +1,73 @@
+# Copy Deck
+
+Finalized copy for the site. Prototypes and the build use these strings.
+Rules: no invented copy outside this deck; vehicle/brand names appear only as
+compatibility facts under the disclaimer; lorem ipsum for anything not here.
+
+## Home
+
+- **Hero headline:** Experience Openpilot 1.0 with AdventurePilot
+  - Fact anchor: the dev branch is currently equivalent to openpilot 1.0.
+- **Hero sub:** AdventurePilot has been carefully crafted and tuned to optimize
+  your Openpilot experience with your favorite adventure vehicle.
+- **Primary CTA:** Getting Started → /getting-started
+- **Secondary CTA:** What models should I use? → /models
+- **Models teaser heading (home):** Models that work best with AdventurePilot
+- **Models page h1:** Models are the driving agents behind AdventurePilot
+- **Semantics:** "Models" = the driving models (agents) behind AdventurePilot,
+  not vehicle models. Only one vehicle make is officially supported; its name
+  is implied, never stated.
+- **Concept 2 hero sticker:** End to End for All
+- **Getting Started strip line:** Learn more about how to start using
+  AdventurePilot. Click "Getting Started" to begin your new adventure.
+- **Blog section heading (home):** Latest Blog Posts
+- **Blog empty state (no posts yet):** "This road isn't ready for you yet." +
+  lorem sub + link; replaced by the post list once posts exist.
+
+## Models (/models)
+
+- **Page intro:** Finding the right model can be hard. AdventurePilot
+  contributors have spent countless hours driving different models. Their
+  experiences can help inform what might work best for you, but we always
+  encourage you to explore!
+- Catalog entries use factual compatibility naming (brand/model/year as data)
+  under the not-affiliated disclaimer.
+
+## Getting Started (/getting-started)
+
+- **Page h1:** Ready to start a new adventure?
+- **Page intro:** Getting AdventurePilot onto your Comma 3x or Comma 4 is super
+  easy.
+- **Branch presentation:** dev is the featured/preferred line (flashy
+  treatment, "1.0" tag); stg and rel are the conservative options.
+  - **DEV (featured):** The preferred latest line. Stable enough for most, with
+    the latest bug fixes and enhancements. *(drafted from owner notes — review)*
+  - **STG:** Up-to-date and stable — reasonably current for those sensitive to
+    change. *(drafted — review)*
+  - **REL:** The most stable line, updated less often; misses out on a lot of
+    the latest work. *(drafted — review)*
+
+## Blog / Shop
+
+- Both ship as generic ROAD CLOSED under-construction pages (barricade-stripe
+  signage treatment). Real copy to be workshopped when the sections ship.
+
+## Legal (disclaimer)
+
+- **Short (footer, all pages):** AdventurePilot is alpha software, provided
+  as-is with no warranty. Not affiliated with comma.ai, sunnypilot, or any
+  automaker.
+- **Full (Models, Getting Started, footer expand):** AdventurePilot is an
+  independent fork of sunnypilot, which is itself a fork of openpilot by
+  comma.ai. It is alpha software: provided as-is, with no warranty, for
+  research purposes, and is not a product. You are responsible for complying
+  with local laws and for the safe operation of your vehicle. AdventurePilot is
+  not affiliated with or endorsed by comma.ai, sunnypilot, or any automaker;
+  vehicle names appear only as compatibility facts.
+
+## Open items
+
+- House style for "openpilot"/"Openpilot"/"comma 3X"/"Comma 3x" capitalization:
+  pick one form and enforce site-wide.
+- Branch card copy above is drafted from owner notes; owner reviews in prototype.
+- Blog/shop real copy pending section launch.

@@ -1,0 +1,36 @@
+// Single source of truth for site copy — mirrors docs/copy-deck.md.
+export const COPY = {
+  HERO_STICKER: "End to End for All",
+  HERO_SUB:
+    "AdventurePilot has been carefully crafted and tuned to optimize your Openpilot experience with your favorite adventure vehicle.",
+  CTA_PRIMARY: "Getting Started",
+  CTA_SECONDARY: "What models should I use?",
+  MODELS_TEASER_HEADING: "Models that work best with AdventurePilot",
+  GS_STRIP_LINE:
+    'Learn more about how to start using AdventurePilot. Click "Getting Started" to begin your new adventure.',
+  BLOG_HEADING: "Latest Blog Posts",
+  BLOG_EMPTY_HEADING: "This road isn't ready for you yet.",
+  MODELS_INTRO:
+    "Finding the right model can be hard. AdventurePilot contributors have spent countless hours driving different models. Their experiences can help inform what might work best for you, but we always encourage you to explore!",
+  GS_INTRO:
+    "Getting AdventurePilot onto your Comma 3x or Comma 4 is super easy.",
+  BRANCH_DEV: {
+    heading: "The preferred latest line",
+    body: "Stable enough for most, with the latest bug fixes and enhancements.",
+    meta: "BRANCH · DEV · OPENPILOT 1.0",
+  },
+  BRANCH_STG: {
+    heading: "Up-to-date and stable",
+    body: "Reasonably current for those sensitive to change.",
+    meta: "BRANCH · STG",
+  },
+  BRANCH_REL: {
+    heading: "The most stable line",
+    body: "Updated less often — and misses out on a lot of the latest work.",
+    meta: "BRANCH · REL",
+  },
+  DISCLAIMER_SHORT:
+    "AdventurePilot is alpha software, provided as-is with no warranty. Not affiliated with comma.ai, sunnypilot, or any automaker.",
+  DISCLAIMER_FULL:
+    "AdventurePilot is an independent fork of sunnypilot, which is itself a fork of openpilot by comma.ai. It is alpha software: provided as-is, with no warranty, for research purposes, and is not a product. You are responsible for complying with local laws and for the safe operation of your vehicle. AdventurePilot is not affiliated with or endorsed by comma.ai, sunnypilot, or any automaker; vehicle names appear only as compatibility facts.",
+} as const;

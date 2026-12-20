@@ -1,0 +1,41 @@
+# Architecture
+
+## Recommendation: static-first React, REST only where dynamic
+
+- **Frontend:** Next.js (React, App Router) with static generation / ISR.
+  - Visibility is goal #1, and SEO + Core Web Vitals favor pre-rendered pages over a
+    client-rendered SPA fetching a REST API. Static-first wins both without extra work.
+- **API:** Next.js route handlers for the few dynamic pieces (newsletter signups,
+  Stripe webhooks, order lookup). No standalone API server needed at this scale.
+- **Content:** MDX files in-repo for blog + Rivian reviews (git-based workflow,
+  zero CMS attack surface, trivial to back up and review).
+- **Merch:** Stripe-hosted Checkout (Buy Buttons / Payment Links). Never build custom
+  checkout: offloads PCI scope and removes the biggest security liability.
+- **Styling:** Tailwind CSS with design tokens derived from the logo (see design.md).
+- **Hosting:** CDN/edge (Vercel or Cloudflare Pages) for cache-first delivery.
+
+## Why not Rust-first
+
+- Rust (Axum) is a great fit for high-throughput APIs, but a marketing/blog/merch site
+  is I/O- and content-bound, not compute-bound. A Rust backend here adds a second
+  deployment and forces client-side rendering (or a second prerender pipeline) for no
+  measurable gain.
+- Keep it as a phase-2 option: if AdventurePilot grows dynamic features (telemetry
+  dashboards, leaderboards, fleet APIs), add a small Axum service beside the site.
+  The headless-friendly structure above makes that swap clean.
+- If Rust-from-day-one is still desired: Axum REST API + Next.js frontend is viable,
+  accept the extra ops and the SEO care (prerendering) it demands.
+
+## Performance checklist
+
+- Static generation for all marketing/blog pages; ISR only where content changes live.
+- Self-hosted fonts via `next/font` (subset, `font-display: swap`).
+- Optimized images (next/image), zero-JS pages where possible (React Server Components).
+- Edge/CDN caching, long cache TTLs for hashed assets.
+
+## Security checklist
+
+- Stripe-hosted checkout (no card data touches us).
+- Static pages = minimal attack surface; dynamic routes limited and validated.
+- Security headers (CSP, HSTS, X-Content-Type-Options), webhook signature verification.
+- Least-privilege secrets; automated dependency auditing (Dependabot/Renovate + audit).

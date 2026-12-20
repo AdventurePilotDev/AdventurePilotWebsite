@@ -1,0 +1,33 @@
+{
+  "expression": "true",
+  "actions": [
+    {
+      "id": "set_headers",
+      "action": "set",
+      "from_value": {
+        "response_headers": [
+          {
+            "name": "content-security-policy",
+            "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'self' blob:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          },
+          {
+            "name": "x-content-type-options",
+            "value": "nosniff"
+          },
+          {
+            "name": "x-frame-options",
+            "value": "DENY"
+          },
+          {
+            "name": "referrer-policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "name": "strict-transport-security",
+            "value": "max-age=31536000; includeSubDomains"
+          }
+        ]
+      }
+    }
+  ]
+}
