@@ -382,7 +382,7 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
 }
 .star-off { color: rgba(16, 16, 19, 0.2); text-shadow: none; }
-.review-section { margin-bottom: 22px; }
+.review-section { margin-bottom: 11px; }
 .review-section h4 {
   font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
   font-size: 14px; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 8px;
@@ -392,7 +392,7 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
 main.detail header { padding: 118px 0 10px; }
 main.detail section { padding: 26px 0 84px; }
 main.detail .review-stars { margin-bottom: 14px; }
-main.detail .review-section { margin-bottom: 15px; }
+main.detail .review-section { margin-bottom: 7.5px; }
 main.detail .back-link-row { margin-top: 42px; }
 .md-body p { margin: 0 0 12px; }
 .md-body ul, .md-body ol { margin: 0 0 12px; padding-left: 22px; }

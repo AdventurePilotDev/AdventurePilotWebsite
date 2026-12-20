@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/emit-security-headers.mjs"
+    "postbuild": "node scripts/emit-security-headers.mjs",
+    "deploy": "git pull --rebase && next build && npx wrangler deploy"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
