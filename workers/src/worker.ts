@@ -230,9 +230,10 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     (isModel ? summary : body).split("\n").find((l) => l.trim())?.slice(0, 140) ??
     "";
   const fm: string[] = [
-    `title: ${title}`,
+    `title: ${JSON.stringify(title)}`,
     `date: ${new Date().toISOString().slice(0, 10)}`,
-    `excerpt: ${excerpt}`,
+    `author: ${me.login}`,
+    `excerpt: ${JSON.stringify(excerpt)}`,
     ...(isModel && rating !== null ? [`rating: ${rating}`] : []),
     ...(isModel
       ? [

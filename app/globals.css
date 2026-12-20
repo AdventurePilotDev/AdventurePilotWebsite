@@ -394,6 +394,15 @@ main.detail section { padding: 26px 0 84px; }
 main.detail .review-stars { margin-bottom: 14px; }
 main.detail .review-section { margin-bottom: 7.5px; }
 main.detail .back-link-row { margin-top: 42px; }
+
+/* editorial byline */
+.byline {
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+  margin-top: 20px;
+}
+.byline strong { color: var(--ink); }
+.byline-sep { color: var(--gold); margin: 0 4px; }
 .md-body p { margin: 0 0 12px; }
 .md-body ul, .md-body ol { margin: 0 0 12px; padding-left: 22px; }
 .md-body a { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--gold); text-decoration: none; }

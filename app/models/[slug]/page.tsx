@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getEntrySlugs } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
 import ReviewView from "../../components/ReviewView";
+import Byline from "../../components/Byline";
 
 export function generateStaticParams() {
   return getEntrySlugs("models").map((slug) => ({ slug }));
@@ -41,6 +42,10 @@ export default async function ModelPage({
         <div className="container">
           <span className="kicker">Model</span>
           <h1>{data.title}</h1>
+          <Byline
+            author={typeof data.author === "string" ? data.author : undefined}
+            date={data.date}
+          />
         </div>
       </header>
       <section>

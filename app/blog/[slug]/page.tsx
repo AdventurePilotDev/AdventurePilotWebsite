@@ -4,6 +4,7 @@ import matter from "gray-matter";
 import { notFound } from "next/navigation";
 import { getEntrySlugs } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
+import Byline from "../../components/Byline";
 
 export function generateStaticParams() {
   return getEntrySlugs("blog").map((slug) => ({ slug }));
@@ -26,6 +27,10 @@ export default async function BlogPost({
         <div className="container">
           <span className="kicker">Blog</span>
           <h1>{data.title}</h1>
+          <Byline
+            author={typeof data.author === "string" ? data.author : undefined}
+            date={data.date}
+          />
         </div>
       </header>
       <section>
