@@ -32,7 +32,11 @@ export default function Models() {
           ) : (
             <div className="cards">
               {entries.map((m) => (
-                <article className="card reveal" key={m.slug}>
+                <a
+                  className="card reveal"
+                  href={`/models/${m.slug}`}
+                  key={m.slug}
+                >
                   <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
                   <h3>{m.title}</h3>
                   {typeof m.rating === "number" && (
@@ -45,7 +49,7 @@ export default function Models() {
                   )}
                   <p>{m.excerpt}</p>
                   <span className="meta">MODEL · {m.date || "LOREM"}</span>
-                </article>
+                </a>
               ))}
             </div>
           )}

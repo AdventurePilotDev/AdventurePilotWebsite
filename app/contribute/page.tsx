@@ -12,7 +12,7 @@ export default function Contribute() {
         </div>
       </header>
       <section style={{ paddingTop: 24 }}>
-        <div className="container" style={{ maxWidth: 760 }}>
+        <div className="container">
           <PortalForm />
         </div>
       </section>

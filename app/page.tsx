@@ -60,7 +60,11 @@ export default function Home() {
             <>
               <div className="cards">
                 {models.map((m) => (
-                  <article className="card reveal" key={m.slug}>
+                  <a
+                    className="card reveal"
+                    href={`/models/${m.slug}`}
+                    key={m.slug}
+                  >
                     <img
                       className="diamond-icon"
                       src="/ap_logo_diamond.png"
@@ -77,7 +81,7 @@ export default function Home() {
                     )}
                     <p>{m.excerpt}</p>
                     <span className="meta">MODEL · {m.date || "LOREM"}</span>
-                  </article>
+                  </a>
                 ))}
               </div>
               <div className="models-more reveal">
