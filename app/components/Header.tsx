@@ -1,4 +1,5 @@
 import NavLink from "./NavLink";
+import { COPY } from "@/lib/copy";
 
 export default function Header() {
   return (
@@ -14,7 +15,12 @@ export default function Header() {
           <NavLink href="/blog">Blog</NavLink>
           <NavLink href="/shop">Shop</NavLink>
           <NavLink href="/contribute">Contribute</NavLink>
-          <a className="cta" href="#">
+          <a
+            className="cta"
+            href={COPY.GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             GitHub
           </a>
         </div>

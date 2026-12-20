@@ -116,15 +116,17 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="shop-band" id="shop">
+      <div className="cta-band">
         <div className="container">
-          <h2 className="reveal">Lorem ipsum dolor</h2>
-          <p className="reveal">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-            eiusmod tempor incididunt ut labore et dolore.
-          </p>
-          <a className="btn-gold reveal" href="/shop">
-            Lorem ipsum
+          <h2 className="reveal">{COPY.DISCORD_HEADING}</h2>
+          <p className="reveal">{COPY.DISCORD_SUB}</p>
+          <a
+            className="btn-gold reveal"
+            href={COPY.DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {COPY.DISCORD_CTA}
           </a>
         </div>
       </div>

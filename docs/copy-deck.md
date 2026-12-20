@@ -54,6 +54,14 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
   - **REL:** The most stable line, updated less often; misses out on a lot of
     the latest work. Path: `adventurepilotdev/rel` *(drafted — review)*
 
+## Home — Discord band
+
+- **Heading:** Find us on Discord
+- **Sub:** Join the AdventurePilot Discord to chat with other users, share your
+  experiences, or report bugs. *(owner-provided)*
+- **CTA:** AdventurePilot on Discord → https://discord.gg/eDteBxbte8
+- **Nav GitHub link:** https://github.com/AdventurePilotDev/AdventurePilotWebsite
+
 ## Blog / Shop
 
 - Both ship as generic ROAD CLOSED under-construction pages (barricade-stripe
