@@ -417,6 +417,9 @@ main.detail .back-link-row { margin-top: 42px; }
 .md-body ul, .md-body ol { margin: 0 0 12px; padding-left: 22px; }
 .md-body a { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--gold); text-decoration: none; }
 .md-body blockquote { border-left: 4px solid var(--gold); margin: 0 0 12px; padding: 4px 14px; color: var(--ink-soft); }
+/* the last block's margin would otherwise collapse through the section's
+   bottom edge and mask .review-section's own (much smaller) margin */
+.review-section .md-body > :last-child { margin-bottom: 0; }
 .card-stars {
   font-size: 16px; color: var(--gold); letter-spacing: 1px; margin-bottom: 8px;
   text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
