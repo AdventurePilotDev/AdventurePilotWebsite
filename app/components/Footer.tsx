@@ -9,10 +9,18 @@ export default function Footer() {
           <span>AdventurePilot</span>
         </a>
         <div className="foot-links">
-          <a href="#">Lorem</a>
-          <a href="#">Ipsum</a>
-          <a href="#">Dolor</a>
-          <a href="#">GitHub</a>
+          <a href="/getting-started">Getting Started</a>
+          <a href="/models">Models</a>
+          <a href="/blog">Blog</a>
+          <a href="/shop">Shop</a>
+          <a href="/contribute">Contribute</a>
+          <a
+            href={COPY.GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
         </div>
         <span className="copy">© 2026 · Lorem ipsum</span>
       </div>
