@@ -10,9 +10,7 @@ export default function GettingStarted() {
             Ready to start a{" "}
             <span className="swipe">new adventure?</span>
           </h1>
-          <p className="hero-sub" style={{ margin: "26px 0 0" }}>
-            {COPY.GS_INTRO}
-          </p>
+          <p className="hero-sub">{COPY.GS_INTRO}</p>
         </div>
       </header>
 
