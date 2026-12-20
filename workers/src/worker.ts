@@ -2,15 +2,25 @@ import SECURITY_HEADERS from "./security-headers.json";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  OAUTH_REDIRECT?: string;
 };
 
 const BASE_HEADERS = SECURITY_HEADERS as Record<string, string>;
 const CSP = BASE_HEADERS["content-security-policy"];
 
-function headers(extra?: Record<string, string>): Headers {
-  const out = new Headers();
-  for (const [name, value] of Object.entries(BASE_HEADERS)) out.set(name, value);
-  if (extra) for (const [name, value] of Object.entries(extra)) out.set(name, value);
+const REPO = "AdventurePilotDev/AdventurePilotWebsite";
+const ALLOWLIST_URL = `https://raw.githubusercontent.com/${REPO}/main/contributors.json`;
+
+/* ---------- helpers ---------- */
+
+function parseCookies(header: string | null): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of (header ?? "").split(";")) {
+    const [k, ...v] = part.split("=");
+    if (k) out[k.trim()] = decodeURIComponent(v.join("=").trim());
+  }
   return out;
 }
 
@@ -21,10 +31,41 @@ function b64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-// Next.js App Router emits inline bootstrap scripts (RSC flight data).
-// A strict `script-src 'self'` CSP blocks them, which breaks hydration and
-// blanks the page. Keep the CSP strict by hashing each inline script at
-// response time and appending the hashes to script-src.
+function slugify(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "entry";
+}
+
+async function gh(
+  path: string,
+  token: string,
+  init?: { method?: string; body?: unknown }
+): Promise<Response> {
+  return fetch(`https://api.github.com${path}`, {
+    method: init?.method ?? "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "adventurepilot-website",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: init?.body ? JSON.stringify(init.body) : undefined,
+  });
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+/* ---------- CSP for Next inline scripts ---------- */
+
 async function cspForHtml(body: string): Promise<string> {
   const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
   const hashes = new Set<string>();
@@ -43,8 +84,6 @@ async function cspForHtml(body: string): Promise<string> {
 }
 
 async function respond(response: Response): Promise<Response> {
-  // Preserve the asset response's own headers (content-type, cache-control)
-  // and layer the security headers on top.
   const out = new Headers(response.headers);
   for (const [name, value] of Object.entries(BASE_HEADERS)) out.set(name, value);
 
@@ -68,20 +107,173 @@ async function respond(response: Response): Promise<Response> {
   });
 }
 
+/* ---------- contributor portal ---------- */
+
+async function portalLogin(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  if (!env.GITHUB_CLIENT_ID) return json({ ok: false, error: "OAuth not configured" }, 500);
+  const state = crypto.randomUUID();
+  const redirect = env.OAUTH_REDIRECT ?? `${url.origin}/api/portal/callback`;
+  const auth = new URL("https://github.com/login/oauth/authorize");
+  auth.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
+  auth.searchParams.set("redirect_uri", redirect);
+  auth.searchParams.set("scope", "public_repo");
+  auth.searchParams.set("state", state);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: auth.toString(),
+      "Set-Cookie": `portal_state=${state}; HttpOnly; Secure; SameSite=Lax; Max-Age=600; Path=/`,
+    },
+  });
+}
+
+async function portalCallback(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const cookies = parseCookies(request.headers.get("cookie"));
+  if (!code || !state || state !== cookies.portal_state) {
+    return json({ ok: false, error: "OAuth state mismatch" }, 400);
+  }
+  const tokRes = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      client_id: env.GITHUB_CLIENT_ID,
+      client_secret: env.GITHUB_CLIENT_SECRET,
+      code,
+      redirect_uri: env.OAUTH_REDIRECT ?? `${url.origin}/api/portal/callback`,
+    }),
+  });
+  const tok = (await tokRes.json()) as { access_token?: string };
+  if (!tok.access_token) return json({ ok: false, error: "Token exchange failed" }, 400);
+
+  const me = (await (await gh("/user", tok.access_token)).json()) as { login?: string };
+  if (!me.login) return json({ ok: false, error: "GitHub user lookup failed" }, 400);
+
+  let allow: string[] = [];
+  try {
+    const list = await (await fetch(ALLOWLIST_URL)).json();
+    allow = Array.isArray(list.contributors) ? list.contributors : [];
+  } catch {
+    /* no allowlist file yet: deny */
+  }
+  if (!allow.includes(me.login)) {
+    return json({ ok: false, error: `${me.login} is not on the contributor allowlist` }, 403);
+  }
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "/contribute",
+      "Set-Cookie": `portal_token=${tok.access_token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/`,
+    },
+  });
+}
+
+async function portalSubmit(request: Request, env: Env): Promise<Response> {
+  const token = parseCookies(request.headers.get("cookie")).portal_token;
+  if (!token) return json({ ok: false, error: "login" }, 401);
+
+  let input: { type?: string; title?: string; body?: string };
+  try {
+    input = await request.json();
+  } catch {
+    return json({ ok: false, error: "Bad request" }, 400);
+  }
+  const kind = input.type === "blog" ? "blog" : input.type === "model" ? "models" : null;
+  const title = (input.title ?? "").trim();
+  const body = (input.body ?? "").trim();
+  if (!kind || !title || !body) {
+    return json({ ok: false, error: "type, title and body are required" }, 400);
+  }
+
+  const me = (await (await gh("/user", token)).json()) as { login?: string };
+  if (!me.login) return json({ ok: false, error: "Session expired, sign in again" }, 401);
+
+  // fork (create if missing)
+  let fork = await gh(`/repos/${me.login}/AdventurePilotWebsite`, token);
+  if (!fork.ok) {
+    fork = await gh(`/repos/${REPO}/forks`, token, { method: "POST" });
+    if (!fork.ok) return json({ ok: false, error: "Fork failed" }, 502);
+  }
+
+  // branch off the fork's main
+  const ref = (await (await gh(`/repos/${me.login}/AdventurePilotWebsite/git/ref/heads/main`, token)).json()) as { object?: { sha?: string } };
+  if (!ref.object?.sha) return json({ ok: false, error: "Could not read fork main" }, 502);
+  const slug = slugify(title);
+  const branch = `content/${kind === "blog" ? "blog" : "models"}/${slug}-${Date.now()}`;
+  const refRes = await gh(`/repos/${me.login}/AdventurePilotWebsite/git/refs`, token, {
+    method: "POST",
+    body: { ref: `refs/heads/${branch}`, sha: ref.object.sha },
+  });
+  if (!refRes.ok) return json({ ok: false, error: "Branch creation failed" }, 502);
+
+  // write the MDX file on the branch
+  const excerpt = body.split("\n").find((l) => l.trim())?.slice(0, 140) ?? "";
+  const mdx = [
+    "---",
+    `title: ${title}`,
+    `date: ${new Date().toISOString().slice(0, 10)}`,
+    `excerpt: ${excerpt}`,
+    "---",
+    "",
+    body,
+    "",
+  ].join("\n");
+  const filePath = `content/${kind}/${slug}.mdx`;
+  const existing = await gh(
+    `/repos/${me.login}/AdventurePilotWebsite/contents/${filePath}?ref=${branch}`,
+    token
+  );
+  const existingJson = existing.ok ? ((await existing.json()) as { sha?: string }) : {};
+  const put = await gh(`/repos/${me.login}/AdventurePilotWebsite/contents/${filePath}`, token, {
+    method: "PUT",
+    body: {
+      message: `Add ${kind === "blog" ? "blog post" : "model review"}: ${title}`,
+      content: b64(new TextEncoder().encode(mdx).buffer as ArrayBuffer),
+      branch,
+      ...(existingJson.sha ? { sha: existingJson.sha } : {}),
+    },
+  });
+  if (!put.ok) return json({ ok: false, error: "File write failed" }, 502);
+
+  // open the PR against the website repo
+  const pr = await gh(`/repos/${REPO}/pulls`, token, {
+    method: "POST",
+    body: {
+      title: `[portal] ${title}`,
+      head: `${me.login}:${branch}`,
+      base: "main",
+      body: `Submitted via the AdventurePilot website portal by @${me.login}.`,
+    },
+  });
+  const prJson = (await pr.json()) as { html_url?: string };
+  if (!pr.ok || !prJson.html_url) {
+    return json({ ok: false, error: "PR creation failed" }, 502);
+  }
+  return json({ ok: true, url: prJson.html_url });
+}
+
+/* ---------- router ---------- */
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
       return new Response(JSON.stringify({ ok: true }), {
-        headers: headers({ "content-type": "application/json" }),
+        headers: { "content-type": "application/json" },
       });
     }
+    if (url.pathname === "/api/portal/login") return portalLogin(request, env);
+    if (url.pathname === "/api/portal/callback") return portalCallback(request, env);
+    if (url.pathname === "/api/portal/submit" && request.method === "POST") {
+      return portalSubmit(request, env);
+    }
 
-    // Phase 2 endpoints land here:
-    //   POST /api/portal/session  — GitHub OAuth handshake
-    //   POST /api/portal/submit   — open a content PR
-    //   POST /api/stripe/webhook  — Stripe events
+    // Future: POST /api/stripe/webhook (deferred)
 
     return respond(await env.ASSETS.fetch(request));
   },

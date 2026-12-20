@@ -13,6 +13,7 @@ export default function Header() {
           <NavLink href="/getting-started">Getting Started</NavLink>
           <NavLink href="/blog">Blog</NavLink>
           <NavLink href="/shop">Shop</NavLink>
+          <NavLink href="/contribute">Contribute</NavLink>
           <a className="cta" href="#">
             GitHub
           </a>
