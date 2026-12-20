@@ -1,6 +1,6 @@
 import { getEntries } from "@/lib/content";
 import RoadClosed from "../components/RoadClosed";
-import CardAuthor from "../components/CardAuthor";
+import EntryList from "../components/EntryList";
 
 export default function Blog() {
   const posts = getEntries("blog");
@@ -15,16 +15,7 @@ export default function Blog() {
       </header>
       <section>
         <div className="container">
-          <div className="cards">
-            {posts.map((p) => (
-              <a className="card reveal" href={`/blog/${p.slug}`} key={p.slug}>
-                <CardAuthor author={p.author} />
-                <h3>{p.title}</h3>
-                <p>{p.excerpt}</p>
-                <span className="meta">POST · {p.date || "LOREM"}</span>
-              </a>
-            ))}
-          </div>
+          <EntryList kind="blog" entries={posts} />
         </div>
       </section>
     </main>

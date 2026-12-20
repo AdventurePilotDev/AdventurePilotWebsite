@@ -1,7 +1,7 @@
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "../components/EmptyState";
-import CardAuthor from "../components/CardAuthor";
+import EntryList from "../components/EntryList";
 
 export default function Models() {
   const entries = getEntries("models");
@@ -31,28 +31,7 @@ export default function Models() {
               linkLabel="Contribute a review →"
             />
           ) : (
-            <div className="cards">
-              {entries.map((m) => (
-                <a
-                  className="card reveal"
-                  href={`/models/${m.slug}`}
-                  key={m.slug}
-                >
-                  <CardAuthor author={m.author} />
-                  <h3>{m.title}</h3>
-                  {typeof m.rating === "number" && (
-                    <div className="card-stars">
-                      {"★".repeat(m.rating)}
-                      <span className="star-off">
-                        {"★".repeat(5 - m.rating)}
-                      </span>
-                    </div>
-                  )}
-                  <p>{m.excerpt}</p>
-                  <span className="meta">MODEL · {m.date || "LOREM"}</span>
-                </a>
-              ))}
-            </div>
+            <EntryList kind="models" entries={entries} />
           )}
           <div className="disclaimer-block reveal">
             <p>{COPY.DISCLAIMER_FULL}</p>

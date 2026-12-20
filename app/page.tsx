@@ -1,7 +1,7 @@
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "./components/EmptyState";
-import CardAuthor from "./components/CardAuthor";
+import EntryCard from "./components/EntryCard";
 
 export default function Home() {
   const models = getEntries("models").slice(0, 3);
@@ -61,24 +61,7 @@ export default function Home() {
             <>
               <div className="cards">
                 {models.map((m) => (
-                  <a
-                    className="card reveal"
-                    href={`/models/${m.slug}`}
-                    key={m.slug}
-                  >
-                    <CardAuthor author={m.author} />
-                    <h3>{m.title}</h3>
-                    {typeof m.rating === "number" && (
-                      <div className="card-stars">
-                        {"★".repeat(m.rating)}
-                        <span className="star-off">
-                          {"★".repeat(5 - m.rating)}
-                        </span>
-                      </div>
-                    )}
-                    <p>{m.excerpt}</p>
-                    <span className="meta">MODEL · {m.date || "LOREM"}</span>
-                  </a>
+                  <EntryCard key={m.slug} entry={m} kind="models" reveal />
                 ))}
               </div>
               <div className="models-more reveal">
@@ -122,16 +105,7 @@ export default function Home() {
           ) : (
             <div className="cards">
               {posts.map((p) => (
-                <a
-                  className="card reveal"
-                  href={`/blog/${p.slug}`}
-                  key={p.slug}
-                >
-                  <CardAuthor author={p.author} />
-                  <h3>{p.title}</h3>
-                  <p>{p.excerpt}</p>
-                  <span className="meta">POST · {p.date || "LOREM"}</span>
-                </a>
+                <EntryCard key={p.slug} entry={p} kind="blog" reveal />
               ))}
             </div>
           )}

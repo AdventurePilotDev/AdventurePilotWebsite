@@ -187,6 +187,31 @@ a.card { display: block; text-decoration: none; color: inherit; }
 .card-author img {
   width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink);
 }
+
+/* ---------- tags ---------- */
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-chip {
+  display: inline-block; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+  padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--ink); background: #fff;
+}
+button.tag-chip { cursor: pointer; }
+button.tag-chip:hover { box-shadow: 2px 2px 0 var(--gold-deep); }
+button.tag-chip.on { background: var(--gold); color: var(--ink); }
+.tag-filter {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 30px;
+}
+.tag-filter-label {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-right: 6px;
+}
+.card-tags { margin-bottom: 14px; }
+.no-matches { color: var(--ink-soft); font-size: 14px; }
+.custom-tag-row { display: flex; gap: 8px; }
+.custom-tag-row input {
+  flex: 1; font-family: var(--font-body); font-size: 14px; color: var(--ink);
+  background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 12px;
+}
 .models-more { margin-top: 28px; }
 .models-more a {
   color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none;

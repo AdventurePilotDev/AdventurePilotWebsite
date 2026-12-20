@@ -181,6 +181,7 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     title?: string;
     body?: string;
     rating?: number;
+    tags?: unknown;
     lateral?: string;
     longitudinal?: string;
     traffic?: string;
@@ -203,6 +204,18 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     typeof input.rating === "number" && input.rating >= 0 && input.rating <= 5
       ? Math.round(input.rating)
       : null;
+  // tags: allowlist-adjacent governance is the PR review; here we only
+  // sanitize shape (strings, trimmed, capped) so the frontmatter stays valid
+  const tags = Array.isArray(input.tags)
+    ? Array.from(
+        new Set(
+          input.tags
+            .filter((t): t is string => typeof t === "string")
+            .map((t) => t.trim().slice(0, 40))
+            .filter(Boolean)
+        )
+      ).slice(0, 8)
+    : [];
 
   const me = (await (await gh("/user", token)).json()) as { login?: string };
   if (!me.login) return json({ ok: false, error: "Session expired, sign in again" }, 401);
@@ -234,6 +247,7 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     `date: ${new Date().toISOString().slice(0, 10)}`,
     `author: ${me.login}`,
     `excerpt: ${JSON.stringify(excerpt)}`,
+    ...(tags.length ? [`tags: ${JSON.stringify(tags)}`] : []),
     ...(isModel && rating !== null ? [`rating: ${rating}`] : []),
     ...(isModel
       ? [

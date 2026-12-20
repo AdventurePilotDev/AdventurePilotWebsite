@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import MarkdownField from "./MarkdownField";
 import ReviewView from "./ReviewView";
 import { mdToHtml } from "@/lib/review";
+import { TAG_POOL } from "@/lib/tags";
 
 type Session = { ok: boolean; login?: string };
 
@@ -26,6 +27,8 @@ export default function PortalForm() {
   const [title, setTitle] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
   const [body, setBody] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [customTag, setCustomTag] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -40,6 +43,21 @@ export default function PortalForm() {
     setValues((prev) => ({ ...prev, [key]: v }));
   }
 
+  function toggleTag(tag: string) {
+    setTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  }
+
+  function addCustomTag() {
+    const t = customTag.trim().slice(0, 40);
+    if (!t) return;
+    setTags((prev) =>
+      prev.some((x) => x.toLowerCase() === t.toLowerCase()) ? prev : [...prev, t]
+    );
+    setCustomTag("");
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -52,6 +70,7 @@ export default function PortalForm() {
           type,
           title,
           rating,
+          tags,
           ...values,
           body,
         }),
@@ -119,6 +138,53 @@ export default function PortalForm() {
               required
             />
           </label>
+
+          <div className="md-field">
+            <span className="md-field-label">Tags</span>
+            <div className="tag-row">
+              {TAG_POOL.map((t) => (
+                <button
+                  type="button"
+                  key={t}
+                  className={tags.includes(t) ? "tag-chip on" : "tag-chip"}
+                  aria-pressed={tags.includes(t)}
+                  onClick={() => toggleTag(t)}
+                >
+                  {t}
+                </button>
+              ))}
+              {tags
+                .filter((t) => !TAG_POOL.includes(t))
+                .map((t) => (
+                  <button
+                    type="button"
+                    key={t}
+                    className="tag-chip on"
+                    onClick={() => toggleTag(t)}
+                    title="Remove tag"
+                  >
+                    {t} ×
+                  </button>
+                ))}
+            </div>
+            <div className="custom-tag-row">
+              <input
+                value={customTag}
+                onChange={(e) => setCustomTag(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustomTag();
+                  }
+                }}
+                placeholder="Custom tag…"
+                maxLength={40}
+              />
+              <button type="button" className="md-btn" onClick={addCustomTag}>
+                Add
+              </button>
+            </div>
+          </div>
 
           {type === "model" && (
             <>
