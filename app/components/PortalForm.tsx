@@ -60,6 +60,16 @@ export default function PortalForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    // native `required` handles the text fields; stars and tags need
+    // explicit guards since they aren't form inputs
+    if (type === "model" && rating === 0) {
+      setMsg("Please set an overall rating (1-5 stars).");
+      return;
+    }
+    if (tags.length === 0) {
+      setMsg("Please add at least one tag.");
+      return;
+    }
     setBusy(true);
     setMsg(null);
     try {
@@ -193,7 +203,9 @@ export default function PortalForm() {
                 ))}
               </div>
             ) : (
-              <p className="tag-hint">No tags selected.</p>
+              <p className="tag-hint">
+                No tags selected — at least one is required.
+              </p>
             )}
             <div className="custom-tag-row">
               <input
@@ -223,7 +235,7 @@ export default function PortalForm() {
                   value={values[f.key] ?? ""}
                   onChange={(v) => setValue(f.key, v)}
                   rows={f.rows}
-                  required={f.key === "summary"}
+                  required
                 />
               ))}
             </>
