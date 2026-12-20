@@ -92,7 +92,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="getting-started" style={{ padding: "24px 0 72px" }}>
+      <section id="getting-started">
         <div className="container">
           <div className="gs-strip reveal">
             <span className="kicker">Getting Started</span>

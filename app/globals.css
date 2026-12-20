@@ -10,6 +10,12 @@
   --font-display: "Overpass", sans-serif;
   --font-body: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+
+  /* vertical rhythm — one rule for every page (see docs/design.md) */
+  --pad-head-top: 130px;      /* fixed nav (66px) + 64px clearance */
+  --pad-head-bottom: 44px;    /* below the page title block */
+  --pad-section-top: 48px;    /* above section content */
+  --pad-section-bottom: 92px; /* before the footer */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -59,7 +65,10 @@ nav {
 .nav-links a.cta:hover { box-shadow: 4px 4px 0 var(--gold); transform: translate(-1px, -1px); border-bottom: 2px solid var(--ink); }
 
 /* ---------- hero ---------- */
-header { padding: 170px 0 96px; position: relative; overflow: hidden; }
+header {
+  padding: var(--pad-head-top) 0 var(--pad-head-bottom);
+  position: relative; overflow: hidden;
+}
 .hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 48px; align-items: center; }
 .sticker {
   display: inline-block; transform: rotate(-4deg);
@@ -104,7 +113,7 @@ h1 {
 }
 
 /* ---------- sections ---------- */
-section { padding: 92px 0; }
+section { padding: var(--pad-section-top) 0 var(--pad-section-bottom); }
 .kicker {
   font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.22em;
   text-transform: uppercase; color: var(--ink-soft);
@@ -382,17 +391,18 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
 }
 .star-off { color: rgba(16, 16, 19, 0.2); text-shadow: none; }
-.review-section { margin-bottom: 11px; }
+.review-section { margin-bottom: 5.5px; }
 .review-section h4 {
   font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
   font-size: 14px; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 8px;
 }
 
-/* content detail pages: tighter vertical rhythm than hero pages */
-main.detail header { padding: 118px 0 10px; }
-main.detail section { padding: 26px 0 84px; }
+/* content detail pages: intentionally tighter than listing pages
+   (article hierarchy); header top and footer stay on the shared tokens */
+main.detail header { padding: var(--pad-head-top) 0 12px; }
+main.detail section { padding: 36px 0 var(--pad-section-bottom); }
 main.detail .review-stars { margin-bottom: 14px; }
-main.detail .review-section { margin-bottom: 7.5px; }
+main.detail .review-section { margin-bottom: 3.75px; }
 main.detail .back-link-row { margin-top: 42px; }
 
 /* editorial byline */

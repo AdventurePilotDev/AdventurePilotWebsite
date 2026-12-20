@@ -3,7 +3,7 @@ import PortalForm from "../components/PortalForm";
 export default function Contribute() {
   return (
     <main>
-      <header style={{ paddingBottom: 60 }}>
+      <header>
         <div className="container">
           <span className="kicker">Contribute</span>
           <h1>
@@ -11,7 +11,7 @@ export default function Contribute() {
           </h1>
         </div>
       </header>
-      <section style={{ paddingTop: 24 }}>
+      <section>
         <div className="container">
           <PortalForm />
         </div>

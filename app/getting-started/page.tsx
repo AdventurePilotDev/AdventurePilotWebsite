@@ -3,7 +3,7 @@ import { COPY } from "@/lib/copy";
 export default function GettingStarted() {
   return (
     <main>
-      <header style={{ paddingBottom: 60 }}>
+      <header>
         <div className="container">
           <span className="kicker">Getting Started</span>
           <h1>
@@ -16,7 +16,7 @@ export default function GettingStarted() {
         </div>
       </header>
 
-      <section style={{ paddingTop: 48 }}>
+      <section>
         <div className="container">
           <div className="cards">
             <article className="card card-featured reveal">
