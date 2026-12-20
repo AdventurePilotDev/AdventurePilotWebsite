@@ -36,7 +36,7 @@ export default async function ModelPage({
   );
 
   return (
-    <main>
+    <main className="detail">
       <header>
         <div className="container">
           <span className="kicker">Model</span>

@@ -21,7 +21,7 @@ export default async function BlogPost({
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
 
   return (
-    <main>
+    <main className="detail">
       <header>
         <div className="container">
           <span className="kicker">Blog</span>

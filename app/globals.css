@@ -387,6 +387,13 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
   font-size: 14px; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 8px;
 }
+
+/* content detail pages: tighter vertical rhythm than hero pages */
+main.detail header { padding: 118px 0 10px; }
+main.detail section { padding: 26px 0 84px; }
+main.detail .review-stars { margin-bottom: 14px; }
+main.detail .review-section { margin-bottom: 15px; }
+main.detail .back-link-row { margin-top: 42px; }
 .md-body p { margin: 0 0 12px; }
 .md-body ul, .md-body ol { margin: 0 0 12px; padding-left: 22px; }
 .md-body a { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--gold); text-decoration: none; }
