@@ -228,12 +228,16 @@ button.tag-chip.off {
   font-family: var(--font-body); font-size: 14px; color: var(--ink);
   padding: 10px 12px;
 }
-.custom-tag-row button {
+.portal-form .custom-tag-row button {
   border: none; border-left: 2px solid var(--ink); cursor: pointer;
   background: var(--ink); color: var(--gold);
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
   letter-spacing: 0.1em; text-transform: uppercase; padding: 0 16px;
   transition: background 0.15s, color 0.15s;
+  /* override .portal-form button's align-self: flex-start; fill the
+     shell height and center the label on both axes */
+  align-self: stretch;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .custom-tag-row button:hover { background: var(--gold); color: var(--ink); }
 .models-more { margin-top: 28px; }
