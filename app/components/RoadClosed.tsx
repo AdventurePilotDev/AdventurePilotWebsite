@@ -1,3 +1,5 @@
+import WipNote from "./WipNote";
+
 export default function RoadClosed() {
   return (
     <>
@@ -16,11 +18,7 @@ export default function RoadClosed() {
             <h1>
               <span className="swipe">Road Closed</span>
             </h1>
-            <p>
-              This road is under construction. Lorem ipsum dolor sit amet,
-              consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-              labore.
-            </p>
+            <WipNote />
             <a className="btn" href="/">
               Back to the highway →
             </a>

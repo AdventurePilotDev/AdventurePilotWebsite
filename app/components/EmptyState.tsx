@@ -1,11 +1,11 @@
+import WipNote from "./WipNote";
+
 export default function EmptyState({
   heading,
-  body,
   linkHref,
   linkLabel,
 }: {
   heading: string;
-  body: string;
   linkHref: string;
   linkLabel: string;
 }) {
@@ -13,7 +13,7 @@ export default function EmptyState({
     <div className="blog-empty reveal">
       <span className="diamond-lg" />
       <h3>{heading}</h3>
-      <p>{body}</p>
+      <WipNote />
       <a href={linkHref}>{linkLabel}</a>
     </div>
   );

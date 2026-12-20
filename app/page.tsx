@@ -57,7 +57,6 @@ export default function Home() {
           {models.length === 0 ? (
             <EmptyState
               heading={COPY.BLOG_EMPTY_HEADING}
-              body="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
               linkHref="/contribute"
               linkLabel="Contribute a review →"
             />
@@ -102,7 +101,6 @@ export default function Home() {
           {posts.length === 0 ? (
             <EmptyState
               heading={COPY.BLOG_EMPTY_HEADING}
-              body="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
               linkHref="/blog"
               linkLabel="Lorem ipsum →"
             />
@@ -116,7 +114,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="cta-band">
+      <div className="cta-band" id="discord">
         <div className="container">
           <h2 className="reveal">{COPY.DISCORD_HEADING}</h2>
           <p className="reveal">{COPY.DISCORD_SUB}</p>

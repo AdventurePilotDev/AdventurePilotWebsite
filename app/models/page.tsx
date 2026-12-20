@@ -26,7 +26,6 @@ export default function Models() {
           {entries.length === 0 ? (
             <EmptyState
               heading={COPY.BLOG_EMPTY_HEADING}
-              body="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
               linkHref="/contribute"
               linkLabel="Contribute a review →"
             />

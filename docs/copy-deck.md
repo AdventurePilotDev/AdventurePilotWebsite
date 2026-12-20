@@ -62,6 +62,12 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 - **CTA:** AdventurePilot on Discord → https://discord.gg/eDteBxbte8
 - **Nav GitHub link:** https://github.com/AdventurePilotDev/AdventurePilotWebsite
 
+## Empty states & road-closed bodies
+
+- Standard body *(owner-provided)*: "This content is being worked on. Keep an
+  eye out on our Discord or Blog for the latest news." — "Discord" links to
+  /#discord, the home page anchor on the "Find us on Discord" band.
+
 ## Blog / Shop
 
 - Both ship as generic ROAD CLOSED under-construction pages (barricade-stripe
