@@ -12,6 +12,11 @@ const headers = JSON.parse(
   readFileSync(path.join(root, "workers", "src", "security-headers.json"), "utf8")
 );
 
+// CSP is intentionally excluded here: the Worker sets a per-response CSP with
+// inline-script hashes (see workers/src/worker.ts). The Transform Rule covers
+// the remaining static-response headers.
+const { ["content-security-policy"]: _csp, ...rest } = headers;
+
 const rule = {
   expression: "true",
   actions: [
@@ -19,7 +24,7 @@ const rule = {
       id: "set_headers",
       action: "set",
       from_value: {
-        response_headers: Object.entries(headers).map(([name, value]) => ({
+        response_headers: Object.entries(rest).map(([name, value]) => ({
           name,
           value,
         })),
