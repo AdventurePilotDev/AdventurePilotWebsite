@@ -198,6 +198,15 @@ a.card { display: block; text-decoration: none; color: inherit; }
 button.tag-chip { cursor: pointer; }
 button.tag-chip:hover { box-shadow: 2px 2px 0 var(--gold-deep); }
 button.tag-chip.on { background: var(--gold); color: var(--ink); }
+button.tag-chip.off {
+  background: var(--ink); color: var(--paper); text-decoration: line-through;
+}
+.tag-clear {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+  text-decoration: underline; padding: 4px 2px;
+}
 .tag-filter {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 30px;
 }

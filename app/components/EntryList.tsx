@@ -6,7 +6,9 @@ import EntryCard from "./EntryCard";
 
 // Tag-filtered list for /models and /blog. Filter chips are derived from the
 // tags actually present in the entries, so the UI never offers a tag that
-// matches nothing. Multiple selected tags combine with OR.
+// matches nothing. Each chip cycles neutral -> include -> exclude -> neutral:
+// an entry shows when it matches at least one included tag (if any are
+// selected) and none of the excluded tags.
 export default function EntryList({
   kind,
   entries,
@@ -14,7 +16,8 @@ export default function EntryList({
   kind: "models" | "blog";
   entries: Entry[];
 }) {
-  const [selected, setSelected] = useState<string[]>([]);
+  const [included, setIncluded] = useState<string[]>([]);
+  const [excluded, setExcluded] = useState<string[]>([]);
 
   const availableTags = useMemo(() => {
     const set = new Set<string>();
@@ -22,16 +25,28 @@ export default function EntryList({
     return [...set].sort();
   }, [entries]);
 
-  const shown =
-    selected.length === 0
-      ? entries
-      : entries.filter((e) => e.tags?.some((t) => selected.includes(t)));
+  const shown = entries.filter((e) => {
+    const tags = e.tags ?? [];
+    const includeOk =
+      included.length === 0 || included.some((t) => tags.includes(t));
+    const excludeOk = !excluded.some((t) => tags.includes(t));
+    return includeOk && excludeOk;
+  });
 
-  function toggle(tag: string) {
-    setSelected((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+  function cycle(tag: string) {
+    if (included.includes(tag)) {
+      // include -> exclude
+      setIncluded((prev) => prev.filter((t) => t !== tag));
+      setExcluded((prev) => [...prev, tag]);
+    } else if (excluded.includes(tag)) {
+      // exclude -> off
+      setExcluded((prev) => prev.filter((t) => t !== tag));
+    } else {
+      setIncluded((prev) => [...prev, tag]);
+    }
   }
+
+  const filterActive = included.length > 0 || excluded.length > 0;
 
   return (
     <>
@@ -42,13 +57,45 @@ export default function EntryList({
             <button
               key={t}
               type="button"
-              className={selected.includes(t) ? "tag-chip on" : "tag-chip"}
-              aria-pressed={selected.includes(t)}
-              onClick={() => toggle(t)}
+              className={
+                included.includes(t)
+                  ? "tag-chip on"
+                  : excluded.includes(t)
+                    ? "tag-chip off"
+                    : "tag-chip"
+              }
+              aria-pressed={included.includes(t)}
+              aria-label={
+                included.includes(t)
+                  ? `${t} (included — click to exclude)`
+                  : excluded.includes(t)
+                    ? `${t} (excluded — click to clear)`
+                    : `${t} (click to include)`
+              }
+              title={
+                included.includes(t)
+                  ? "Click to exclude"
+                  : excluded.includes(t)
+                    ? "Click to clear"
+                    : "Click to include"
+              }
+              onClick={() => cycle(t)}
             >
               {t}
             </button>
           ))}
+          {filterActive && (
+            <button
+              type="button"
+              className="tag-clear"
+              onClick={() => {
+                setIncluded([]);
+                setExcluded([]);
+              }}
+            >
+              Clear
+            </button>
+          )}
         </div>
       )}
       {shown.length === 0 ? (
