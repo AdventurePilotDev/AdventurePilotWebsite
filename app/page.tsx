@@ -1,5 +1,6 @@
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
+import EmptyState from "./components/EmptyState";
 
 export default function Home() {
   const models = getEntries("models").slice(0, 3);
@@ -48,23 +49,34 @@ export default function Home() {
               with AdventurePilot
             </h2>
           </div>
-          <div className="cards">
-            {models.map((m) => (
-              <article className="card reveal" key={m.slug}>
-                <img
-                  className="diamond-icon"
-                  src="/ap_logo_diamond.png"
-                  alt=""
-                />
-                <h3>{m.title}</h3>
-                <p>{m.excerpt}</p>
-                <span className="meta">MODEL · {m.date || "LOREM"}</span>
-              </article>
-            ))}
-          </div>
-          <div className="models-more reveal">
-            <a href="/models">View all models →</a>
-          </div>
+          {models.length === 0 ? (
+            <EmptyState
+              heading={COPY.BLOG_EMPTY_HEADING}
+              body="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+              linkHref="/contribute"
+              linkLabel="Contribute a review →"
+            />
+          ) : (
+            <>
+              <div className="cards">
+                {models.map((m) => (
+                  <article className="card reveal" key={m.slug}>
+                    <img
+                      className="diamond-icon"
+                      src="/ap_logo_diamond.png"
+                      alt=""
+                    />
+                    <h3>{m.title}</h3>
+                    <p>{m.excerpt}</p>
+                    <span className="meta">MODEL · {m.date || "LOREM"}</span>
+                  </article>
+                ))}
+              </div>
+              <div className="models-more reveal">
+                <a href="/models">View all models →</a>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -92,15 +104,12 @@ export default function Home() {
             <h2>{COPY.BLOG_HEADING}</h2>
           </div>
           {posts.length === 0 ? (
-            <div className="blog-empty reveal">
-              <span className="diamond-lg" />
-              <h3>{COPY.BLOG_EMPTY_HEADING}</h3>
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                eiusmod tempor incididunt ut labore.
-              </p>
-              <a href="/blog">Lorem ipsum →</a>
-            </div>
+            <EmptyState
+              heading={COPY.BLOG_EMPTY_HEADING}
+              body="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+              linkHref="/blog"
+              linkLabel="Lorem ipsum →"
+            />
           ) : (
             <div className="cards">
               {posts.map((p) => (
