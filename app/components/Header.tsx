@@ -77,6 +77,14 @@ export default function Header() {
               {l.label}
             </NavLink>
           ))}
+          <a
+            className="ext"
+            href={COPY.GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
         </div>
       )}
     </nav>

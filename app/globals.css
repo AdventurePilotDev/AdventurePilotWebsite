@@ -463,6 +463,17 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   .cards { grid-template-columns: 1fr; }
   .nav-text-links { display: none; }
   .nav-burger { display: inline-flex; }
+  .nav-links a.cta { display: none; }
+  /* Discord is the primary external action on mobile: inverted chip */
+  .nav-icon {
+    width: 40px; height: 40px; background: var(--ink); color: var(--gold);
+  }
+  .nav-icon:hover {
+    background: var(--gold); color: var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  }
+  .nav-menu a.ext {
+    margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--line);
+  }
   .nav-menu {
     display: flex; flex-direction: column; gap: 2px;
     position: absolute; top: 100%; left: 0; right: 0;
