@@ -9,8 +9,8 @@ export default function Header() {
           <span>AdventurePilot</span>
         </a>
         <div className="nav-links">
-          <NavLink href="/models">Models</NavLink>
           <NavLink href="/getting-started">Getting Started</NavLink>
+          <NavLink href="/models">Models</NavLink>
           <NavLink href="/blog">Blog</NavLink>
           <NavLink href="/shop">Shop</NavLink>
           <NavLink href="/contribute">Contribute</NavLink>
