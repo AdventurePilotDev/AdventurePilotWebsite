@@ -177,6 +177,19 @@ a.card { display: block; text-decoration: none; color: inherit; }
 }
 .models-more a:hover { background: rgba(253, 224, 28, 0.25); }
 
+/* back links on content detail pages */
+.back-link-row { margin-top: 52px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none;
+  background: #fff; border: 2px solid var(--ink); border-radius: 6px;
+  padding: 11px 20px; box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.back-link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--gold); }
+
 /* ---------- getting started strip ---------- */
 .gs-strip {
   display: flex; align-items: center; gap: 22px; flex-wrap: wrap;

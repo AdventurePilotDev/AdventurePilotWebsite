@@ -59,8 +59,10 @@ export default async function ModelPage({
               dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
             />
           )}
-          <p style={{ marginTop: 48 }}>
-            <a href="/models">← All models</a>
+          <p className="back-link-row">
+            <a className="back-link" href="/models">
+              ← All models
+            </a>
           </p>
         </div>
       </section>

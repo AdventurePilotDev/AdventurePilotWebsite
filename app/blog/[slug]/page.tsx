@@ -34,8 +34,10 @@ export default async function BlogPost({
             className="md-body"
             dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
           />
-          <p style={{ marginTop: 48 }}>
-            <a href="/blog">← All posts</a>
+          <p className="back-link-row">
+            <a className="back-link" href="/blog">
+              ← All posts
+            </a>
           </p>
         </div>
       </section>
