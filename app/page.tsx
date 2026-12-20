@@ -99,11 +99,7 @@ export default function Home() {
             <h2>{COPY.BLOG_HEADING}</h2>
           </div>
           {posts.length === 0 ? (
-            <EmptyState
-              heading={COPY.BLOG_EMPTY_HEADING}
-              linkHref="/blog"
-              linkLabel="Lorem ipsum →"
-            />
+            <EmptyState heading={COPY.BLOG_EMPTY_HEADING} />
           ) : (
             <div className="cards">
               {posts.map((p) => (
@@ -111,6 +107,9 @@ export default function Home() {
               ))}
             </div>
           )}
+          <div className="models-more reveal">
+            <a href="/blog">View all blog posts →</a>
+          </div>
         </div>
       </section>
 
