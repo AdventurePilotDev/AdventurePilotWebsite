@@ -66,11 +66,7 @@ export default function Home() {
                     href={`/models/${m.slug}`}
                     key={m.slug}
                   >
-                    <img
-                      className="diamond-icon"
-                      src="/ap_logo_diamond.png"
-                      alt=""
-                    />
+                    <CardAuthor author={m.author} />
                     <h3>{m.title}</h3>
                     {typeof m.rating === "number" && (
                       <div className="card-stars">
@@ -81,7 +77,6 @@ export default function Home() {
                       </div>
                     )}
                     <p>{m.excerpt}</p>
-                    <CardAuthor author={m.author} />
                     <span className="meta">MODEL · {m.date || "LOREM"}</span>
                   </a>
                 ))}
@@ -132,10 +127,9 @@ export default function Home() {
                   href={`/blog/${p.slug}`}
                   key={p.slug}
                 >
-                  <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
+                  <CardAuthor author={p.author} />
                   <h3>{p.title}</h3>
                   <p>{p.excerpt}</p>
-                  <CardAuthor author={p.author} />
                   <span className="meta">POST · {p.date || "LOREM"}</span>
                 </a>
               ))}

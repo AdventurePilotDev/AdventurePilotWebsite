@@ -18,14 +18,9 @@ export default function Blog() {
           <div className="cards">
             {posts.map((p) => (
               <a className="card reveal" href={`/blog/${p.slug}`} key={p.slug}>
-                <img
-                  className="diamond-icon"
-                  src="/ap_logo_diamond.png"
-                  alt=""
-                />
+                <CardAuthor author={p.author} />
                 <h3>{p.title}</h3>
                 <p>{p.excerpt}</p>
-                <CardAuthor author={p.author} />
                 <span className="meta">POST · {p.date || "LOREM"}</span>
               </a>
             ))}

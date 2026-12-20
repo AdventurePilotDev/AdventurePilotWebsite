@@ -38,7 +38,7 @@ export default function Models() {
                   href={`/models/${m.slug}`}
                   key={m.slug}
                 >
-                  <img className="diamond-icon" src="/ap_logo_diamond.png" alt="" />
+                  <CardAuthor author={m.author} />
                   <h3>{m.title}</h3>
                   {typeof m.rating === "number" && (
                     <div className="card-stars">
@@ -49,7 +49,6 @@ export default function Models() {
                     </div>
                   )}
                   <p>{m.excerpt}</p>
-                  <CardAuthor author={m.author} />
                   <span className="meta">MODEL · {m.date || "LOREM"}</span>
                 </a>
               ))}
