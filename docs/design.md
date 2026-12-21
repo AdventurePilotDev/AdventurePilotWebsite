@@ -32,6 +32,7 @@ Gold is an accent, never a background fill: on near-black it reads as signage at
 
 - Dashed centerline: road-marking dashes as section dividers and scroll-progress bars.
 - Diamond: the sign shape for badges, icons, and the favicon (crop of the logo).
+  Never as button decoration — buttons stay plain text (owner decision, 2026-12-21).
 - Chrome treatment: CSS gradient text (white→grey→white) for the hero wordmark echo.
 - Subtle asphalt grain / headlight glow on hero backgrounds, never on content.
 
