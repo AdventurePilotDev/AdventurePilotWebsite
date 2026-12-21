@@ -10,22 +10,16 @@ export type ReviewSection = {
   rating?: number | null;
 };
 
+// Stars live with their sections — no standalone overall row here. The
+// computed overall belongs to list cards (skimming) and the portal's
+// hint line (authoring feedback), not the published review body.
 export default function ReviewView({
-  overall,
   sections,
 }: {
-  /** computed overall (category average); null renders no overall row */
-  overall: number | null;
   sections: ReviewSection[];
 }) {
   return (
     <div className="review">
-      {overall !== null && (
-        <div className="review-overall">
-          <Stars value={overall} />
-          <span className="stars-num">{overall.toFixed(1)}</span>
-        </div>
-      )}
       {sections
         .filter((s) => s.md.trim())
         .map((s) => (

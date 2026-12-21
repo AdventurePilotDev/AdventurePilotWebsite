@@ -135,17 +135,13 @@ export default function PortalForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    // native `required` handles the text fields; stars and tags need
-    // explicit guards since they aren't form inputs
+    // native `required` handles the text fields; stars need an explicit
+    // guard since they aren't form inputs (tags are optional)
     if (
       type === "model" &&
       RATING_CATEGORIES.some((c) => ratings[c.key] === 0)
     ) {
       setMsg("Please rate all three categories (1-5 stars).");
-      return;
-    }
-    if (tags.length === 0) {
-      setMsg("Please add at least one tag.");
       return;
     }
     setBusy(true);
@@ -229,42 +225,6 @@ export default function PortalForm() {
             </select>
           </label>
 
-          {type === "model" && (
-            <>
-              {RATING_CATEGORIES.map((c) => (
-                <div className="md-field" key={c.key}>
-                  <span className="md-field-label">{c.heading}</span>
-                  <div
-                    className="stars"
-                    role="radiogroup"
-                    aria-label={`${c.label} rating`}
-                  >
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button
-                        type="button"
-                        key={n}
-                        className={n <= ratings[c.key] ? "star on" : "star"}
-                        onClick={() =>
-                          setRatings((prev) => ({ ...prev, [c.key]: n }))
-                        }
-                        aria-label={`${n} star${n > 1 ? "s" : ""}`}
-                      >
-                        ★
-                      </button>
-                    ))}
-                    <span className="star-count">{ratings[c.key]} / 5</span>
-                  </div>
-                </div>
-              ))}
-              {overallVal !== null && (
-                <p className="form-hint">
-                  Overall: {overallVal.toFixed(1)} — average of the three
-                  categories.
-                </p>
-              )}
-            </>
-          )}
-
           <label>
             Title
             <input
@@ -308,9 +268,7 @@ export default function PortalForm() {
                 ))}
               </div>
             ) : (
-              <p className="tag-hint">
-                No tags selected — at least one is required.
-              </p>
+              <p className="tag-hint">No tags selected — they're optional.</p>
             )}
             <div className="custom-tag-row">
               <input
@@ -333,16 +291,54 @@ export default function PortalForm() {
 
           {type === "model" && (
             <>
-              {MODEL_FIELDS.map((f) => (
-                <MarkdownField
-                  key={f.key}
-                  label={f.label}
-                  value={values[f.key] ?? ""}
-                  onChange={(v) => setValue(f.key, v)}
-                  rows={f.rows}
-                  required
-                />
-              ))}
+              {MODEL_FIELDS.map((f) => {
+                // each category's stars sit directly above its own section
+                // editor, so rating and writing stay in one place
+                const cat = RATING_CATEGORIES.find((c) => c.key === f.key);
+                return (
+                  <div className="rating-group" key={f.key}>
+                    {cat && (
+                      <div
+                        className="stars"
+                        role="radiogroup"
+                        aria-label={`${cat.label} rating`}
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            type="button"
+                            key={n}
+                            className={
+                              n <= ratings[cat.key] ? "star on" : "star"
+                            }
+                            onClick={() =>
+                              setRatings((prev) => ({ ...prev, [cat.key]: n }))
+                            }
+                            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                          >
+                            ★
+                          </button>
+                        ))}
+                        <span className="star-count">
+                          {ratings[cat.key]} / 5
+                        </span>
+                      </div>
+                    )}
+                    <MarkdownField
+                      label={f.label}
+                      value={values[f.key] ?? ""}
+                      onChange={(v) => setValue(f.key, v)}
+                      rows={f.rows}
+                      required
+                    />
+                  </div>
+                );
+              })}
+              {overallVal !== null && (
+                <p className="form-hint">
+                  Overall: {overallVal.toFixed(1)} — average of the three
+                  categories.
+                </p>
+              )}
             </>
           )}
 
@@ -371,7 +367,7 @@ export default function PortalForm() {
         <span className="kicker">Preview</span>
         <h2 className="preview-title">{title || "Untitled"}</h2>
         {type === "model" ? (
-          <ReviewView overall={overallVal} sections={modelSections} />
+          <ReviewView sections={modelSections} />
         ) : (
           <div
             className="md-body"

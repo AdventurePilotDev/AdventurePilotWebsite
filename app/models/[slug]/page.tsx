@@ -7,7 +7,6 @@ import { mdToHtml } from "@/lib/review";
 import {
   RATING_CATEGORIES,
   parseCategoryRatings,
-  overallRating,
   type RatingKey,
 } from "@/lib/ratings";
 import ReviewView from "../../components/ReviewView";
@@ -47,9 +46,6 @@ export default async function ModelPage({
   );
 
   const ratings = parseCategoryRatings(data);
-  const legacy =
-    typeof data.rating === "number" ? (data.rating as number) : null;
-  const overall = overallRating(ratings) ?? legacy;
 
   return (
     <main className="detail">
@@ -75,7 +71,6 @@ export default async function ModelPage({
         <div className="container" style={{ maxWidth: 760 }}>
           {structured ? (
             <ReviewView
-              overall={overall}
               sections={FIELD_LABELS.map(([k, label]) => ({
                 label,
                 md: String(data[k] ?? ""),

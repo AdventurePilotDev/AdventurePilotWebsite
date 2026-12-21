@@ -42,11 +42,15 @@ Label tier (owner-approved scheme, strings vetoable):
 
 - **Categories** (shared `lib/ratings.ts`): Lateral, Longitudinal, Traffic —
   full section headings unchanged from the review form.
-- **Overall** is computed (average of the three), never stored; shown with
-  half-star rendering and the exact average in mono (e.g. `4.3`).
-- **Portal:** three per-category star rows; live line
-  `Overall: 4.0 — average of the three categories.`; guard
-  `Please rate all three categories (1-5 stars).`
+- **Overall** is computed (average of the three), never stored. Stars live
+  with their sections: published reviews show each category's stars beside
+  its heading (no standalone overall row — owner decision 2026-12-21);
+  list cards keep the compact half-star overall for skimming.
+- **Portal:** each category's stars sit directly above its own section
+  editor; live line `Overall: 4.0 — average of the three categories.`
+  near submit; guard `Please rate all three categories (1-5 stars).`
+- **Tags are optional** (owner decision 2026-12-21); empty-state hint
+  reads `No tags selected — they're optional.`
 - **/models filter:** `Rate` label, one select per category — `Any`, `★1+` …
   `★5+`; empty result line `No entries meet the rating filters.`
 - Worker validation error: `all three category ratings (1-5) are required`.
