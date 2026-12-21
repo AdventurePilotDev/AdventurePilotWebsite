@@ -39,3 +39,13 @@
 - Static pages = minimal attack surface; dynamic routes limited and validated.
 - Security headers (CSP, HSTS, X-Content-Type-Options), webhook signature verification.
 - Least-privilege secrets; automated dependency auditing (Dependabot/Renovate + audit).
+
+## Accepted-risk notes (comments & sessions)
+
+- The `portal_token` cookie is HttpOnly/Secure/SameSite=Lax with a 1h
+  lifetime, but the GitHub token it carries stays valid until revoked —
+  revoking the OAuth grant is the kill switch.
+- The Durable Object rate limiter fails open on DO errors by design: a
+  broken limiter must not take the portal or the note board down.
+- Comment reads are capped per-IP (120/min); the owner `all=1` view costs a
+  GitHub `/user` call per request, which that cap also bounds.

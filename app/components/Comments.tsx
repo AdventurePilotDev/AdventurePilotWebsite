@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { COPY } from "@/lib/copy";
 import { COMMENT_MAX } from "@/lib/comments";
 import { OWNER_LOGINS } from "@/lib/owners";
+import { postJson } from "@/lib/postJson";
 import Byline from "./Byline";
 import { useSession } from "./useSession";
 
@@ -81,38 +82,23 @@ export default function Comments({
     if (!body || busy) return;
     setBusy(true);
     setErr(null);
-    try {
-      const res = await fetch("/api/comments", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, slug, body }),
-      });
-      if (res.ok) {
-        setDraft("");
-        load();
-        return;
-      }
-      if (res.status === 401) {
-        setSession({ ok: false });
-        setErr(C.ERR_AUTH);
-        return;
-      }
+    const res = await postJson("/api/comments", { kind, slug, body });
+    if (res.ok) {
+      setDraft("");
+      load();
+    } else if (res.status === 401) {
+      setSession({ ok: false });
+      setErr(C.ERR_AUTH);
+    } else {
       setErr(res.status === 429 ? C.ERR_RATE : C.ERR_POST);
-    } catch {
-      setErr(C.ERR_POST);
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   }
 
   async function setState(id: number, state: "hidden" | "published") {
-    const res = await fetch(
+    const res = await postJson(
       state === "hidden" ? "/api/comments/hide" : "/api/comments/restore",
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, slug, id }),
-      }
+      { kind, slug, id }
     );
     return res.ok;
   }

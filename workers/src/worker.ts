@@ -432,6 +432,9 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "GET /api/portal/session": { limit: 30, windowSec: 60 },
   "GET /api/portal/login": { limit: 10, windowSec: 60 },
   "GET /api/portal/callback": { limit: 10, windowSec: 60 },
+  // reads are generous but not unlimited: the all=1 path costs a GitHub
+  // /user call per request, so the open read surface stays capped
+  "GET /api/comments": { limit: 120, windowSec: 60 },
   "POST /api/comments": { limit: 5, windowSec: 600 },
   "POST /api/comments/hide": { limit: 30, windowSec: 60 },
   "POST /api/comments/restore": { limit: 30, windowSec: 60 },
@@ -564,7 +567,8 @@ export class CommentDO {
         }>(
           `SELECT id, author, body, created, state FROM comments ${
             all ? "" : "WHERE state = 'published' "
-          }ORDER BY id DESC LIMIT ${COMMENT_LIST_CAP}`
+          }ORDER BY id DESC LIMIT ?`,
+          COMMENT_LIST_CAP
         )
         .toArray();
       rows.reverse();
@@ -621,6 +625,26 @@ export class CommentDO {
   }
 }
 
+/* ---------- comment board helper ----------
+   One open path for every comment route: validate the board key and the
+   binding, hand back a stub or a ready-made error response. */
+
+type Board =
+  | { stub: DOStub; error?: undefined }
+  | { stub?: undefined; error: Response };
+
+function openBoard(env: Env, kind: string, slug: string): Board {
+  if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
+    return { error: json({ ok: false, error: "bad request" }, 400) };
+  }
+  if (!env.COMMENTS_DO) {
+    return { error: json({ ok: false, error: "comments unavailable" }, 502) };
+  }
+  return {
+    stub: env.COMMENTS_DO.get(env.COMMENTS_DO.idFromName(`${kind}/${slug}`)),
+  };
+}
+
 /* ---------- comment moderation ----------
    hide and restore share one guarded path: same-origin, owner-only,
    validated ids; only the target state differs. */
@@ -643,22 +667,12 @@ async function moderateComment(
   } catch {
     return json({ ok: false, error: "bad request" }, 400);
   }
-  const kind = input.kind ?? "";
-  const slug = input.slug ?? "";
-  if (
-    !COMMENT_KINDS.has(kind) ||
-    !SLUG_RE.test(slug) ||
-    typeof input.id !== "number"
-  ) {
+  if (typeof input.id !== "number") {
     return json({ ok: false, error: "bad request" }, 400);
   }
-  if (!env.COMMENTS_DO) {
-    return json({ ok: false, error: "comments unavailable" }, 502);
-  }
-  const stub = env.COMMENTS_DO.get(
-    env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
-  );
-  const res = await stub.fetch("http://do/state", {
+  const board = openBoard(env, input.kind ?? "", input.slug ?? "");
+  if (board.error) return board.error;
+  const res = await board.stub.fetch("http://do/state", {
     method: "POST",
     body: JSON.stringify({ id: input.id, state }),
   });
@@ -701,22 +715,17 @@ export default {
       if (request.method === "GET") {
         const kind = url.searchParams.get("kind") ?? "";
         const slug = url.searchParams.get("slug") ?? "";
-        if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
-          return json({ ok: false, error: "bad request" }, 400);
-        }
-        if (!env.COMMENTS_DO) {
-          return json({ ok: false, error: "comments unavailable" }, 502);
-        }
+        const board = openBoard(env, kind, slug);
+        if (board.error) return board.error;
         let all = false;
         if (url.searchParams.get("all") === "1") {
           // hidden comments are owner-only: verified server-side, the
           // client flag is never trusted on its own
           all = isOwnerLogin(await loginFromRequest(request));
         }
-        const stub = env.COMMENTS_DO.get(
-          env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
+        const res = await board.stub.fetch(
+          `http://do/list?all=${all ? 1 : 0}`
         );
-        const res = await stub.fetch(`http://do/list?all=${all ? 1 : 0}`);
         const body = await res.text();
         return new Response(body, {
           status: res.status,
@@ -738,22 +747,13 @@ export default {
         } catch {
           return json({ ok: false, error: "bad request" }, 400);
         }
-        const kind = input.kind ?? "";
-        const slug = input.slug ?? "";
         const body = (input.body ?? "").trim();
-        if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
-          return json({ ok: false, error: "bad request" }, 400);
-        }
         if (!body || body.length > COMMENT_MAX) {
           return json({ ok: false, error: "bad request" }, 400);
         }
-        if (!env.COMMENTS_DO) {
-          return json({ ok: false, error: "comments unavailable" }, 502);
-        }
-        const stub = env.COMMENTS_DO.get(
-          env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
-        );
-        const res = await stub.fetch("http://do/add", {
+        const board = openBoard(env, input.kind ?? "", input.slug ?? "");
+        if (board.error) return board.error;
+        const res = await board.stub.fetch("http://do/add", {
           method: "POST",
           body: JSON.stringify({ author: login, body }),
         });

@@ -4,6 +4,7 @@ import { useState } from "react";
 import MarkdownField from "./MarkdownField";
 import ReviewView from "./ReviewView";
 import { useSession } from "./useSession";
+import { postJson } from "@/lib/postJson";
 import { mdToHtml } from "@/lib/review";
 import { TAG_POOL } from "@/lib/tags";
 
@@ -64,33 +65,27 @@ export default function PortalForm() {
     }
     setBusy(true);
     setMsg(null);
-    try {
-      const res = await fetch("/api/portal/submit", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          type,
-          title,
-          rating,
-          tags,
-          ...values,
-          body,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setMsg(`PR opened: ${data.url}`);
-      } else if (res.status === 401) {
-        setSession({ ok: false });
-        setMsg("Your session expired — sign in with GitHub again.");
-      } else {
-        setMsg(data.error ?? "Submission failed.");
-      }
-    } catch {
+    const res = await postJson("/api/portal/submit", {
+      type,
+      title,
+      rating,
+      tags,
+      ...values,
+      body,
+    });
+    if (res.ok) {
+      const data = res.data as { url?: string } | null;
+      setMsg(`PR opened: ${data?.url ?? ""}`);
+    } else if (res.status === 401) {
+      setSession({ ok: false });
+      setMsg("Your session expired — sign in with GitHub again.");
+    } else if (res.status === 0) {
       setMsg("Network error.");
-    } finally {
-      setBusy(false);
+    } else {
+      const data = res.data as { error?: string } | null;
+      setMsg(data?.error ?? "Submission failed.");
     }
+    setBusy(false);
   }
 
   const modelSections = MODEL_FIELDS.map((f) => ({
