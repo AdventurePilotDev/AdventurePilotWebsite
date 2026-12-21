@@ -149,9 +149,8 @@
         border: 2.5px solid var(--ink); background: #fff;
         display: flex; align-items: center; justify-content: center;
       }
-      .slider .knob::after {
-        content: "→"; font-size: 4cqw; font-weight: 700; color: var(--ink);
-      }
+      .slider .knob svg { width: 12px; height: 12px; display: block; }
+      .slider .knob path { fill: var(--ink); }
       .slider.gold { box-shadow: 3px 3px 0 var(--gold); }
       .slider.gold .knob { background: var(--gold); }
 
@@ -200,14 +199,6 @@
       /* arrows between steps */
       .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
       .arrow svg { display: block; }
-      /* comma 4: big stylized signage arrow, aligned to the screen centers */
-      .c4 .arrow { align-self: flex-start; margin-top: 52px; padding-bottom: 0; }
-      .c4 .arrow svg { width: 92px; height: 48px; }
-      .c4 .arrow path {
-        fill: var(--gold); stroke: var(--ink); stroke-width: 3;
-        stroke-linejoin: round;
-        filter: drop-shadow(3px 3px 0 var(--ink));
-      }
 
       @media (max-width: 900px) {
         .arrow { display: none; }
@@ -231,18 +222,26 @@
               <div class="slider-stack">
                 <div class="slider">
                   <span class="label">slide to install<br />openpilot</span>
-                  <span class="knob"></span>
+                  <span class="knob">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 10 H12 V4 L21 12 L12 20 V14 H3 Z" />
+                    </svg>
+                  </span>
                 </div>
                 <div class="slider gold">
                   <span class="label">slide to install<br />custom software</span>
-                  <span class="knob"></span>
+                  <span class="knob">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 10 H12 V4 L21 12 L12 20 V14 H3 Z" />
+                    </svg>
+                  </span>
                 </div>
               </div>
             </div>
           </div>
           <div class="arrow">
-            <svg viewBox="0 0 92 48" aria-hidden="true">
-              <path d="M2 17 H50 V5 L89 24 L50 43 V31 H2 Z" />
+            <svg width="46" height="24" viewBox="0 0 46 24">
+              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
           <div class="step">
