@@ -2,12 +2,17 @@
 <!--
   PROTOTYPE: getting-started install illustrations (IKEA-manual style).
   Not linked from the site yet — review, iterate, then port to the page.
-  Device screens are schematic (drawn in Daylight Signage style); on-screen
-  UI text is verbatim from the device software:
-    comma 4 (mici):  system/ui/mici_setup.py  (LargerSlider "slide to install
-                     custom software", BigInputDialog "custom software URL...")
-    comma 3X (tici): system/ui/tici_setup.py  ("Choose Software to Use" radios,
-                     "WARNING: Custom Software", "Enter URL / for Custom Software")
+
+  Style: illustration — white screens, thick ink borders, yellow accents.
+  Proportions from device software source where available, converted to
+  width-relative units (16:9 canvas: height-% / 1.778 = width-%):
+    comma 3X (tici_setup.py, ~1080h canvas): TITLE 90 (4.7cqw), BODY 80
+      (4.5cqw), radio row 230 (~12cqw incl. padding).
+    comma 4 (widgets/slider.py LargerSlider): rect 520x115 on ~2160w canvas
+      => slider ~24cqw wide x 6cqw tall, knob 180w (~8.3cqw), two side by side.
+  Screen aspect: comma 3X 16:9 (1920x1080 panel). comma 4 assumed 16:9
+  pending owner confirmation — adjust if the real panel differs.
+  On-screen UI text is verbatim from the device software.
 -->
 <html>
   <head>
@@ -24,8 +29,6 @@
         --ink-soft: #565b61;
         --gold: #fde01c;
         --gold-deep: #d9be00;
-        --screen: #17181c;
-        --screen-line: #2a2c33;
       }
       body {
         background: var(--paper);
@@ -45,8 +48,8 @@
       .intro { color: var(--ink-soft); max-width: 620px; font-size: 15px; }
       .note {
         margin-top: 18px; font-family: "JetBrains Mono", monospace; font-size: 11px;
-        letter-spacing: 0.06em; color: var(--ink-soft);
-        border-left: 3px solid var(--gold); padding-left: 12px;
+        letter-spacing: 0.06em; color: var(--ink-soft); line-height: 1.7;
+        border-left: 3px solid var(--gold); padding-left: 12px; max-width: 760px;
       }
 
       /* ---------- device blocks ---------- */
@@ -65,7 +68,7 @@
       }
 
       .steps { display: flex; align-items: stretch; gap: 18px; flex-wrap: wrap; }
-      .step { flex: 1 1 260px; max-width: 340px; display: flex; flex-direction: column; }
+      .step { flex: 1 1 300px; max-width: 400px; display: flex; flex-direction: column; }
       .step-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
       .step-num {
         width: 30px; height: 30px; border-radius: 50%;
@@ -76,94 +79,94 @@
       }
       .step-cap { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 
-      /* schematic device screen */
+      /* ---------- schematic device screen (illustration style) ---------- */
       .screen {
-        background: var(--screen);
-        border: 3px solid var(--ink);
-        border-radius: 18px;
-        box-shadow: 6px 6px 0 var(--ink);
-        padding: 22px 18px;
-        min-height: 190px;
-        display: flex; flex-direction: column; justify-content: center; gap: 12px;
-        position: relative;
-      }
-      .screen::after { /* bezel sheen */
-        content: ""; position: absolute; inset: 6px; border-radius: 12px;
-        border: 1px solid var(--screen-line); pointer-events: none;
+        container-type: inline-size;
+        background: #fff;
+        border: 4px solid var(--ink);
+        border-radius: 16px;
+        box-shadow: 7px 7px 0 var(--ink);
+        aspect-ratio: 16 / 9;
+        padding: 4cqw 5cqw;
+        display: flex; flex-direction: column; justify-content: center; gap: 3cqw;
       }
       .screen-title {
-        font-family: "Overpass", sans-serif; font-weight: 800; font-size: 15px;
-        color: #f4f5f7; letter-spacing: 0.02em;
+        font-family: "Overpass", sans-serif; font-weight: 800; font-size: 4.7cqw;
+        line-height: 1.1;
       }
       .screen-sub {
-        font-family: "JetBrains Mono", monospace; font-size: 10.5px;
-        letter-spacing: 0.08em; color: #9aa0a8; text-transform: uppercase;
+        font-family: "JetBrains Mono", monospace; font-size: 2.4cqw;
+        letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase;
       }
 
-      /* sliders (comma 4) */
+      /* sliders (comma 4): LargerSlider 520x115 on ~2160w canvas, knob 180w */
+      .slider-row { display: flex; gap: 4cqw; }
       .slider {
-        border-radius: 999px; border: 2px solid #3a3d45;
-        background: linear-gradient(90deg, #23252b, #1b1d22);
-        padding: 12px 16px; position: relative; overflow: hidden;
+        flex: 1; border-radius: 999px; border: 2.5px solid var(--ink);
+        background: #fff; padding: 1.4cqw 2cqw; position: relative;
+        display: flex; align-items: center; min-height: 8cqw;
       }
       .slider .label {
-        font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
-        letter-spacing: 0.06em; color: #c8ccd2; text-transform: uppercase;
-        line-height: 1.5;
+        font-family: "JetBrains Mono", monospace; font-size: 2.4cqw; font-weight: 700;
+        letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.45;
+        padding-right: 12cqw;
       }
       .slider .knob {
-        position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-        width: 34px; height: 34px; border-radius: 50%;
-        background: #4a4e57; border: 2px solid #61656e;
+        position: absolute; right: 1.2cqw; top: 50%; transform: translateY(-50%);
+        width: 8.8cqw; height: 5.2cqw; border-radius: 999px;
+        border: 2.5px solid var(--ink); background: #fff;
+        display: flex; align-items: center; justify-content: center;
       }
-      .slider.shimmer::before {
-        content: ""; position: absolute; inset: 0;
-        background: linear-gradient(100deg, transparent 30%, rgba(253, 224, 28, 0.22) 50%, transparent 70%);
+      .slider .knob::after {
+        content: "→"; font-size: 2.6cqw; font-weight: 700; color: var(--ink);
       }
-      .slider.gold { border-color: var(--gold); }
-      .slider.gold .knob { background: var(--gold); border-color: var(--gold-deep); }
-      .slider.gold .label { color: var(--gold); }
+      .slider.gold { box-shadow: 3px 3px 0 var(--gold); }
+      .slider.gold .knob { background: var(--gold); }
 
       /* input field (both devices) */
       .field {
-        border-radius: 10px; border: 2px solid #3a3d45; background: #101114;
-        padding: 12px 14px; font-family: "JetBrains Mono", monospace;
-        font-size: 13px; color: #f4f5f7; letter-spacing: 0.02em;
+        border-radius: 10px; border: 2.5px solid var(--ink); background: #fff;
+        padding: 1.6cqw 2.4cqw; font-family: "JetBrains Mono", monospace;
+        font-size: 4.2cqw; color: var(--ink); letter-spacing: 0.02em;
+        width: 72%;
       }
       .field .caret {
-        display: inline-block; width: 2px; height: 14px; background: var(--gold);
-        vertical-align: -2px; margin-left: 2px;
+        display: inline-block; width: 2px; height: 3.4cqw; background: var(--gold-deep);
+        vertical-align: -0.4cqw; margin-left: 2px;
       }
       .field-hint {
-        font-family: "JetBrains Mono", monospace; font-size: 10px;
-        letter-spacing: 0.06em; color: #8b9099; margin-top: 8px; line-height: 1.6;
+        font-family: "JetBrains Mono", monospace; font-size: 2.8cqw;
+        letter-spacing: 0.04em; color: var(--ink-soft); line-height: 1.6;
       }
 
-      /* radios (comma 3X) */
-      .radio-row { display: flex; align-items: center; gap: 10px; }
+      /* radios (comma 3X): body-size text, row ~12cqw */
+      .radio-row { display: flex; align-items: center; gap: 3cqw; }
       .radio {
-        width: 18px; height: 18px; border-radius: 50%; border: 2px solid #61656e;
+        width: 6cqw; height: 6cqw; border-radius: 50%; border: 2.5px solid var(--ink);
         flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        background: #fff;
       }
-      .radio.on { border-color: var(--gold); background: var(--gold); }
-      .radio.on::after { content: "✓"; font-size: 11px; font-weight: 700; color: var(--ink); }
-      .radio-row .txt { font-size: 13px; color: #c8ccd2; font-weight: 500; }
+      .radio.on { background: var(--gold); }
+      .radio.on::after { content: "✓"; font-size: 3.4cqw; font-weight: 700; color: var(--ink); }
+      .radio-row .txt { font-size: 4.2cqw; font-weight: 600; }
       .btn-mock {
-        align-self: flex-start; font-family: "Inter", sans-serif; font-size: 12px; font-weight: 600;
-        background: var(--gold); color: var(--ink); border: 2px solid var(--gold-deep);
-        border-radius: 8px; padding: 8px 18px;
+        align-self: flex-start; font-family: "Inter", sans-serif; font-size: 3.6cqw; font-weight: 600;
+        background: var(--gold); color: var(--ink); border: 2.5px solid var(--ink);
+        border-radius: 8px; padding: 1.4cqw 4cqw;
+        box-shadow: 2.5px 2.5px 0 var(--ink);
       }
-      .btn-mock.dim { background: #2a2c33; color: #7d828b; border-color: #3a3d45; }
 
-      /* warning (comma 3X) */
+      /* warning (comma 3X): title 81px on 1080h => ~4.6cqw */
       .warn-title {
-        font-family: "Overpass", sans-serif; font-weight: 900; font-size: 17px;
-        color: #ff594f; letter-spacing: 0.02em;
+        font-family: "Overpass", sans-serif; font-weight: 900; font-size: 4.6cqw;
+        line-height: 1.15;
+        background: linear-gradient(180deg, transparent 62%, var(--gold) 62%, var(--gold) 94%, transparent 94%);
+        align-self: flex-start;
       }
-      .warn-body { font-size: 11.5px; color: #b9bec4; line-height: 1.65; }
+      .warn-body { font-size: 3.6cqw; color: var(--ink-soft); line-height: 1.6; }
 
       /* arrow between steps */
-      .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 40px; }
+      .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
       .arrow svg { display: block; }
 
       @media (max-width: 900px) {
@@ -181,8 +184,10 @@
         tempor incididunt ut labore. Placeholder intro until real copy lands.
       </p>
       <p class="note">
-        SCREENS ARE SCHEMATIC, DRAWN IN OUR STYLE. ON-SCREEN TEXT IS VERBATIM
-        FROM THE DEVICE SOFTWARE (mici_setup.py / tici_setup.py).
+        ILLUSTRATION STYLE, NOT PIXEL ART. ON-SCREEN TEXT VERBATIM FROM DEVICE
+        SOFTWARE. PROPORTIONS: 3X TYPE/RADIO SIZES FROM TICI_SETUP (90/80/230 ON
+        A ~1080H CANVAS); SLIDER/KNOB RATIOS FROM LARGER SLIDER (520×115, KNOB
+        180). SCREENS DRAWN 16:9; COMMA 4 PANEL ASSUMED 16:9 PENDING CONFIRMATION.
       </p>
 
       <!-- ================= comma 4 ================= -->
@@ -198,13 +203,15 @@
               <span class="step-cap">Slide the custom software slider</span>
             </div>
             <div class="screen">
-              <div class="slider">
-                <span class="label">slide to install<br />openpilot</span>
-                <span class="knob"></span>
-              </div>
-              <div class="slider shimmer gold">
-                <span class="label">slide to install<br />custom software</span>
-                <span class="knob"></span>
+              <div class="slider-row">
+                <div class="slider">
+                  <span class="label">slide to install<br />openpilot</span>
+                  <span class="knob"></span>
+                </div>
+                <div class="slider gold">
+                  <span class="label">slide to install<br />custom software</span>
+                  <span class="knob"></span>
+                </div>
               </div>
             </div>
           </div>
