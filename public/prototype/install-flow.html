@@ -69,6 +69,10 @@
 
       .steps { display: flex; align-items: stretch; gap: 18px; flex-wrap: wrap; }
       .step { flex: 1 1 300px; display: flex; flex-direction: column; }
+      /* comma 4: steps hug their content instead of splitting the row —
+         the tiny true-scale screens would otherwise float in whitespace */
+      .c4 .step { flex: 0 0 auto; }
+      .c4 .steps { justify-content: center; }
       .step-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
       .step-num {
         width: 30px; height: 30px; border-radius: 50%;
@@ -212,10 +216,9 @@
       </p>
 
       <!-- ================= comma 4 ================= -->
-      <section class="device-block">
+      <section class="device-block c4">
         <div class="device-head">
           <span class="device-chip">comma 4</span>
-          <h2>On-device</h2>
         </div>
         <div class="steps">
           <div class="step">
@@ -259,7 +262,6 @@
       <section class="device-block">
         <div class="device-head">
           <span class="device-chip">comma 3X</span>
-          <h2>During setup</h2>
         </div>
         <div class="steps">
           <div class="step">
