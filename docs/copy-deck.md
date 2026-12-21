@@ -42,10 +42,11 @@ Label tier (owner-approved scheme, strings vetoable):
 
 - **Categories** (shared `lib/ratings.ts`): Lateral, Longitudinal, Traffic —
   full section headings unchanged from the review form.
-- **Overall** is computed (average of the three), never stored. Stars live
-  with their sections: published reviews show each category's stars beside
-  its heading (no standalone overall row — owner decision 2026-12-21);
-  list cards keep the compact half-star overall for skimming.
+- **Overall** is computed (average of the three), never stored. Published
+  reviews show all ratings together at the top — overall plus one row per
+  rated category (short labels), sections stay prose (owner decision
+  2026-12-21, revising the inline-stars idea); the portal preview mirrors
+  the page. List cards keep the compact half-star overall for skimming.
 - **Portal:** each category's stars sit directly above its own section
   editor; live line `Overall: 4.0 — average of the three categories.`
   near submit; guard `Please rate all three categories (1-5 stars).`

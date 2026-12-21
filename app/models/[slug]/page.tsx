@@ -7,7 +7,7 @@ import { mdToHtml } from "@/lib/review";
 import {
   RATING_CATEGORIES,
   parseCategoryRatings,
-  type RatingKey,
+  overallRating,
 } from "@/lib/ratings";
 import ReviewView from "../../components/ReviewView";
 import Byline from "../../components/Byline";
@@ -46,6 +46,14 @@ export default async function ModelPage({
   );
 
   const ratings = parseCategoryRatings(data);
+  const legacy =
+    typeof data.rating === "number" ? (data.rating as number) : null;
+  const overall = overallRating(ratings) ?? legacy;
+  const categoryRatings: { label: string; rating: number }[] = [];
+  for (const c of RATING_CATEGORIES) {
+    const r = ratings[c.key];
+    if (typeof r === "number") categoryRatings.push({ label: c.label, rating: r });
+  }
 
   return (
     <main className="detail">
@@ -71,10 +79,11 @@ export default async function ModelPage({
         <div className="container" style={{ maxWidth: 760 }}>
           {structured ? (
             <ReviewView
+              overall={overall}
+              categoryRatings={categoryRatings}
               sections={FIELD_LABELS.map(([k, label]) => ({
                 label,
                 md: String(data[k] ?? ""),
-                rating: ratings[k as RatingKey] ?? null,
               }))}
             />
           ) : (

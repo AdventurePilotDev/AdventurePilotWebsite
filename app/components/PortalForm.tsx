@@ -178,13 +178,14 @@ export default function PortalForm() {
   }
   const overallVal = overallRating(ratedCategories);
 
+  // preview mirrors the published page: summary block on top, prose sections
+  const summaryRatings = RATING_CATEGORIES.filter(
+    (c) => ratings[c.key] > 0
+  ).map((c) => ({ label: c.label, rating: ratings[c.key] }));
+
   const modelSections = MODEL_FIELDS.map((f) => ({
     label: f.label,
     md: values[f.key] ?? "",
-    rating:
-      type === "model" && ratings[f.key as RatingKey]
-        ? ratings[f.key as RatingKey]
-        : null,
   }));
 
   return (
@@ -367,7 +368,11 @@ export default function PortalForm() {
         <span className="kicker">Preview</span>
         <h2 className="preview-title">{title || "Untitled"}</h2>
         {type === "model" ? (
-          <ReviewView sections={modelSections} />
+          <ReviewView
+            overall={overallVal}
+            categoryRatings={summaryRatings}
+            sections={modelSections}
+          />
         ) : (
           <div
             className="md-body"
