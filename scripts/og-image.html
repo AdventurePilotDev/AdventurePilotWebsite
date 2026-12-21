@@ -1,9 +1,11 @@
 <!doctype html>
 <!--
   Source for public/og-image.png (1200x630).
-  Regenerate: open this file in a browser at 1200x630 and screenshot,
-  or render it with playwright (see commit history). Copy is owner-approved
-  site copy only (hero h1 + hero sticker).
+  Regenerate: serve the repo root (python3 -m http.server), open this file
+  in a browser at 1200x630 and screenshot. Copy is owner-approved site copy
+  only (hero h1 + hero sticker).
+  Concept: the card is the logo zoomed in — gold field, the road mark huge
+  on the right (cropped, diamond boundary out of frame).
 -->
 <html>
   <head>
@@ -16,48 +18,52 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1200px; height: 630px; overflow: hidden; }
       body {
-        background: #fcfcfb;
+        background: #fde01c;
         color: #101013;
         font-family: "Overpass", sans-serif;
-        display: flex;
-        flex-direction: column;
+        position: relative;
       }
-      .bar {
-        height: 14px;
-        background: #fde01c;
-        flex-shrink: 0;
+      /* the zoomed road mark: perspective trapezoid bleeding off top/bottom */
+      .road {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 520px;
+        height: 630px;
       }
       .frame {
-        flex: 1;
+        position: relative;
+        height: 100%;
         display: flex;
-        align-items: center;
-        gap: 48px;
-        padding: 0 72px;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 40px 0 72px;
+        max-width: 700px;
       }
-      .left { flex: 1.25; }
       .sticker {
         display: inline-block;
         transform: rotate(-4deg);
-        background: #fde01c;
+        background: #fcfcfb;
         color: #101013;
         font-family: "JetBrains Mono", monospace;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 14px;
         letter-spacing: 0.14em;
         border: 2px solid #101013;
         box-shadow: 4px 4px 0 #101013;
         padding: 8px 16px;
-        margin-bottom: 34px;
+        margin-bottom: 32px;
+        align-self: flex-start;
       }
       h1 {
         font-weight: 900;
         text-transform: uppercase;
-        font-size: 66px;
+        font-size: 56px;
         line-height: 0.98;
         letter-spacing: -0.01em;
       }
       .swipe {
-        background: linear-gradient(180deg, transparent 58%, #fde01c 58%, #fde01c 92%, transparent 92%);
+        background: linear-gradient(180deg, transparent 58%, #fcfcfb 58%, #fcfcfb 92%, transparent 92%);
         -webkit-box-decoration-break: clone;
         box-decoration-break: clone;
       }
@@ -65,39 +71,33 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        margin-top: 36px;
+        margin-top: 34px;
       }
-      .divider .line { flex: 1; border-top: 3px dashed #101013; opacity: 0.85; max-width: 220px; }
+      .divider .line { flex: 1; border-top: 3px dashed #101013; opacity: 0.85; max-width: 200px; }
       .divider .diamond {
-        width: 14px; height: 14px; background: #fde01c;
+        width: 14px; height: 14px; background: #fcfcfb;
         border: 2px solid #101013; transform: rotate(45deg);
-      }
-      .right { flex: 0.75; display: flex; justify-content: center; }
-      .right img {
-        width: 300px;
-        filter: drop-shadow(0 12px 32px rgba(16, 16, 19, 0.18));
       }
     </style>
   </head>
   <body>
-    <div class="bar"></div>
+    <svg class="road" viewBox="0 0 520 630" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="200,0 280,0 440,630 40,630" fill="#101013" />
+      <rect x="233" y="70" width="14" height="80" fill="#fde01c" />
+      <rect x="228" y="230" width="24" height="120" fill="#fde01c" />
+      <rect x="220" y="430" width="40" height="160" fill="#fde01c" />
+    </svg>
     <div class="frame">
-      <div class="left">
-        <span class="sticker">End to End for All</span>
-        <h1>
-          Experience <span class="swipe">Openpilot 1.0</span> with
-          AdventurePilot
-        </h1>
-        <div class="divider">
-          <span class="line"></span>
-          <span class="diamond"></span>
-          <span class="line"></span>
-        </div>
-      </div>
-      <div class="right">
-        <img src="../public/ap_logo_diamond.png" alt="" />
+      <span class="sticker">End to End for All</span>
+      <h1>
+        Experience <span class="swipe">Openpilot 1.0</span> with
+        AdventurePilot
+      </h1>
+      <div class="divider">
+        <span class="line"></span>
+        <span class="diamond"></span>
+        <span class="line"></span>
       </div>
     </div>
-    <div class="bar"></div>
   </body>
 </html>
