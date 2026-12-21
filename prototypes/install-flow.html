@@ -36,7 +36,7 @@
         font-family: "Inter", sans-serif;
         padding: 72px 24px 96px;
       }
-      .container { max-width: 1120px; margin: 0 auto; }
+      .container { max-width: 1600px; margin: 0 auto; }
       .kicker {
         font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
         letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
@@ -68,7 +68,7 @@
       }
 
       .steps { display: flex; align-items: stretch; gap: 18px; flex-wrap: wrap; }
-      .step { flex: 1 1 300px; max-width: 400px; display: flex; flex-direction: column; }
+      .step { flex: 1 1 300px; display: flex; flex-direction: column; }
       .step-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
       .step-num {
         width: 30px; height: 30px; border-radius: 50%;
@@ -79,46 +79,66 @@
       }
       .step-cap { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 
-      /* ---------- schematic device screen (illustration style) ---------- */
+      /* ---------- schematic device screen (illustration style) ----------
+         comma 3X panel: 6" diagonal, 2:1 (2160x1080 UI canvas) */
       .screen {
         container-type: inline-size;
         background: #fff;
         border: 4px solid var(--ink);
         border-radius: 16px;
         box-shadow: 7px 7px 0 var(--ink);
-        aspect-ratio: 16 / 9;
-        padding: 4cqw 5cqw;
-        display: flex; flex-direction: column; justify-content: center; gap: 3cqw;
+        aspect-ratio: 2 / 1;
+        padding: 14px 19px;
+        display: flex; flex-direction: column; justify-content: center; gap: 12px;
       }
       .screen-title {
-        font-family: "Overpass", sans-serif; font-weight: 800; font-size: 4.7cqw;
+        font-family: "Overpass", sans-serif; font-weight: 800; font-size: 4.2cqw;
         line-height: 1.1;
       }
       .screen-sub {
-        font-family: "JetBrains Mono", monospace; font-size: 2.4cqw;
+        font-family: "JetBrains Mono", monospace; font-size: 2.6cqw;
         letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase;
       }
 
-      /* sliders (comma 4): LargerSlider 520x115 on ~2160w canvas, knob 180w */
-      .slider-row { display: flex; gap: 4cqw; }
+      /* comma 4: 1.9" OLED, 536x240 (2.23:1). True linear ratio vs the 3X
+         (1.9/6 = 32%): 160px here against the ~505px 3X screen. */
+      .screen.slim {
+        width: 152px;
+        height: 68px; /* 152 x 240/536: true 536:240 ratio, content-clipped */
+        margin-inline: auto;
+        padding: 2px 4px;
+        gap: 2px;
+        overflow: hidden;
+      }
+      .slim .screen-sub { font-size: 6cqw; }
+      .slim .field {
+        font-size: 6cqw; width: 92%; padding: 1cqw 2cqw; line-height: 1.3;
+        letter-spacing: 0;
+      }
+      .slim .field .caret { height: 2cqw; vertical-align: -0.3cqw; }
+      .slim .field-hint { font-size: 4.5cqw; line-height: 1.4; }
+
+      /* sliders (comma 4): LargerSlider 520x115 on a 536x240 canvas =>
+         full-width, stacked, ~42% of screen height each; knob 180w x 115h */
+      .slider-stack { display: flex; flex-direction: column; gap: 3cqw; }
       .slider {
-        flex: 1; border-radius: 999px; border: 2.5px solid var(--ink);
-        background: #fff; padding: 1.4cqw 2cqw; position: relative;
-        display: flex; align-items: center; min-height: 8cqw;
+        border-radius: 999px; border: 2.5px solid var(--ink);
+        background: #fff; padding: 1cqw 2cqw; position: relative;
+        display: flex; align-items: center; height: 42%;
       }
       .slider .label {
-        font-family: "JetBrains Mono", monospace; font-size: 2.4cqw; font-weight: 700;
-        letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.45;
-        padding-right: 12cqw;
+        font-family: "JetBrains Mono", monospace; font-size: 5cqw; font-weight: 700;
+        letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.25;
+        padding-right: 36cqw;
       }
       .slider .knob {
-        position: absolute; right: 1.2cqw; top: 50%; transform: translateY(-50%);
-        width: 8.8cqw; height: 5.2cqw; border-radius: 999px;
+        position: absolute; right: 2cqw; top: 50%; transform: translateY(-50%);
+        width: 33%; height: 84%; border-radius: 999px;
         border: 2.5px solid var(--ink); background: #fff;
         display: flex; align-items: center; justify-content: center;
       }
       .slider .knob::after {
-        content: "→"; font-size: 2.6cqw; font-weight: 700; color: var(--ink);
+        content: "→"; font-size: 5cqw; font-weight: 700; color: var(--ink);
       }
       .slider.gold { box-shadow: 3px 3px 0 var(--gold); }
       .slider.gold .knob { background: var(--gold); }
@@ -148,7 +168,7 @@
       }
       .radio.on { background: var(--gold); }
       .radio.on::after { content: "✓"; font-size: 3.4cqw; font-weight: 700; color: var(--ink); }
-      .radio-row .txt { font-size: 4.2cqw; font-weight: 600; }
+      .radio-row .txt { font-size: 3.7cqw; font-weight: 600; }
       .btn-mock {
         align-self: flex-start; font-family: "Inter", sans-serif; font-size: 3.6cqw; font-weight: 600;
         background: var(--gold); color: var(--ink); border: 2.5px solid var(--ink);
@@ -156,14 +176,14 @@
         box-shadow: 2.5px 2.5px 0 var(--ink);
       }
 
-      /* warning (comma 3X): title 81px on 1080h => ~4.6cqw */
+      /* warning (comma 3X): title 81px on the 2160w canvas => ~3.8cqw */
       .warn-title {
-        font-family: "Overpass", sans-serif; font-weight: 900; font-size: 4.6cqw;
+        font-family: "Overpass", sans-serif; font-weight: 900; font-size: 3.8cqw;
         line-height: 1.15;
         background: linear-gradient(180deg, transparent 62%, var(--gold) 62%, var(--gold) 94%, transparent 94%);
         align-self: flex-start;
       }
-      .warn-body { font-size: 3.6cqw; color: var(--ink-soft); line-height: 1.6; }
+      .warn-body { font-size: 3.2cqw; color: var(--ink-soft); line-height: 1.5; }
 
       /* arrow between steps */
       .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
@@ -185,9 +205,10 @@
       </p>
       <p class="note">
         ILLUSTRATION STYLE, NOT PIXEL ART. ON-SCREEN TEXT VERBATIM FROM DEVICE
-        SOFTWARE. PROPORTIONS: 3X TYPE/RADIO SIZES FROM TICI_SETUP (90/80/230 ON
-        A ~1080H CANVAS); SLIDER/KNOB RATIOS FROM LARGER SLIDER (520×115, KNOB
-        180). SCREENS DRAWN 16:9; COMMA 4 PANEL ASSUMED 16:9 PENDING CONFIRMATION.
+        SOFTWARE. COMMA 4: 1.9" OLED, 536×240 (2.23:1) — SLIDERS FULL-WIDTH
+        STACKED PER LARGER SLIDER (520×115); DRAWN AT TRUE LINEAR RATIO VS 3X
+        (1.9/6 ≈ 32%: 160px vs ~505px). COMMA 3X: 6", 2:1 (2160×1080 UI CANVAS);
+        TYPE SIZES FROM TICI_SETUP (90/80/230).
       </p>
 
       <!-- ================= comma 4 ================= -->
@@ -202,8 +223,8 @@
               <span class="step-num">1</span>
               <span class="step-cap">Slide the custom software slider</span>
             </div>
-            <div class="screen">
-              <div class="slider-row">
+            <div class="screen slim">
+              <div class="slider-stack">
                 <div class="slider">
                   <span class="label">slide to install<br />openpilot</span>
                   <span class="knob"></span>
@@ -225,7 +246,7 @@
               <span class="step-num">2</span>
               <span class="step-cap">Enter the branch name in the field</span>
             </div>
-            <div class="screen">
+            <div class="screen slim">
               <span class="screen-sub">custom software URL...</span>
               <div class="field">adventurepilotdev/dev<span class="caret"></span></div>
               <span class="field-hint">expands to installer.comma.ai/adventurepilotdev/dev</span>
