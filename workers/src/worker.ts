@@ -2,6 +2,7 @@ import SECURITY_HEADERS from "./security-headers.json";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  RATE_LIMIT?: KVNamespace;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   OAUTH_REDIRECT?: string;
@@ -298,6 +299,48 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   return json({ ok: true, url: prJson.html_url });
 }
 
+/* ---------- rate limiting (fixed window per IP, KV-backed) ----------
+   Zone-level WAF rate limiting isn't available on workers.dev, so we carry
+   a minimal fixed-window counter here. Skipped gracefully when the binding
+   is absent (local dev). */
+
+const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
+  // submit is expensive (fork + branch + PR); the rest are light polls
+  "/api/portal/submit": { limit: 5, windowSec: 600 },
+  "/api/portal/session": { limit: 30, windowSec: 60 },
+  "/api/portal/login": { limit: 10, windowSec: 60 },
+  "/api/portal/callback": { limit: 10, windowSec: 60 },
+};
+
+async function rateLimit(
+  request: Request,
+  env: Env,
+  pathname: string
+): Promise<Response | null> {
+  const cfg = RATE_LIMITS[pathname];
+  if (!cfg || !env.RATE_LIMIT) return null;
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  const window = Math.floor(Date.now() / 1000 / cfg.windowSec);
+  const key = `rl:${pathname}:${ip}:${window}`;
+  const count = parseInt((await env.RATE_LIMIT.get(key)) ?? "0", 10);
+  if (count >= cfg.limit) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "Too many requests — slow down." }),
+      {
+        status: 429,
+        headers: {
+          "content-type": "application/json",
+          "retry-after": String(cfg.windowSec),
+        },
+      }
+    );
+  }
+  await env.RATE_LIMIT.put(key, String(count + 1), {
+    expirationTtl: cfg.windowSec * 2,
+  });
+  return null;
+}
+
 /* ---------- router ---------- */
 
 export default {
@@ -309,6 +352,9 @@ export default {
         headers: { "content-type": "application/json" },
       });
     }
+    const limited = await rateLimit(request, env, url.pathname);
+    if (limited) return limited;
+
     if (url.pathname === "/api/portal/login") return portalLogin(request, env);
     if (url.pathname === "/api/portal/session") {
       const token = parseCookies(request.headers.get("cookie")).portal_token;
