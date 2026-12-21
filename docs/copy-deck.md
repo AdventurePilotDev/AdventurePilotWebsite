@@ -51,6 +51,20 @@ Label tier (owner-approved scheme, strings vetoable):
   `★5+`; empty result line `No entries meet the rating filters.`
 - Worker validation error: `all three category ratings (1-5) are required`.
 
+## Editing (portal edit flow — 2026-12-21)
+
+Label tier (vetoable):
+
+- **Detail pages:** `edit` chip (author or owner only, below the byline).
+- **Portal, edit mode:** note line `Editing "<title>" — your changes open a
+  pull request.`; button `Submit edit` (type select locked).
+- **Errors:** `You can't edit this entry.` (not author/owner),
+  `Couldn't load the entry.` (bad target / fetch failure), session-expired
+  line reuses the existing portal string.
+- **Byline:** `· updated <Month D, YYYY>` when an edit has merged.
+- Worker strings (not user-facing UI): `You can only edit your own entries`,
+  `Entry not found`, PR title `[portal] edit: <title>`.
+
 ## Getting Started (/getting-started)
 
 - **Page h1:** Ready to start a new adventure?

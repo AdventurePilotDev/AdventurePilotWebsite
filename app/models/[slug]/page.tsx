@@ -13,6 +13,7 @@ import {
 import ReviewView from "../../components/ReviewView";
 import Byline from "../../components/Byline";
 import Comments from "../../components/Comments";
+import EditEntryLink from "../../components/EditEntryLink";
 
 export function generateStaticParams() {
   const slugs = getEntrySlugs("models");
@@ -59,7 +60,15 @@ export default async function ModelPage({
           <Byline
             author={typeof data.author === "string" ? data.author : undefined}
             date={data.date}
+            updated={typeof data.updated === "string" ? data.updated : undefined}
           />
+          <p className="edit-row">
+            <EditEntryLink
+              kind="models"
+              slug={slug}
+              author={typeof data.author === "string" ? data.author : undefined}
+            />
+          </p>
         </div>
       </header>
       <section>

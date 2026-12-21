@@ -49,3 +49,27 @@
   broken limiter must not take the portal or the note board down.
 - Comment reads are capped per-IP (120/min); the owner `all=1` view costs a
   GitHub `/user` call per request, which that cap also bounds.
+
+## Entry editing (portal edit flow)
+
+- Edits go through the same PR pipeline as submissions — nothing writes to
+  `main` directly, and every change stays reviewable in git history.
+  Authorization: the signed-in GitHub login must be the entry's frontmatter
+  `author` **or** in `OWNER_LOGINS`, and must be allowlisted (same gate as
+  new submissions). Checked server-side on both the prefill fetch
+  (`GET /api/portal/edit`) and the submission; the client chip is a hint.
+- The edit is applied on top of the file as it exists on **upstream main**
+  (fetched fresh), and the contributor's fork is synced (`merge-upstream`)
+  before branching, so the PR diff contains only the edit. The slug is
+  locked at creation — titles can change, URLs never move.
+- Frontmatter parsing/serialization for the worker lives in
+  `workers/src/frontmatter.ts` (gray-matter is Node-only); the Next build
+  side keeps gray-matter. Shared validation/serialization for create and
+  edit paths: `buildEntryContent` + `renderFrontmatter`/`renderMdx`.
+- Edits stamp `updated:` (the original `date:` is preserved); the byline
+  renders `· updated <date>`. Authorship is keyed on the immutable GitHub
+  login everywhere (frontmatter, comment rows, PR history) — display-name
+  changes can't break attribution; a deleted account only 404s the avatar
+  (hidden on error).
+- Known v1 limit: two simultaneous edit PRs on one file conflict at merge
+  (GitHub's conflict UI resolves it).

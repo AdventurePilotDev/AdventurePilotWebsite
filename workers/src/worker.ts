@@ -1,7 +1,8 @@
 import SECURITY_HEADERS from "./security-headers.json";
 import { OWNER_LOGINS } from "../../lib/owners";
 import { COMMENT_MAX } from "../../lib/comments";
-import { RATING_CATEGORIES, clampRating } from "../../lib/ratings";
+import { RATING_CATEGORIES, clampRating, parseCategoryRatings } from "../../lib/ratings";
+import { parseMdx, renderFrontmatter, renderMdx } from "./frontmatter";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -273,36 +274,113 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
   });
 }
 
-async function portalSubmit(request: Request, env: Env): Promise<Response> {
-  if (!isSameOrigin(request)) {
-    return json({ ok: false, error: "forbidden" }, 403);
-  }
-  const token = parseCookies(request.headers.get("cookie")).portal_token;
-  if (!token) return json({ ok: false, error: "login" }, 401);
+type SubmitInput = {
+  type?: string;
+  title?: string;
+  body?: string;
+  ratings?: Record<string, unknown>;
+  tags?: unknown;
+  lateral?: string;
+  longitudinal?: string;
+  traffic?: string;
+  summary?: string;
+  /** present when the form was opened via ?edit=kind/slug */
+  edit?: { kind?: string; slug?: string };
+};
 
-  let input: {
-    type?: string;
-    title?: string;
-    body?: string;
-    ratings?: Record<string, unknown>;
-    tags?: unknown;
-    lateral?: string;
-    longitudinal?: string;
-    traffic?: string;
-    summary?: string;
-  };
-  try {
-    input = await request.json();
-  } catch {
-    return json({ ok: false, error: "Bad request" }, 400);
-  }
-  const isModel = input.type === "model";
-  const kind = isModel ? "models" : input.type === "blog" ? "blog" : null;
+/* ---------- shared portal plumbing ---------- */
+
+/** fork (create if missing); error response on failure, null on success */
+async function ensureFork(
+  login: string,
+  token: string
+): Promise<Response | null> {
+  let fork = await gh(`/repos/${login}/AdventurePilotWebsite`, token);
+  if (fork.ok) return null;
+  fork = await gh(`/repos/${REPO}/forks`, token, { method: "POST" });
+  return fork.ok ? null : json({ ok: false, error: "Fork failed" }, 502);
+}
+
+/** branch off the fork's main; error response on failure, null on success */
+async function branchOffForkMain(
+  login: string,
+  token: string,
+  branch: string
+): Promise<Response | null> {
+  const ref = (
+    (await (
+      await gh(`/repos/${login}/AdventurePilotWebsite/git/ref/heads/main`, token)
+    ).json()) as { object?: { sha?: string } }
+  ).object;
+  if (!ref?.sha)
+    return json({ ok: false, error: "Could not read fork main" }, 502);
+  const res = await gh(`/repos/${login}/AdventurePilotWebsite/git/refs`, token, {
+    method: "POST",
+    body: { ref: `refs/heads/${branch}`, sha: ref.sha },
+  });
+  return res.ok ? null : json({ ok: false, error: "Branch creation failed" }, 502);
+}
+
+async function openPullRequest(
+  login: string,
+  token: string,
+  opts: { branch: string; title: string; body: string }
+): Promise<Response> {
+  return gh(`/repos/${REPO}/pulls`, token, {
+    method: "POST",
+    body: {
+      title: opts.title,
+      head: `${login}:${opts.branch}`,
+      base: "main",
+      body: opts.body,
+    },
+  });
+}
+
+/** upstream entry file on main (raw MDX + blob sha), or null */
+async function fetchEntry(
+  kind: string,
+  slug: string,
+  token: string
+): Promise<{ raw: string; sha: string } | null> {
+  const res = await gh(
+    `/repos/${REPO}/contents/content/${kind}/${slug}.mdx?ref=main`,
+    token
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { content?: string; sha?: string };
+  if (!data.content || !data.sha) return null;
+  const bytes = Uint8Array.from(
+    atob(data.content.replace(/\s/g, "")),
+    (c) => c.charCodeAt(0)
+  );
+  return { raw: new TextDecoder().decode(bytes), sha: data.sha };
+}
+
+/** validation + sanitization shared by create and edit submissions */
+type EntryContent = {
+  title: string;
+  body: string;
+  summary: string;
+  tags: string[];
+  catRatings: Record<string, number>;
+  excerpt: string;
+};
+
+function buildEntryContent(
+  input: SubmitInput,
+  isModel: boolean
+): { content: EntryContent } | { error: Response } {
   const title = (input.title ?? "").trim();
   const body = (input.body ?? "").trim();
   const summary = (input.summary ?? "").trim();
-  if (!kind || !title || (!isModel && !body) || (isModel && !summary)) {
-    return json({ ok: false, error: "type, title and content are required" }, 400);
+  if (!title || (!isModel && !body) || (isModel && !summary)) {
+    return {
+      error: json(
+        { ok: false, error: "type, title and content are required" },
+        400
+      ),
+    };
   }
   // model reviews: every category must carry an integer 1-5; the overall is
   // computed from the categories at render time and never stored
@@ -311,10 +389,15 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     for (const c of RATING_CATEGORIES) {
       const v = clampRating((input.ratings ?? {})[c.key]);
       if (v === null) {
-        return json(
-          { ok: false, error: "all three category ratings (1-5) are required" },
-          400
-        );
+        return {
+          error: json(
+            {
+              ok: false,
+              error: "all three category ratings (1-5) are required",
+            },
+            400
+          ),
+        };
       }
       catRatings[c.key] = v;
     }
@@ -331,9 +414,31 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
         )
       ).slice(0, 8)
     : [];
+  const excerpt =
+    (isModel ? summary : body).split("\n").find((l) => l.trim())?.slice(0, 140) ??
+    "";
+  return { content: { title, body, summary, tags, catRatings, excerpt } };
+}
+
+/* ---------- portal routes ---------- */
+
+async function portalSubmit(request: Request, env: Env): Promise<Response> {
+  if (!isSameOrigin(request)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  const token = parseCookies(request.headers.get("cookie")).portal_token;
+  if (!token) return json({ ok: false, error: "login" }, 401);
+
+  let input: SubmitInput;
+  try {
+    input = (await request.json()) as SubmitInput;
+  } catch {
+    return json({ ok: false, error: "Bad request" }, 400);
+  }
 
   const me = (await (await gh("/user", token)).json()) as { login?: string };
-  if (!me.login) return json({ ok: false, error: "Session expired, sign in again" }, 401);
+  if (!me.login)
+    return json({ ok: false, error: "Session expired, sign in again" }, 401);
   if (!(await isAllowlisted(me.login))) {
     return json(
       { ok: false, error: `${me.login} is not on the contributor allowlist` },
@@ -341,78 +446,85 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     );
   }
 
-  // fork (create if missing)
-  let fork = await gh(`/repos/${me.login}/AdventurePilotWebsite`, token);
-  if (!fork.ok) {
-    fork = await gh(`/repos/${REPO}/forks`, token, { method: "POST" });
-    if (!fork.ok) return json({ ok: false, error: "Fork failed" }, 502);
-  }
+  return input.edit
+    ? portalEditSubmit(me.login, token, input)
+    : portalCreateSubmit(me.login, token, input);
+}
 
-  // branch off the fork's main
-  const ref = (await (await gh(`/repos/${me.login}/AdventurePilotWebsite/git/ref/heads/main`, token)).json()) as { object?: { sha?: string } };
-  if (!ref.object?.sha) return json({ ok: false, error: "Could not read fork main" }, 502);
+async function portalCreateSubmit(
+  login: string,
+  token: string,
+  input: SubmitInput
+): Promise<Response> {
+  const isModel = input.type === "model";
+  const kind = isModel ? "models" : input.type === "blog" ? "blog" : null;
+  if (!kind)
+    return json(
+      { ok: false, error: "type, title and content are required" },
+      400
+    );
+  const built = buildEntryContent(input, isModel);
+  if ("error" in built) return built.error;
+  const { title, body, summary, tags, catRatings, excerpt } = built.content;
+
+  const forkErr = await ensureFork(login, token);
+  if (forkErr) return forkErr;
+
   const slug = slugify(title);
-  const branch = `content/${kind === "blog" ? "blog" : "models"}/${slug}-${Date.now()}`;
-  const refRes = await gh(`/repos/${me.login}/AdventurePilotWebsite/git/refs`, token, {
-    method: "POST",
-    body: { ref: `refs/heads/${branch}`, sha: ref.object.sha },
-  });
-  if (!refRes.ok) return json({ ok: false, error: "Branch creation failed" }, 502);
+  const branch = `content/${kind}/${slug}-${Date.now()}`;
+  const branchErr = await branchOffForkMain(login, token, branch);
+  if (branchErr) return branchErr;
 
-  // write the MDX file on the branch (structured frontmatter for models)
-  const excerpt =
-    (isModel ? summary : body).split("\n").find((l) => l.trim())?.slice(0, 140) ??
-    "";
-  const fm: string[] = [
-    `title: ${JSON.stringify(title)}`,
-    `date: ${new Date().toISOString().slice(0, 10)}`,
-    `author: ${me.login}`,
-    `excerpt: ${JSON.stringify(excerpt)}`,
-    ...(tags.length ? [`tags: ${JSON.stringify(tags)}`] : []),
+  const fmLines = renderFrontmatter({
+    title,
+    date: new Date().toISOString().slice(0, 10),
+    author: login,
+    excerpt,
+    ...(tags.length ? { tags } : {}),
     ...(isModel
-      ? RATING_CATEGORIES.map((c) => `rating_${c.key}: ${catRatings[c.key]}`)
-      : []),
-    ...(isModel
-      ? [
-          (input.lateral ?? "").trim() &&
-            `lateral: ${JSON.stringify((input.lateral ?? "").trim())}`,
-          (input.longitudinal ?? "").trim() &&
-            `longitudinal: ${JSON.stringify((input.longitudinal ?? "").trim())}`,
-          (input.traffic ?? "").trim() &&
-            `traffic: ${JSON.stringify((input.traffic ?? "").trim())}`,
-          summary && `summary: ${JSON.stringify(summary)}`,
-        ].filter(Boolean)
-      : []),
-  ];
-  const mdx = isModel
-    ? ["---", ...fm, "---", ""].join("\n")
-    : ["---", ...fm, "---", "", body, ""].join("\n");
+      ? {
+          ...Object.fromEntries(
+            RATING_CATEGORIES.map((c) => [
+              `rating_${c.key}`,
+              catRatings[c.key],
+            ])
+          ),
+          lateral: (input.lateral ?? "").trim(),
+          longitudinal: (input.longitudinal ?? "").trim(),
+          traffic: (input.traffic ?? "").trim(),
+          summary,
+        }
+      : {}),
+  });
+  const mdx = renderMdx(fmLines, isModel ? null : body);
+
   const filePath = `content/${kind}/${slug}.mdx`;
   const existing = await gh(
-    `/repos/${me.login}/AdventurePilotWebsite/contents/${filePath}?ref=${branch}`,
+    `/repos/${login}/AdventurePilotWebsite/contents/${filePath}?ref=${branch}`,
     token
   );
-  const existingJson = existing.ok ? ((await existing.json()) as { sha?: string }) : {};
-  const put = await gh(`/repos/${me.login}/AdventurePilotWebsite/contents/${filePath}`, token, {
-    method: "PUT",
-    body: {
-      message: `Add ${kind === "blog" ? "blog post" : "model review"}: ${title}`,
-      content: b64(new TextEncoder().encode(mdx).buffer as ArrayBuffer),
-      branch,
-      ...(existingJson.sha ? { sha: existingJson.sha } : {}),
-    },
-  });
+  const existingJson = existing.ok
+    ? ((await existing.json()) as { sha?: string })
+    : {};
+  const put = await gh(
+    `/repos/${login}/AdventurePilotWebsite/contents/${filePath}`,
+    token,
+    {
+      method: "PUT",
+      body: {
+        message: `Add ${kind === "blog" ? "blog post" : "model review"}: ${title}`,
+        content: b64(new TextEncoder().encode(mdx).buffer as ArrayBuffer),
+        branch,
+        ...(existingJson.sha ? { sha: existingJson.sha } : {}),
+      },
+    }
+  );
   if (!put.ok) return json({ ok: false, error: "File write failed" }, 502);
 
-  // open the PR against the website repo
-  const pr = await gh(`/repos/${REPO}/pulls`, token, {
-    method: "POST",
-    body: {
-      title: `[portal] ${title}`,
-      head: `${me.login}:${branch}`,
-      base: "main",
-      body: `Submitted via the AdventurePilot website portal by @${me.login}.`,
-    },
+  const pr = await openPullRequest(login, token, {
+    branch,
+    title: `[portal] ${title}`,
+    body: `Submitted via the AdventurePilot website portal by @${login}.`,
   });
   const prJson = (await pr.json()) as { html_url?: string };
   if (!pr.ok || !prJson.html_url) {
@@ -421,6 +533,161 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   return json({ ok: true, url: prJson.html_url });
 }
 
+/**
+ * Edit an existing entry through the same PR flow. The change is applied on
+ * top of the file as it exists on upstream main (never the possibly-stale
+ * fork copy): the fork is synced first so the PR diff contains only this
+ * edit. The slug is locked — the title may change, the URL never does.
+ */
+async function portalEditSubmit(
+  login: string,
+  token: string,
+  input: SubmitInput
+): Promise<Response> {
+  const kind = input.edit?.kind ?? "";
+  const slug = input.edit?.slug ?? "";
+  if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
+    return json({ ok: false, error: "bad request" }, 400);
+  }
+  const entry = await fetchEntry(kind, slug, token);
+  if (!entry) return json({ ok: false, error: "Entry not found" }, 404);
+  const { fm } = parseMdx(entry.raw);
+  // authorization is re-verified here: the GET prefill never earns trust
+  if (fm.author !== login && !isOwnerLogin(login)) {
+    return json(
+      { ok: false, error: "You can only edit your own entries" },
+      403
+    );
+  }
+
+  const isModel = kind === "models";
+  const built = buildEntryContent(input, isModel);
+  if ("error" in built) return built.error;
+  const { title, body, summary, tags, catRatings, excerpt } = built.content;
+
+  const forkErr = await ensureFork(login, token);
+  if (forkErr) return forkErr;
+  // sync the fork so the edit lands on top of current main; a failure here
+  // (e.g. a conflicted fork) surfaces as a messy-but-reviewable PR diff
+  await gh(`/repos/${login}/AdventurePilotWebsite/merge-upstream`, token, {
+    method: "POST",
+    body: { branch: "main" },
+  });
+  const branch = `content/${kind}/${slug}-edit-${Date.now()}`;
+  const branchErr = await branchOffForkMain(login, token, branch);
+  if (branchErr) return branchErr;
+
+  // keep unknown frontmatter keys and the original date; override the
+  // editable fields; drop the legacy scalar rating once categories exist
+  const nextFm: Record<string, unknown> = {
+    ...fm,
+    title,
+    excerpt,
+    ...(tags.length ? { tags } : {}),
+    ...(isModel
+      ? {
+          ...Object.fromEntries(
+            RATING_CATEGORIES.map((c) => [
+              `rating_${c.key}`,
+              catRatings[c.key],
+            ])
+          ),
+          lateral: (input.lateral ?? "").trim(),
+          longitudinal: (input.longitudinal ?? "").trim(),
+          traffic: (input.traffic ?? "").trim(),
+          summary,
+          rating: undefined,
+        }
+      : {}),
+    updated: new Date().toISOString().slice(0, 10),
+  };
+  const mdx = renderMdx(renderFrontmatter(nextFm), isModel ? null : body);
+
+  const filePath = `content/${kind}/${slug}.mdx`;
+  const onBranch = await gh(
+    `/repos/${login}/AdventurePilotWebsite/contents/${filePath}?ref=${branch}`,
+    token
+  );
+  const branchJson = onBranch.ok
+    ? ((await onBranch.json()) as { sha?: string })
+    : {};
+  const put = await gh(
+    `/repos/${login}/AdventurePilotWebsite/contents/${filePath}`,
+    token,
+    {
+      method: "PUT",
+      body: {
+        message: `Edit ${kind === "blog" ? "blog post" : "model review"}: ${title}`,
+        content: b64(new TextEncoder().encode(mdx).buffer as ArrayBuffer),
+        branch,
+        ...(branchJson.sha ? { sha: branchJson.sha } : {}),
+      },
+    }
+  );
+  if (!put.ok) return json({ ok: false, error: "File write failed" }, 502);
+
+  const ownerNote =
+    isOwnerLogin(login) && fm.author !== login
+      ? ` (owner edit of @${String(fm.author)}'s entry)`
+      : "";
+  const pr = await openPullRequest(login, token, {
+    branch,
+    title: `[portal] edit: ${title}`,
+    body: `Edit submitted via the AdventurePilot website portal by @${login}${ownerNote}.`,
+  });
+  const prJson = (await pr.json()) as { html_url?: string };
+  if (!pr.ok || !prJson.html_url) {
+    return json({ ok: false, error: "PR creation failed" }, 502);
+  }
+  return json({ ok: true, url: prJson.html_url });
+}
+
+/** prefill fetch for the edit form; allowlist + author-or-owner only */
+async function portalEdit(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.method !== "GET") {
+    return json({ ok: false, error: "method not allowed" }, 405);
+  }
+  const token = parseCookies(request.headers.get("cookie")).portal_token;
+  if (!token) return json({ ok: false, error: "login" }, 401);
+  const me = (await (await gh("/user", token)).json()) as { login?: string };
+  if (!me.login) return json({ ok: false, error: "login" }, 401);
+  if (!(await isAllowlisted(me.login))) {
+    return json({ ok: false, error: "not allowlisted" }, 403);
+  }
+  const kind = url.searchParams.get("kind") ?? "";
+  const slug = url.searchParams.get("slug") ?? "";
+  if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
+    return json({ ok: false, error: "bad request" }, 400);
+  }
+  const entry = await fetchEntry(kind, slug, token);
+  if (!entry) return json({ ok: false, error: "not found" }, 404);
+  const { fm, body } = parseMdx(entry.raw);
+  if (fm.author !== me.login && !isOwnerLogin(me.login)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  const isModel = kind === "models";
+  return json({
+    ok: true,
+    kind,
+    slug,
+    title: typeof fm.title === "string" ? fm.title : "",
+    date: typeof fm.date === "string" ? fm.date : "",
+    tags: Array.isArray(fm.tags) ? fm.tags : [],
+    ratings: isModel ? parseCategoryRatings(fm) : null,
+    ...(isModel
+      ? {
+          sections: {
+            lateral: typeof fm.lateral === "string" ? fm.lateral : "",
+            longitudinal:
+              typeof fm.longitudinal === "string" ? fm.longitudinal : "",
+            traffic: typeof fm.traffic === "string" ? fm.traffic : "",
+            summary: typeof fm.summary === "string" ? fm.summary : "",
+          },
+        }
+      : { body }),
+  });
+}
 // minimal KV surface we use; avoids pulling @cloudflare/workers-types into
 // the Next tsconfig (worker is transpiled by wrangler, not Next)
 type KVBinding = {
@@ -443,6 +710,8 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   // keys are "METHOD path": GET list reads stay unlimited, writes don't
   // submit is expensive (fork + branch + PR); the rest are light polls
   "POST /api/portal/submit": { limit: 5, windowSec: 600 },
+  // light prefill fetch (edit form); generous but bounded
+  "GET /api/portal/edit": { limit: 30, windowSec: 60 },
   "GET /api/portal/session": { limit: 30, windowSec: 60 },
   "GET /api/portal/login": { limit: 10, windowSec: 60 },
   "GET /api/portal/callback": { limit: 10, windowSec: 60 },
@@ -729,6 +998,9 @@ export default {
     if (url.pathname === "/api/portal/callback") return portalCallback(request, env);
     if (url.pathname === "/api/portal/submit" && request.method === "POST") {
       return portalSubmit(request, env);
+    }
+    if (url.pathname === "/api/portal/edit") {
+      return portalEdit(request, env);
     }
 
     if (url.pathname === "/api/comments") {

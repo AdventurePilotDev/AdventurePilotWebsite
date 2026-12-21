@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MarkdownField from "./MarkdownField";
 import ReviewView from "./ReviewView";
 import { useSession } from "./useSession";
@@ -36,6 +36,83 @@ export default function PortalForm() {
   const [customTag, setCustomTag] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // ?edit=kind/slug opens the form in edit mode: the worker's authorized
+  // prefill fetch fills every field, and the submission carries edit through
+  // to the same PR flow (slug locked, [portal] edit: PR title)
+  const [editTarget, setEditTarget] = useState<{
+    kind: "models" | "blog";
+    slug: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("edit");
+    if (!raw) return;
+    const m = raw.match(/^(models|blog)\/([a-z0-9-]{1,80})$/);
+    if (!m) {
+      setMsg("Couldn't load the entry.");
+      return;
+    }
+    setEditTarget({ kind: m[1] as "models" | "blog", slug: m[2] });
+  }, []);
+
+  useEffect(() => {
+    if (!editTarget || !session?.ok) return;
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/portal/edit?kind=${editTarget.kind}&slug=${editTarget.slug}`
+        );
+        const d = (await res.json().catch(() => null)) as
+          | Record<string, unknown>
+          | null;
+        if (!alive) return;
+        if (res.status === 401) {
+          setSession({ ok: false });
+          setMsg("Your session expired — sign in with GitHub again.");
+          return;
+        }
+        if (!res.ok || !d?.ok) {
+          setMsg(
+            res.status === 403
+              ? "You can't edit this entry."
+              : "Couldn't load the entry."
+          );
+          return;
+        }
+        const kind = d.kind as "models" | "blog";
+        const titleVal = typeof d.title === "string" ? d.title : "";
+        setType(kind === "models" ? "model" : "blog");
+        setTitle(titleVal);
+        setTags(Array.isArray(d.tags) ? (d.tags as string[]) : []);
+        if (kind === "models") {
+          const sections = (d.sections ?? {}) as Record<string, string>;
+          setValues({
+            lateral: sections.lateral ?? "",
+            longitudinal: sections.longitudinal ?? "",
+            traffic: sections.traffic ?? "",
+            summary: sections.summary ?? "",
+          });
+          const r = (d.ratings ?? {}) as Record<string, number | undefined>;
+          setRatings({
+            lateral: r.lateral ?? 0,
+            longitudinal: r.longitudinal ?? 0,
+            traffic: r.traffic ?? 0,
+          });
+        } else {
+          setBody(typeof d.body === "string" ? d.body : "");
+        }
+        setMsg(
+          `Editing "${titleVal}" — your changes open a pull request.`
+        );
+      } catch {
+        if (alive) setMsg("Network error.");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [editTarget, session?.ok, setSession]);
 
   function setValue(key: string, v: string) {
     setValues((prev) => ({ ...prev, [key]: v }));
@@ -78,6 +155,7 @@ export default function PortalForm() {
       title,
       // the overall is computed from the categories; only the three ints ship
       ...(type === "model" ? { ratings } : {}),
+      ...(editTarget ? { edit: editTarget } : {}),
       tags,
       ...values,
       body,
@@ -144,6 +222,7 @@ export default function PortalForm() {
             <select
               value={type}
               onChange={(e) => setType(e.target.value as "model" | "blog")}
+              disabled={!!editTarget}
             >
               <option value="model">Model review</option>
               <option value="blog">Blog post</option>
@@ -282,7 +361,7 @@ export default function PortalForm() {
             type="submit"
             disabled={!session?.ok || session.allowlisted === false || busy}
           >
-            {busy ? "Submitting…" : "Submit via GitHub"}
+            {busy ? "Submitting…" : editTarget ? "Submit edit" : "Submit via GitHub"}
           </button>
           {msg && <p className="form-msg">{msg}</p>}
         </form>

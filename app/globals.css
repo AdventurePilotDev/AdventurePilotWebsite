@@ -230,6 +230,11 @@ a.card { display: block; text-decoration: none; color: inherit; }
 .comments .form-msg { margin-top: 12px; }
 .portal-auth { margin-bottom: 26px; display: flex; align-items: center; gap: 16px; }
 
+/* author/owner "edit" chip on entry detail pages; the <p> collapses while
+   empty (signed out / not allowed) so no stray gap is reserved */
+.edit-row { margin-top: 14px; }
+.edit-row:empty { display: none; }
+
 /* star rating */
 .stars { display: flex; align-items: center; gap: 6px; }
 .star {

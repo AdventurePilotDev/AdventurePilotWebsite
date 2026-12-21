@@ -6,6 +6,7 @@ import { getEntrySlugs } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
 import Byline from "../../components/Byline";
 import Comments from "../../components/Comments";
+import EditEntryLink from "../../components/EditEntryLink";
 
 export function generateStaticParams() {
   const slugs = getEntrySlugs("blog");
@@ -36,7 +37,15 @@ export default async function BlogPost({
           <Byline
             author={typeof data.author === "string" ? data.author : undefined}
             date={data.date}
+            updated={typeof data.updated === "string" ? data.updated : undefined}
           />
+          <p className="edit-row">
+            <EditEntryLink
+              kind="blog"
+              slug={slug}
+              author={typeof data.author === "string" ? data.author : undefined}
+            />
+          </p>
         </div>
       </header>
       <section>
