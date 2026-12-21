@@ -1,0 +1,291 @@
+<!doctype html>
+<!--
+  PROTOTYPE: getting-started install illustrations (IKEA-manual style).
+  Not linked from the site yet — review, iterate, then port to the page.
+  Device screens are schematic (drawn in Daylight Signage style); on-screen
+  UI text is verbatim from the device software:
+    comma 4 (mici):  system/ui/mici_setup.py  (LargerSlider "slide to install
+                     custom software", BigInputDialog "custom software URL...")
+    comma 3X (tici): system/ui/tici_setup.py  ("Choose Software to Use" radios,
+                     "WARNING: Custom Software", "Enter URL / for Custom Software")
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      :root {
+        --paper: #fcfcfb;
+        --ink: #101013;
+        --ink-soft: #565b61;
+        --gold: #fde01c;
+        --gold-deep: #d9be00;
+        --screen: #17181c;
+        --screen-line: #2a2c33;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Inter", sans-serif;
+        padding: 72px 24px 96px;
+      }
+      .container { max-width: 1120px; margin: 0 auto; }
+      .kicker {
+        font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      h1 {
+        font-family: "Overpass", sans-serif; font-weight: 900; text-transform: uppercase;
+        font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 0.98; margin: 10px 0 14px;
+      }
+      .intro { color: var(--ink-soft); max-width: 620px; font-size: 15px; }
+      .note {
+        margin-top: 18px; font-family: "JetBrains Mono", monospace; font-size: 11px;
+        letter-spacing: 0.06em; color: var(--ink-soft);
+        border-left: 3px solid var(--gold); padding-left: 12px;
+      }
+
+      /* ---------- device blocks ---------- */
+      .device-block { margin-top: 72px; }
+      .device-head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+      .device-chip {
+        font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase;
+        background: var(--ink); color: var(--gold);
+        border: 2px solid var(--ink); border-radius: 6px; padding: 6px 14px;
+        box-shadow: 3px 3px 0 var(--gold);
+      }
+      .device-head h2 {
+        font-family: "Overpass", sans-serif; font-weight: 800; text-transform: uppercase;
+        font-size: 20px; letter-spacing: 0.04em;
+      }
+
+      .steps { display: flex; align-items: stretch; gap: 18px; flex-wrap: wrap; }
+      .step { flex: 1 1 260px; max-width: 340px; display: flex; flex-direction: column; }
+      .step-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .step-num {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--gold); border: 2px solid var(--ink);
+        font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 14px;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+      .step-cap { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+
+      /* schematic device screen */
+      .screen {
+        background: var(--screen);
+        border: 3px solid var(--ink);
+        border-radius: 18px;
+        box-shadow: 6px 6px 0 var(--ink);
+        padding: 22px 18px;
+        min-height: 190px;
+        display: flex; flex-direction: column; justify-content: center; gap: 12px;
+        position: relative;
+      }
+      .screen::after { /* bezel sheen */
+        content: ""; position: absolute; inset: 6px; border-radius: 12px;
+        border: 1px solid var(--screen-line); pointer-events: none;
+      }
+      .screen-title {
+        font-family: "Overpass", sans-serif; font-weight: 800; font-size: 15px;
+        color: #f4f5f7; letter-spacing: 0.02em;
+      }
+      .screen-sub {
+        font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+        letter-spacing: 0.08em; color: #9aa0a8; text-transform: uppercase;
+      }
+
+      /* sliders (comma 4) */
+      .slider {
+        border-radius: 999px; border: 2px solid #3a3d45;
+        background: linear-gradient(90deg, #23252b, #1b1d22);
+        padding: 12px 16px; position: relative; overflow: hidden;
+      }
+      .slider .label {
+        font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.06em; color: #c8ccd2; text-transform: uppercase;
+        line-height: 1.5;
+      }
+      .slider .knob {
+        position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+        width: 34px; height: 34px; border-radius: 50%;
+        background: #4a4e57; border: 2px solid #61656e;
+      }
+      .slider.shimmer::before {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(100deg, transparent 30%, rgba(253, 224, 28, 0.22) 50%, transparent 70%);
+      }
+      .slider.gold { border-color: var(--gold); }
+      .slider.gold .knob { background: var(--gold); border-color: var(--gold-deep); }
+      .slider.gold .label { color: var(--gold); }
+
+      /* input field (both devices) */
+      .field {
+        border-radius: 10px; border: 2px solid #3a3d45; background: #101114;
+        padding: 12px 14px; font-family: "JetBrains Mono", monospace;
+        font-size: 13px; color: #f4f5f7; letter-spacing: 0.02em;
+      }
+      .field .caret {
+        display: inline-block; width: 2px; height: 14px; background: var(--gold);
+        vertical-align: -2px; margin-left: 2px;
+      }
+      .field-hint {
+        font-family: "JetBrains Mono", monospace; font-size: 10px;
+        letter-spacing: 0.06em; color: #8b9099; margin-top: 8px; line-height: 1.6;
+      }
+
+      /* radios (comma 3X) */
+      .radio-row { display: flex; align-items: center; gap: 10px; }
+      .radio {
+        width: 18px; height: 18px; border-radius: 50%; border: 2px solid #61656e;
+        flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      }
+      .radio.on { border-color: var(--gold); background: var(--gold); }
+      .radio.on::after { content: "✓"; font-size: 11px; font-weight: 700; color: var(--ink); }
+      .radio-row .txt { font-size: 13px; color: #c8ccd2; font-weight: 500; }
+      .btn-mock {
+        align-self: flex-start; font-family: "Inter", sans-serif; font-size: 12px; font-weight: 600;
+        background: var(--gold); color: var(--ink); border: 2px solid var(--gold-deep);
+        border-radius: 8px; padding: 8px 18px;
+      }
+      .btn-mock.dim { background: #2a2c33; color: #7d828b; border-color: #3a3d45; }
+
+      /* warning (comma 3X) */
+      .warn-title {
+        font-family: "Overpass", sans-serif; font-weight: 900; font-size: 17px;
+        color: #ff594f; letter-spacing: 0.02em;
+      }
+      .warn-body { font-size: 11.5px; color: #b9bec4; line-height: 1.65; }
+
+      /* arrow between steps */
+      .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 40px; }
+      .arrow svg { display: block; }
+
+      @media (max-width: 900px) {
+        .arrow { display: none; }
+        .step { max-width: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <span class="kicker">Getting Started</span>
+      <h1>Install AdventurePilot</h1>
+      <p class="intro">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+        tempor incididunt ut labore. Placeholder intro until real copy lands.
+      </p>
+      <p class="note">
+        SCREENS ARE SCHEMATIC, DRAWN IN OUR STYLE. ON-SCREEN TEXT IS VERBATIM
+        FROM THE DEVICE SOFTWARE (mici_setup.py / tici_setup.py).
+      </p>
+
+      <!-- ================= comma 4 ================= -->
+      <section class="device-block">
+        <div class="device-head">
+          <span class="device-chip">comma 4</span>
+          <h2>On-device</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">1</span>
+              <span class="step-cap">Slide the custom software slider</span>
+            </div>
+            <div class="screen">
+              <div class="slider">
+                <span class="label">slide to install<br />openpilot</span>
+                <span class="knob"></span>
+              </div>
+              <div class="slider shimmer gold">
+                <span class="label">slide to install<br />custom software</span>
+                <span class="knob"></span>
+              </div>
+            </div>
+          </div>
+          <div class="arrow">
+            <svg width="46" height="24" viewBox="0 0 46 24">
+              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">2</span>
+              <span class="step-cap">Enter the branch name in the field</span>
+            </div>
+            <div class="screen">
+              <span class="screen-sub">custom software URL...</span>
+              <div class="field">adventurepilotdev/dev<span class="caret"></span></div>
+              <span class="field-hint">expands to installer.comma.ai/adventurepilotdev/dev</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= comma 3X ================= -->
+      <section class="device-block">
+        <div class="device-head">
+          <span class="device-chip">comma 3X</span>
+          <h2>During setup</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">1</span>
+              <span class="step-cap">Choose Custom Software, then Continue</span>
+            </div>
+            <div class="screen">
+              <span class="screen-title">Choose Software to Use</span>
+              <div class="radio-row"><span class="radio"></span><span class="txt">openpilot</span></div>
+              <div class="radio-row"><span class="radio on"></span><span class="txt">Custom Software</span></div>
+              <span class="btn-mock">Continue</span>
+            </div>
+          </div>
+          <div class="arrow">
+            <svg width="46" height="24" viewBox="0 0 46 24">
+              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">2</span>
+              <span class="step-cap">Read the warning, scroll to continue</span>
+            </div>
+            <div class="screen">
+              <span class="warn-title">WARNING: Custom Software</span>
+              <span class="warn-body">
+                Use caution when installing third-party software.<br />
+                ⚠️ It has not been tested by comma.<br />
+                ⚠️ It may not comply with relevant safety standards.<br />
+                ⚠️ It may cause damage to your device and/or vehicle.
+              </span>
+              <span class="btn-mock">Scroll to continue</span>
+            </div>
+          </div>
+          <div class="arrow">
+            <svg width="46" height="24" viewBox="0 0 46 24">
+              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">3</span>
+              <span class="step-cap">Enter the branch name in the field</span>
+            </div>
+            <div class="screen">
+              <span class="screen-title">Enter URL</span>
+              <span class="screen-sub">for Custom Software</span>
+              <div class="field">adventurepilotdev/dev<span class="caret"></span></div>
+              <span class="field-hint">expands to installer.comma.ai/adventurepilotdev/dev</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
