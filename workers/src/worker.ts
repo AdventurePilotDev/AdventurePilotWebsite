@@ -434,6 +434,7 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "GET /api/portal/callback": { limit: 10, windowSec: 60 },
   "POST /api/comments": { limit: 5, windowSec: 600 },
   "POST /api/comments/hide": { limit: 30, windowSec: 60 },
+  "POST /api/comments/restore": { limit: 30, windowSec: 60 },
 };
 
 type DOState = {
@@ -554,8 +555,14 @@ export class CommentDO {
     if (pathname === "/list") {
       const all = searchParams.get("all") === "1";
       const rows = sql
-        .exec<{ id: number; author: string; body: string; created: number }>(
-          `SELECT id, author, body, created FROM comments ${
+        .exec<{
+          id: number;
+          author: string;
+          body: string;
+          created: number;
+          state: string;
+        }>(
+          `SELECT id, author, body, created, state FROM comments ${
             all ? "" : "WHERE state = 'published' "
           }ORDER BY id DESC LIMIT ${COMMENT_LIST_CAP}`
         )
@@ -595,16 +602,70 @@ export class CommentDO {
       return json({ ok: true });
     }
 
-    if (pathname === "/hide" && req.method === "POST") {
-      const { id } = (await req.json()) as { id?: number };
-      if (typeof id !== "number")
+    if (pathname === "/state" && req.method === "POST") {
+      const { id, state } = (await req.json()) as {
+        id?: number;
+        state?: string;
+      };
+      if (
+        typeof id !== "number" ||
+        (state !== "published" && state !== "hidden")
+      ) {
         return json({ ok: false, error: "bad request" }, 400);
-      sql.exec("UPDATE comments SET state = 'hidden' WHERE id = ?", id);
+      }
+      sql.exec("UPDATE comments SET state = ? WHERE id = ?", state, id);
       return json({ ok: true });
     }
 
     return json({ ok: false, error: "not found" }, 404);
   }
+}
+
+/* ---------- comment moderation ----------
+   hide and restore share one guarded path: same-origin, owner-only,
+   validated ids; only the target state differs. */
+
+async function moderateComment(
+  request: Request,
+  env: Env,
+  state: "published" | "hidden"
+): Promise<Response> {
+  if (!isSameOrigin(request)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  const login = await loginFromRequest(request);
+  if (!isOwnerLogin(login)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  let input: { kind?: string; slug?: string; id?: number };
+  try {
+    input = await request.json();
+  } catch {
+    return json({ ok: false, error: "bad request" }, 400);
+  }
+  const kind = input.kind ?? "";
+  const slug = input.slug ?? "";
+  if (
+    !COMMENT_KINDS.has(kind) ||
+    !SLUG_RE.test(slug) ||
+    typeof input.id !== "number"
+  ) {
+    return json({ ok: false, error: "bad request" }, 400);
+  }
+  if (!env.COMMENTS_DO) {
+    return json({ ok: false, error: "comments unavailable" }, 502);
+  }
+  const stub = env.COMMENTS_DO.get(
+    env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
+  );
+  const res = await stub.fetch("http://do/state", {
+    method: "POST",
+    body: JSON.stringify({ id: input.id, state }),
+  });
+  if (!res.ok) {
+    return json({ ok: false, error: "comments unavailable" }, 502);
+  }
+  return json({ ok: true });
 }
 
 /* ---------- router ---------- */
@@ -707,43 +768,16 @@ export default {
       return json({ ok: false, error: "method not allowed" }, 405);
     }
 
-    if (url.pathname === "/api/comments/hide" && request.method === "POST") {
-      if (!isSameOrigin(request)) {
-        return json({ ok: false, error: "forbidden" }, 403);
-      }
-      const login = await loginFromRequest(request);
-      if (!isOwnerLogin(login)) {
-        return json({ ok: false, error: "forbidden" }, 403);
-      }
-      let input: { kind?: string; slug?: string; id?: number };
-      try {
-        input = await request.json();
-      } catch {
-        return json({ ok: false, error: "bad request" }, 400);
-      }
-      const kind = input.kind ?? "";
-      const slug = input.slug ?? "";
-      if (
-        !COMMENT_KINDS.has(kind) ||
-        !SLUG_RE.test(slug) ||
-        typeof input.id !== "number"
-      ) {
-        return json({ ok: false, error: "bad request" }, 400);
-      }
-      if (!env.COMMENTS_DO) {
-        return json({ ok: false, error: "comments unavailable" }, 502);
-      }
-      const stub = env.COMMENTS_DO.get(
-        env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
+    if (
+      (url.pathname === "/api/comments/hide" ||
+        url.pathname === "/api/comments/restore") &&
+      request.method === "POST"
+    ) {
+      return moderateComment(
+        request,
+        env,
+        url.pathname.endsWith("/hide") ? "hidden" : "published"
       );
-      const res = await stub.fetch("http://do/hide", {
-        method: "POST",
-        body: JSON.stringify({ id: input.id }),
-      });
-      if (!res.ok) {
-        return json({ ok: false, error: "comments unavailable" }, 502);
-      }
-      return json({ ok: true });
     }
 
     // Future: POST /api/stripe/webhook (deferred)

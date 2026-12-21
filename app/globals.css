@@ -19,6 +19,10 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+/* UA defaults leak onto <button> (outset border + system font), which made
+   .btn-ink look different as a button than as its anchor twins; every button
+   class here sets its own chrome, so normalize the element base */
+button { font-family: inherit; border: 0; }
 html { scroll-behavior: smooth; }
 body {
   background: var(--paper);
@@ -189,7 +193,8 @@ a.card { display: block; text-decoration: none; color: inherit; }
 .portal-form button { align-self: flex-start; border: none; cursor: pointer; }
 /* generic form feedback line (portal + comments) */
 .form-msg { font-size: 14px; color: var(--ink-soft); }
-.form-msg a { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--gold); text-decoration: none; }
+.msg-action { background: none; border: 0; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit; }
+.form-msg a, .form-msg .msg-action { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--gold); text-decoration: none; }
 .form-hint { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); letter-spacing: 0.04em; }
 
 /* ---------- comments (note board) ----------
@@ -210,6 +215,13 @@ a.card { display: block; text-decoration: none; color: inherit; }
   margin-top: 10px; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: break-word;
 }
 .comments-empty { padding: 32px 24px; }
+/* owner-only view of soft-hidden comments: same row, dimmed, marked */
+.comment-hidden { opacity: 0.55; }
+.chip-muted {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+  border: 2px dashed var(--ink-soft); border-radius: 6px; padding: 2px 8px;
+}
 .comment-form { margin-top: 26px; }
 /* full column width, taller than the browser default (rows alone didn't
    stretch it); control chrome comes from the shared form-control rule */
@@ -688,6 +700,7 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
 /* generic small chip button (markdown toolbar, comment moderation, …) */
 .btn-chip {
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  color: var(--ink);
   border: 2px solid var(--ink); background: #fff; border-radius: 6px;
   padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
 }

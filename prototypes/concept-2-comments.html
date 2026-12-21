@@ -48,6 +48,9 @@ h1{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font
 .btn-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:box-shadow .15s}
 .btn-chip:hover{box-shadow:3px 3px 0 var(--gold-deep)}
 .comment-body{margin-top:10px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:break-word}
+.comment-hidden{opacity:.55}
+.chip-muted{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);border:2px dashed var(--ink-soft);border-radius:6px;padding:2px 8px}
+.msg-action{background:none;border:0;border-bottom:3px solid var(--gold);cursor:pointer;padding:0;font:inherit;font-weight:700;color:var(--ink)}
 
 .btn-ink{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);font-family:var(--font-body);font-weight:600;font-size:14.5px;padding:12px 24px;border:2px solid var(--ink);border-radius:6px;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .btn-ink:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--gold)}
@@ -121,6 +124,19 @@ h1{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font
     </div>
     <div class="comment-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Centering through a long sweeper felt notably tighter after the update.</div>
   </article>
+  <article class="comment comment-hidden">
+    <div class="comment-head">
+      <img src="https://github.com/rawsignal.png" alt="">
+      <span class="login">switchback-sam</span>
+      <span class="date">2026-12-15</span>
+      <span class="spacer"></span>
+      <span class="chip-muted">hidden</span>
+      <button class="btn-chip" type="button">restore</button>
+    </div>
+    <div class="comment-body">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</div>
+  </article>
+  <p class="form-msg">Comment hidden. <button class="msg-action" type="button">undo</button></p>
+
   <div class="comment-form">
     <textarea placeholder="Add a note…"></textarea>
     <div class="row">

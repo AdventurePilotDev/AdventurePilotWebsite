@@ -1,13 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { COPY } from "@/lib/copy";
 import { COMMENT_MAX } from "@/lib/comments";
 import { OWNER_LOGINS } from "@/lib/owners";
 import Byline from "./Byline";
 import { useSession } from "./useSession";
 
-type Comment = { id: number; author: string; body: string; created: number };
+type Comment = {
+  id: number;
+  author: string;
+  body: string;
+  created: number;
+  state: "published" | "hidden";
+};
 
 /**
  * Note board under model/blog entries. Plain-text comments (React text
@@ -33,9 +39,20 @@ export default function Comments({
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // owner-only: id of the comment the undo toast refers to
+  const [undoId, setUndoId] = useState<number | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isOwner =
+    !!session?.login &&
+    (OWNER_LOGINS as readonly string[]).includes(session.login);
 
   const load = useCallback(() => {
-    fetch(`/api/comments?kind=${kind}&slug=${encodeURIComponent(slug)}`)
+    fetch(
+      `/api/comments?kind=${kind}&slug=${encodeURIComponent(slug)}${
+        isOwner ? "&all=1" : ""
+      }`
+    )
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d) => {
         setComments(d.comments ?? []);
@@ -46,15 +63,18 @@ export default function Comments({
         setComments([]);
         setLoadErr(true);
       });
-  }, [kind, slug]);
+  }, [kind, slug, isOwner]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const isOwner =
-    !!session?.login &&
-    (OWNER_LOGINS as readonly string[]).includes(session.login);
+  useEffect(
+    () => () => {
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+    },
+    []
+  );
 
   async function post() {
     const body = draft.trim();
@@ -85,13 +105,32 @@ export default function Comments({
     }
   }
 
+  async function setState(id: number, state: "hidden" | "published") {
+    const res = await fetch(
+      state === "hidden" ? "/api/comments/hide" : "/api/comments/restore",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind, slug, id }),
+      }
+    );
+    return res.ok;
+  }
+
   async function hide(id: number) {
-    const res = await fetch("/api/comments/hide", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind, slug, id }),
-    });
-    if (res.ok) load();
+    if (!(await setState(id, "hidden"))) return;
+    load();
+    // transient undo affordance right at the moment of the slip
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    setUndoId(id);
+    undoTimer.current = setTimeout(() => setUndoId(null), 6000);
+  }
+
+  async function restore(id: number) {
+    if (!(await setState(id, "published"))) return;
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    setUndoId(null);
+    load();
   }
 
   return (
@@ -108,22 +147,43 @@ export default function Comments({
       {loadErr && <p className="form-msg">{C.ERR_LOAD}</p>}
 
       {comments?.map((c) => (
-        <article className="comment" key={c.id}>
+        <article
+          className={c.state === "hidden" ? "comment comment-hidden" : "comment"}
+          key={c.id}
+        >
           <div className="comment-head">
             <Byline author={c.author} date={new Date(c.created)} prefix="" />
+            {isOwner && c.state === "hidden" && (
+              <span className="chip-muted">{C.HIDDEN}</span>
+            )}
             {isOwner && (
               <button
                 type="button"
                 className="btn-chip"
-                onClick={() => hide(c.id)}
+                onClick={() =>
+                  c.state === "hidden" ? restore(c.id) : hide(c.id)
+                }
               >
-                {C.HIDE}
+                {c.state === "hidden" ? C.RESTORE : C.HIDE}
               </button>
             )}
           </div>
           <div className="comment-body">{c.body}</div>
         </article>
       ))}
+
+      {undoId !== null && (
+        <p className="form-msg">
+          {C.TOAST_HIDDEN}{" "}
+          <button
+            type="button"
+            className="msg-action"
+            onClick={() => restore(undoId)}
+          >
+            {C.UNDO}
+          </button>
+        </p>
+      )}
 
       {comments !== null && comments.length === 0 && !loadErr && (
         <div className="blog-empty comments-empty">

@@ -66,7 +66,10 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
   max 2000, one shared constant with the worker's cap)
 - **Errors:** `Couldn't load comments.` / `Couldn't post — try again.` /
   `Slow down — try again in a bit.` / `Sign in to comment.`
-- **Moderation (owner only):** `hide` chip on each comment
+- **Moderation (owner only):** `hide` chip on each comment; hidden comments
+  stay in place, dimmed, with a dashed `hidden` chip and a `restore` chip;
+  hiding also raises a transient line — `Comment hidden.` with an underlined
+  `undo` action (~6s)
 - Bodies are plain text (no markdown, no HTML). *(owner-approved
   2026-12-21; labels accepted as drafted)*
 

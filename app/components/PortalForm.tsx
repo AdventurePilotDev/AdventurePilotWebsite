@@ -215,7 +215,7 @@ export default function PortalForm() {
                 placeholder="Custom tag…"
                 maxLength={40}
               />
-              <button type="button" onClick={addCustomTag}>
+              <button type="button" className="btn-chip" onClick={addCustomTag}>
                 Add
               </button>
             </div>
