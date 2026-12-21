@@ -4,10 +4,35 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import RevealScript from "./components/RevealScript";
 
+const DESCRIPTION =
+  "AdventurePilot has been carefully crafted and tuned to optimize your Openpilot experience with your favorite adventure vehicle.";
+
 export const metadata: Metadata = {
+  // swap to the custom domain once it's attached
+  metadataBase: new URL("https://adventurepilot.lrossi23243.workers.dev"),
   title: "AdventurePilot",
-  description:
-    "AdventurePilot has been carefully crafted and tuned to optimize your Openpilot experience with your favorite adventure vehicle.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    title: "AdventurePilot",
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "AdventurePilot",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "AdventurePilot — End to End for All",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AdventurePilot",
+    description: DESCRIPTION,
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({

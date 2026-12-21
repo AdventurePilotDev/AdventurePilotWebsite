@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  Source for public/og-image.png (1200x630).
+  Regenerate: open this file in a browser at 1200x630 and screenshot,
+  or render it with playwright (see commit history). Copy is owner-approved
+  site copy only (hero h1 + hero sticker).
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@900&family=JetBrains+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        background: #fcfcfb;
+        color: #101013;
+        font-family: "Overpass", sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      .barricade {
+        height: 14px;
+        background: repeating-linear-gradient(45deg, #fde01c 0 28px, #101013 28px 56px);
+        flex-shrink: 0;
+      }
+      .frame {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 48px;
+        padding: 0 72px;
+      }
+      .left { flex: 1.25; }
+      .sticker {
+        display: inline-block;
+        transform: rotate(-4deg);
+        background: #fde01c;
+        color: #101013;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.14em;
+        border: 2px solid #101013;
+        box-shadow: 4px 4px 0 #101013;
+        padding: 8px 16px;
+        margin-bottom: 34px;
+      }
+      h1 {
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 66px;
+        line-height: 0.98;
+        letter-spacing: -0.01em;
+      }
+      .swipe {
+        background: linear-gradient(180deg, transparent 58%, #fde01c 58%, #fde01c 92%, transparent 92%);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 36px;
+      }
+      .divider .line { flex: 1; border-top: 3px dashed #101013; opacity: 0.85; max-width: 220px; }
+      .divider .diamond {
+        width: 14px; height: 14px; background: #fde01c;
+        border: 2px solid #101013; transform: rotate(45deg);
+      }
+      .right { flex: 0.75; display: flex; justify-content: center; }
+      .right img {
+        width: 300px;
+        filter: drop-shadow(0 12px 32px rgba(16, 16, 19, 0.18));
+      }
+    </style>
+  </head>
+  <body>
+    <div class="barricade"></div>
+    <div class="frame">
+      <div class="left">
+        <span class="sticker">End to End for All</span>
+        <h1>
+          Experience <span class="swipe">Openpilot 1.0</span> with
+          AdventurePilot
+        </h1>
+        <div class="divider">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+      </div>
+      <div class="right">
+        <img src="../public/ap_logo_diamond.png" alt="" />
+      </div>
+    </div>
+    <div class="barricade"></div>
+  </body>
+</html>
