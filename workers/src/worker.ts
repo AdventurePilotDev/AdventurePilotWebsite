@@ -1,19 +1,8 @@
 import SECURITY_HEADERS from "./security-headers.json";
 
-// minimal KV surface we use; avoids pulling @cloudflare/workers-types into
-// the Next tsconfig (worker is transpiled by wrangler, not Next)
-type KVBinding = {
-  get(key: string): Promise<string | null>;
-  put(
-    key: string,
-    value: string,
-    opts?: { expirationTtl?: number }
-  ): Promise<void>;
-};
-
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
-  RATE_LIMIT?: KVBinding;
+  RATE_LIMIT_DO?: DODoBinding;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   OAUTH_REDIRECT?: string;
@@ -310,10 +299,23 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   return json({ ok: true, url: prJson.html_url });
 }
 
-/* ---------- rate limiting (fixed window per IP, KV-backed) ----------
-   Zone-level WAF rate limiting isn't available on workers.dev, so we carry
-   a minimal fixed-window counter here. Skipped gracefully when the binding
-   is absent (local dev). */
+// minimal KV surface we use; avoids pulling @cloudflare/workers-types into
+// the Next tsconfig (worker is transpiled by wrangler, not Next)
+type KVBinding = {
+  get(key: string): Promise<string | null>;
+  put(
+    key: string,
+    value: string,
+    opts?: { expirationTtl?: number }
+  ): Promise<void>;
+};
+
+/* ---------- rate limiting (per-IP Durable Object counters) ----------
+   Zone-level WAF rate limiting isn't available on workers.dev, so we carry a
+   minimal fixed-window counter here. KV was the first attempt but its
+   account-level write throttling rejects bursts (429s) exactly when a limiter
+   matters; Durable Objects handle the write rate and count atomically.
+   Fails open on DO errors: a broken limiter must not break the portal. */
 
 const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   // submit is expensive (fork + branch + PR); the rest are light polls
@@ -323,32 +325,85 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "/api/portal/callback": { limit: 10, windowSec: 60 },
 };
 
+type DOState = {
+  storage: {
+    get<T>(name: string): Promise<T | undefined>;
+    put(name: string, value: unknown): Promise<void>;
+  };
+};
+
+type DOStub = {
+  fetch(input: string, init?: { method?: string; body?: string }): Promise<Response>;
+};
+
+type DODoBinding = {
+  idFromName(name: string): unknown;
+  get(id: unknown): DOStub;
+};
+
+export class RateLimitDO {
+  state: DOState;
+  constructor(state: DOState) {
+    this.state = state;
+  }
+  async fetch(req: Request): Promise<Response> {
+    const { limit, windowSec } = (await req.json()) as {
+      limit: number;
+      windowSec: number;
+    };
+    const now = Math.floor(Date.now() / 1000);
+    const win = Math.floor(now / windowSec);
+    let entry = await this.state.storage.get<{ win: number; count: number }>(
+      "rl"
+    );
+    if (!entry || entry.win !== win) entry = { win, count: 0 };
+    entry.count += 1;
+    await this.state.storage.put("rl", entry);
+    if (entry.count > limit) {
+      return new Response(null, {
+        status: 429,
+        headers: { "retry-after": String(windowSec - (now % windowSec)) },
+      });
+    }
+    return new Response(null, {
+      status: 200,
+      headers: {
+        "x-ratelimit-limit": String(limit),
+        "x-ratelimit-remaining": String(Math.max(0, limit - entry.count)),
+      },
+    });
+  }
+}
+
 async function rateLimit(
   request: Request,
   env: Env,
   pathname: string
 ): Promise<Response | null> {
   const cfg = RATE_LIMITS[pathname];
-  if (!cfg || !env.RATE_LIMIT) return null;
+  if (!cfg || !env.RATE_LIMIT_DO) return null;
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-  const window = Math.floor(Date.now() / 1000 / cfg.windowSec);
-  const key = `rl:${pathname}:${ip}:${window}`;
-  const count = parseInt((await env.RATE_LIMIT.get(key)) ?? "0", 10);
-  if (count >= cfg.limit) {
-    return new Response(
-      JSON.stringify({ ok: false, error: "Too many requests — slow down." }),
-      {
-        status: 429,
-        headers: {
-          "content-type": "application/json",
-          "retry-after": String(cfg.windowSec),
-        },
-      }
-    );
+  try {
+    const stub = env.RATE_LIMIT_DO.get(env.RATE_LIMIT_DO.idFromName(ip));
+    const res = await stub.fetch("http://rl/check", {
+      method: "POST",
+      body: JSON.stringify(cfg),
+    });
+    if (res.status === 429) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Too many requests — slow down." }),
+        {
+          status: 429,
+          headers: {
+            "content-type": "application/json",
+            "retry-after": res.headers.get("retry-after") ?? "60",
+          },
+        }
+      );
+    }
+  } catch {
+    // fail open: limiter problems must not take the portal down
   }
-  await env.RATE_LIMIT.put(key, String(count + 1), {
-    expirationTtl: cfg.windowSec * 2,
-  });
   return null;
 }
 
