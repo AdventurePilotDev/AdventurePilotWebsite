@@ -110,13 +110,14 @@
       }
 
       /* comma 4: 1.9" OLED, 536x240 (2.23:1). True linear ratio vs the 3X
-         (1.9/6 = 32%): 160px here against the ~505px 3X screen. */
+         (1.9/6 = 32%) at 1x; drawn at 2x (304px) for readability — aspect
+         ratio unchanged, in-screen type is cqw-based so it scales. */
       .screen.slim {
-        width: 152px;
-        height: 68px; /* 152 x 240/536: true 536:240 ratio, content-clipped */
+        width: 304px;
+        height: 136px; /* 304 x 240/536: true 536:240 ratio, content-clipped */
         margin-inline: 0;
-        padding: 2px 4px;
-        gap: 2px;
+        padding: 4px 8px;
+        gap: 4px;
         overflow: hidden;
       }
       .slim .screen-sub { font-size: 4.5cqw; }
@@ -136,7 +137,7 @@
         display: flex; align-items: center;
         /* explicit height: percentage heights collapse to content here and
            the two-line label then overflowed the pill into its neighbor */
-        height: 24px;
+        height: 48px; /* 2x of the 24px tuned at 1x */
       }
       .slider .label {
         font-family: "JetBrains Mono", monospace; font-size: 3.2cqw; font-weight: 700;
@@ -149,7 +150,7 @@
         border: 2.5px solid var(--ink); background: #fff;
         display: flex; align-items: center; justify-content: center;
       }
-      .slider .knob svg { width: 12px; height: 12px; display: block; }
+      .slider .knob svg { width: 24px; height: 24px; display: block; }
       .slider .knob path { fill: var(--ink); }
       .slider.gold { box-shadow: 3px 3px 0 var(--gold); }
       .slider.gold .knob { background: var(--gold); }
@@ -196,12 +197,7 @@
       }
       .warn-body { font-size: 3.2cqw; color: var(--ink-soft); line-height: 1.5; }
 
-      /* arrows between steps */
-      .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
-      .arrow svg { display: block; }
-
       @media (max-width: 900px) {
-        .arrow { display: none; }
         .step { max-width: none; }
       }
     </style>
@@ -239,11 +235,7 @@
               </div>
             </div>
           </div>
-          <div class="arrow">
-            <svg width="46" height="24" viewBox="0 0 46 24">
-              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
+
           <div class="step">
             <div class="step-top">
               <span class="step-num">2</span>
@@ -273,11 +265,7 @@
               <span class="btn-mock">Continue</span>
             </div>
           </div>
-          <div class="arrow">
-            <svg width="46" height="24" viewBox="0 0 46 24">
-              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
+
           <div class="step">
             <div class="step-top">
               <span class="step-num">2</span>
@@ -293,11 +281,7 @@
               <span class="btn-mock">Scroll to continue</span>
             </div>
           </div>
-          <div class="arrow">
-            <svg width="46" height="24" viewBox="0 0 46 24">
-              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
+
           <div class="step">
             <div class="step-top">
               <span class="step-num">3</span>

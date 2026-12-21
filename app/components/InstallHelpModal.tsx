@@ -13,19 +13,6 @@ import { useEffect, useState } from "react";
  * public/prototype/install-flow.html.
  */
 
-const Arrow = () => (
-  <svg width="46" height="24" viewBox="0 0 46 24">
-    <path
-      d="M0 12 H34 M26 4 L36 12 L26 20"
-      fill="none"
-      stroke="#101013"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const KnobArrow = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 10 H12 V4 L21 12 L12 20 V14 H3 Z" />
@@ -110,9 +97,6 @@ export default function InstallHelpModal() {
                 </div>
               </div>
             </div>
-            <div className="arrow">
-              <Arrow />
-            </div>
             <div className="step">
               <div className="step-top">
                 <span className="step-num">2</span>
@@ -151,9 +135,6 @@ export default function InstallHelpModal() {
                 <span className="btn-mock">Continue</span>
               </div>
             </div>
-            <div className="arrow">
-              <Arrow />
-            </div>
             <div className="step">
               <div className="step-top">
                 <span className="step-num">2</span>
@@ -171,9 +152,6 @@ export default function InstallHelpModal() {
                 </span>
                 <span className="btn-mock">Scroll to continue</span>
               </div>
-            </div>
-            <div className="arrow">
-              <Arrow />
             </div>
             <div className="step">
               <div className="step-top">

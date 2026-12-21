@@ -438,10 +438,12 @@ button.tag-chip.off {
   font-family: var(--font-mono); font-size: 2.6cqw;
   letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase;
 }
-/* comma 4: 1.9" OLED, 536x240 (2.23:1); true linear ratio vs the 3X (1.9/6 ≈ 32%) */
+/* comma 4: 1.9" OLED, 536x240 (2.23:1); true linear ratio vs the 3X (1.9/6 ≈ 32%)
+   at 1x. Drawn at 2x (304px) for on-page readability; aspect ratio unchanged and
+   all in-screen type is cqw-based, so it scales with the box. */
 .help-panel .screen.slim {
-  width: 152px; height: 68px; /* 152 x 240/536: true 536:240 ratio, content-clipped */
-  margin-inline: 0; padding: 2px 4px; gap: 2px; overflow: hidden;
+  width: 304px; height: 136px; /* 304 x 240/536: true 536:240 ratio, content-clipped */
+  margin-inline: 0; padding: 4px 8px; gap: 4px; overflow: hidden;
 }
 .help-panel .slim .screen-sub { font-size: 4.5cqw; }
 .help-panel .slim .field {
@@ -454,7 +456,7 @@ button.tag-chip.off {
   padding: 1cqw 2cqw; position: relative; display: flex; align-items: center;
   /* explicit height: percentage heights collapse to content here and
      the two-line label would overflow the pill into its neighbor */
-  height: 24px;
+  height: 48px; /* 2x of the 24px tuned at 1x */
 }
 .help-panel .slider .label {
   font-family: var(--font-mono); font-size: 3.2cqw; font-weight: 700;
@@ -467,7 +469,7 @@ button.tag-chip.off {
   border: 2.5px solid var(--ink); background: #fff;
   display: flex; align-items: center; justify-content: center;
 }
-.help-panel .slider .knob svg { width: 12px; height: 12px; display: block; }
+.help-panel .slider .knob svg { width: 24px; height: 24px; display: block; }
 .help-panel .slider .knob path { fill: var(--ink); }
 .help-panel .slider.gold { box-shadow: 3px 3px 0 var(--gold); }
 .help-panel .slider.gold .knob { background: var(--gold); }
@@ -502,11 +504,8 @@ button.tag-chip.off {
   align-self: flex-start;
 }
 .help-panel .warn-body { font-size: 3.2cqw; color: var(--ink-soft); line-height: 1.5; }
-.help-panel .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
-.help-panel .arrow svg { display: block; }
 @media (max-width: 900px) {
   .help-panel { padding: 20px 16px 28px; }
-  .help-panel .arrow { display: none; }
   .help-panel .step { max-width: none; }
 }
 
