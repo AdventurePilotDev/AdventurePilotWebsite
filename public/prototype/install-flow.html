@@ -123,14 +123,17 @@
 
       /* sliders (comma 4): LargerSlider 520x115 on a 536x240 canvas =>
          full-width, stacked, ~42% of screen height each; knob 180w x 115h */
-      .slider-stack { display: flex; flex-direction: column; gap: 3cqw; }
+      .slider-stack { display: flex; flex-direction: column; gap: 4cqw; }
       .slider {
         border-radius: 999px; border: 2.5px solid var(--ink);
         background: #fff; padding: 1cqw 2cqw; position: relative;
-        display: flex; align-items: center; height: 42%;
+        display: flex; align-items: center;
+        /* explicit height: percentage heights collapse to content here and
+           the two-line label then overflowed the pill into its neighbor */
+        height: 24px;
       }
       .slider .label {
-        font-family: "JetBrains Mono", monospace; font-size: 4cqw; font-weight: 700;
+        font-family: "JetBrains Mono", monospace; font-size: 3.5cqw; font-weight: 700;
         letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.25;
         padding-right: 36cqw;
       }
@@ -236,7 +239,6 @@
             <div class="screen slim">
               <span class="screen-sub">custom software URL...</span>
               <div class="field">adventurepilotdev/dev<span class="caret"></span></div>
-              <span class="field-hint">expands to installer.comma.ai/adventurepilotdev/dev</span>
             </div>
           </div>
         </div>
@@ -292,7 +294,6 @@
               <span class="screen-title">Enter URL</span>
               <span class="screen-sub">for Custom Software</span>
               <div class="field">adventurepilotdev/dev<span class="caret"></span></div>
-              <span class="field-hint">expands to installer.comma.ai/adventurepilotdev/dev</span>
             </div>
           </div>
         </div>
