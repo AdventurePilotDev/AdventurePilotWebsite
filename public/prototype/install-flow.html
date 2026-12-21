@@ -200,7 +200,14 @@
       /* arrows between steps */
       .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
       .arrow svg { display: block; }
-      .c4 .arrow svg path { stroke-width: 6; }
+      /* comma 4: big stylized signage arrow, aligned to the screen centers */
+      .c4 .arrow { align-self: flex-start; margin-top: 52px; padding-bottom: 0; }
+      .c4 .arrow svg { width: 92px; height: 48px; }
+      .c4 .arrow path {
+        fill: var(--gold); stroke: var(--ink); stroke-width: 3;
+        stroke-linejoin: round;
+        filter: drop-shadow(3px 3px 0 var(--ink));
+      }
 
       @media (max-width: 900px) {
         .arrow { display: none; }
@@ -234,8 +241,8 @@
             </div>
           </div>
           <div class="arrow">
-            <svg width="46" height="24" viewBox="0 0 46 24">
-              <path d="M0 12 H34 M26 4 L36 12 L26 20" fill="none" stroke="#101013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg viewBox="0 0 92 48" aria-hidden="true">
+              <path d="M2 17 H50 V5 L89 24 L50 43 V31 H2 Z" />
             </svg>
           </div>
           <div class="step">
