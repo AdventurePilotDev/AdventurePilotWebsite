@@ -43,8 +43,10 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
   easy.
 - **Branch presentation:** dev is the featured/preferred line (flashy
   treatment, "1.0" tag); stg and rel are the conservative options.
-- **Install instruction:** Enter the branch path in comma's Install custom
-  software flow. *(owner-provided)*
+- **Install help:** No instruction line on the page. Each branch path has a
+  "?" button that opens the install illustrations (comma 4 + comma 3X device
+  screens, verbatim device UI) with that branch's URL pre-filled. *(owner
+  decision, prototype approved 2026-12-20)*
   - **DEV (featured):** The preferred latest line. Stable enough for most, with
     the latest bug fixes and enhancements. Path: `adventurepilotdev/dev`
     *(drafted from owner notes — review)*

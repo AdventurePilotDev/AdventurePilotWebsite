@@ -1,4 +1,6 @@
 import { COPY } from "@/lib/copy";
+import InstallPath from "../components/InstallPath";
+import InstallHelpModal from "../components/InstallHelpModal";
 
 export default function GettingStarted() {
   return (
@@ -16,7 +18,6 @@ export default function GettingStarted() {
 
       <section>
         <div className="container">
-          <p className="install-line">{COPY.INSTALL_LINE}</p>
           <div className="cards">
             <article className="card card-featured reveal">
               <span className="spark spark-md" />
@@ -26,18 +27,14 @@ export default function GettingStarted() {
               <span className="tag-1">1.0</span>
               <h3>{COPY.BRANCH_DEV.heading}</h3>
               <p>{COPY.BRANCH_DEV.body}</p>
-              <div className="install">
-                <code>{COPY.BRANCH_DEV.install}</code>
-              </div>
+              <InstallPath path={COPY.BRANCH_DEV.install} />
               <span className="meta">{COPY.BRANCH_DEV.meta}</span>
             </article>
             <article className="card reveal">
               <span className="chip-lg">STG</span>
               <h3>{COPY.BRANCH_STG.heading}</h3>
               <p>{COPY.BRANCH_STG.body}</p>
-              <div className="install">
-                <code>{COPY.BRANCH_STG.install}</code>
-              </div>
+              <InstallPath path={COPY.BRANCH_STG.install} />
               <p className="install-note">{COPY.BRANCH_STG.installNote}</p>
               <span className="meta">{COPY.BRANCH_STG.meta}</span>
             </article>
@@ -45,9 +42,7 @@ export default function GettingStarted() {
               <span className="chip-lg">REL</span>
               <h3>{COPY.BRANCH_REL.heading}</h3>
               <p>{COPY.BRANCH_REL.body}</p>
-              <div className="install">
-                <code>{COPY.BRANCH_REL.install}</code>
-              </div>
+              <InstallPath path={COPY.BRANCH_REL.install} />
               <span className="meta">{COPY.BRANCH_REL.meta}</span>
             </article>
           </div>
@@ -56,6 +51,7 @@ export default function GettingStarted() {
           </div>
         </div>
       </section>
+      <InstallHelpModal />
     </main>
   );
 }

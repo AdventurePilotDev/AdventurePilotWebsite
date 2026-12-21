@@ -20,7 +20,7 @@ export const COPY = {
     "Finding the right model can be hard. AdventurePilot contributors have spent countless hours driving different models. Their experiences can help inform what might work best for you, but we always encourage you to explore!",
   GS_INTRO:
     "Getting AdventurePilot onto your Comma 3x or Comma 4 is super easy.",
-  INSTALL_LINE: "Enter the branch path in comma's Install custom software flow.",
+
   BRANCH_DEV: {
     heading: "The preferred latest line",
     body: "Stable enough for most, with the latest bug fixes and enhancements.",
