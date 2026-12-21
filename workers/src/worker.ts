@@ -327,8 +327,11 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
 
 type DOState = {
   storage: {
-    get<T>(name: string): Promise<T | undefined>;
-    put(name: string, value: unknown): Promise<void>;
+    sql: {
+      exec<T = unknown>(sql: string, ...params: unknown[]): {
+        toArray(): T[];
+      };
+    };
   };
 };
 
@@ -353,13 +356,24 @@ export class RateLimitDO {
     };
     const now = Math.floor(Date.now() / 1000);
     const win = Math.floor(now / windowSec);
-    let entry = await this.state.storage.get<{ win: number; count: number }>(
-      "rl"
+    const sql = this.state.storage.sql;
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS rl (id INTEGER PRIMARY KEY, win INTEGER, count INTEGER)"
     );
-    if (!entry || entry.win !== win) entry = { win, count: 0 };
-    entry.count += 1;
-    await this.state.storage.put("rl", entry);
-    if (entry.count > limit) {
+    const row = sql
+      .exec<{ win: number; count: number }>(
+        "SELECT win, count FROM rl WHERE id = 1"
+      )
+      .toArray()[0];
+    let count: number;
+    if (!row || row.win !== win) {
+      sql.exec("INSERT OR REPLACE INTO rl (id, win, count) VALUES (1, ?, 1)", win);
+      count = 1;
+    } else {
+      count = row.count + 1;
+      sql.exec("UPDATE rl SET count = ? WHERE id = 1", count);
+    }
+    if (count > limit) {
       return new Response(null, {
         status: 429,
         headers: { "retry-after": String(windowSec - (now % windowSec)) },
@@ -369,7 +383,7 @@ export class RateLimitDO {
       status: 200,
       headers: {
         "x-ratelimit-limit": String(limit),
-        "x-ratelimit-remaining": String(Math.max(0, limit - entry.count)),
+        "x-ratelimit-remaining": String(Math.max(0, limit - count)),
       },
     });
   }

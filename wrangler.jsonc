@@ -20,7 +20,7 @@
   "migrations": [
     {
       "tag": "v1-rate-limit",
-      "new_classes": ["RateLimitDO"]
+      "new_sqlite_classes": ["RateLimitDO"]
     }
   ]
 }
