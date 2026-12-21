@@ -8,8 +8,7 @@ const DESCRIPTION =
   "AdventurePilot has been carefully crafted and tuned to optimize your Openpilot experience with your favorite adventure vehicle.";
 
 export const metadata: Metadata = {
-  // swap to the custom domain once it's attached
-  metadataBase: new URL("https://adventurepilot.lrossi23243.workers.dev"),
+  metadataBase: new URL("https://adventurepilot.dev"),
   title: "AdventurePilot",
   description: DESCRIPTION,
   openGraph: {

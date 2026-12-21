@@ -688,6 +688,12 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    // one canonical host: www 301s to the apex before anything else runs
+    if (url.hostname === "www.adventurepilot.dev") {
+      url.hostname = "adventurepilot.dev";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname === "/api/health") {
       return new Response(JSON.stringify({ ok: true }), {
         headers: { "content-type": "application/json" },

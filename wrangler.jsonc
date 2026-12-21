@@ -4,6 +4,10 @@
   "main": "workers/src/worker.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "adventurepilot.dev", "custom_domain": true },
+    { "pattern": "www.adventurepilot.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
