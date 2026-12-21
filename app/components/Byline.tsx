@@ -1,9 +1,12 @@
 export default function Byline({
   author,
   date,
+  prefix = "By ",
 }: {
   author?: string;
   date?: string | Date;
+  /** text before the @login; comments pass "" to drop the "By" */
+  prefix?: string;
 }) {
   // frontmatter dates parse as UTC midnight; format in UTC to avoid
   // timezone shifting the displayed day.
@@ -28,7 +31,8 @@ export default function Byline({
             width={24}
             height={24}
           />
-          By <strong>@{author}</strong>
+          {prefix}
+          <strong>@{author}</strong>
         </span>
       )}
       {author && formatted && <span className="byline-sep"> · </span>}

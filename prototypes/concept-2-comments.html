@@ -45,23 +45,23 @@ h1{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font
 .comment-head .login{font-family:var(--font-mono);font-size:12.5px;font-weight:700;letter-spacing:.02em}
 .comment-head .date{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);letter-spacing:.04em}
 .comment-head .spacer{margin-left:auto}
-.hide-chip{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:2px 9px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .15s,box-shadow .15s}
-.hide-chip:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--gold)}
+.btn-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:box-shadow .15s}
+.btn-chip:hover{box-shadow:3px 3px 0 var(--gold-deep)}
 .comment-body{margin-top:10px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:break-word}
 
 .btn-ink{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);font-family:var(--font-body);font-weight:600;font-size:14.5px;padding:12px 24px;border:2px solid var(--ink);border-radius:6px;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .btn-ink:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--gold)}
 
-.empty-card{background:#fff;border:2px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);padding:40px 28px;text-align:center;margin-bottom:18px}
+.empty-card{background:#fff;border:2px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);padding:32px 24px;text-align:center;margin-bottom:18px}
 .empty-card .diamond-lg{display:inline-block;width:18px;height:18px;background:var(--gold);border:2px solid var(--ink);transform:rotate(45deg);margin-bottom:14px}
-.empty-card p{font-size:14.5px;color:var(--ink-soft);max-width:420px;margin:0 auto 22px}
+.empty-card p{font-size:14.5px;color:var(--ink-soft);max-width:440px;margin:0 auto 24px}
 
-.comment-form textarea{width:100%;min-height:96px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:12px 14px;font-family:var(--font-body);font-size:14.5px;color:var(--ink);resize:vertical}
+.comment-form textarea{width:100%;min-height:96px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:12px 14px;font-family:var(--font-body);font-size:15px;color:var(--ink);resize:vertical;box-shadow:4px 4px 0 var(--ink)}
 .comment-form textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(253,224,28,.45)}
 .comment-form .row{display:flex;align-items:center;gap:14px;margin-top:12px}
 .comment-form .hint{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);letter-spacing:.04em}
 
-.err-line{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);letter-spacing:.04em;border-left:3px solid var(--gold);padding-left:12px;margin-bottom:12px;max-width:520px}
+.form-msg{font-size:14px;color:var(--ink-soft);margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -117,7 +117,7 @@ h1{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font
       <span class="login">ridge-runner</span>
       <span class="date">2026-12-18</span>
       <span class="spacer"></span>
-      <button class="hide-chip" type="button">hide</button>
+      <button class="btn-chip" type="button">hide</button>
     </div>
     <div class="comment-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Centering through a long sweeper felt notably tighter after the update.</div>
   </article>
@@ -130,9 +130,9 @@ h1{font-family:var(--font-display);font-weight:900;text-transform:uppercase;font
   </div>
 
   <span class="state">State · errors</span>
-  <p class="err-line">Couldn't load comments.</p>
-  <p class="err-line">Slow down — try again in a bit.</p>
-  <p class="err-line">Sign in to comment.</p>
+  <p class="form-msg">Couldn't load comments.</p>
+  <p class="form-msg">Slow down — try again in a bit.</p>
+  <p class="form-msg">Sign in to comment.</p>
 
 </div>
 </body>

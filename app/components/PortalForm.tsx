@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import MarkdownField from "./MarkdownField";
 import ReviewView from "./ReviewView";
+import { useSession } from "./useSession";
 import { mdToHtml } from "@/lib/review";
 import { TAG_POOL } from "@/lib/tags";
-
-type Session = { ok: boolean; login?: string };
 
 const MODEL_FIELDS = [
   { key: "lateral", label: "Lateral performance (steering)", rows: 3 },
@@ -22,7 +21,7 @@ const MODEL_FIELDS = [
 
 export default function PortalForm() {
   const [type, setType] = useState<"model" | "blog">("model");
-  const [session, setSession] = useState<Session | null>(null);
+  const { session, setSession } = useSession();
   const [rating, setRating] = useState(0);
   const [title, setTitle] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -31,13 +30,6 @@ export default function PortalForm() {
   const [customTag, setCustomTag] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/portal/session")
-      .then((r) => r.json())
-      .then(setSession)
-      .catch(() => setSession({ ok: false }));
-  }, []);
 
   function setValue(key: string, v: string) {
     setValues((prev) => ({ ...prev, [key]: v }));
@@ -111,10 +103,13 @@ export default function PortalForm() {
       <div>
         <div className="portal-auth">
           {session === null ? (
-            <span className="portal-msg">Checking session…</span>
+            <span className="form-msg">Checking session…</span>
           ) : session.ok ? (
-            <span className="portal-msg">
+            <span className="form-msg">
               Signed in as <strong>@{session.login}</strong>
+              {session.allowlisted === false
+                ? " — contributor allowlist required to submit."
+                : ""}
             </span>
           ) : (
             <a className="btn-ink" href="/api/portal/login">
@@ -254,11 +249,11 @@ export default function PortalForm() {
           <button
             className="btn-ink"
             type="submit"
-            disabled={!session?.ok || busy}
+            disabled={!session?.ok || session.allowlisted === false || busy}
           >
             {busy ? "Submitting…" : "Submit via GitHub"}
           </button>
-          {msg && <p className="portal-msg">{msg}</p>}
+          {msg && <p className="form-msg">{msg}</p>}
         </form>
       </div>
 

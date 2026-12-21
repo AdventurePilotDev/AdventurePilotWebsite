@@ -6,6 +6,7 @@ import { getEntrySlugs } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
 import ReviewView from "../../components/ReviewView";
 import Byline from "../../components/Byline";
+import Comments from "../../components/Comments";
 
 export function generateStaticParams() {
   const slugs = getEntrySlugs("models");
@@ -69,6 +70,7 @@ export default async function ModelPage({
               dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
             />
           )}
+          <Comments kind="models" slug={slug} />
           <p className="back-link-row">
             <a className="back-link" href="/models">
               ← All models

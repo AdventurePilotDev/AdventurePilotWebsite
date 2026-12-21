@@ -56,6 +56,19 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
   - **REL:** The most stable line, updated less often; misses out on a lot of
     the latest work. Path: `adventurepilotdev/rel` *(drafted — review)*
 
+## Comments (model & blog detail pages)
+
+- **Board label:** Comments, plus a count chip (`2 notes` / `1 note`)
+- **Empty board:** No notes on this board yet.
+- **Sign-in (signed-out visitors):** Sign in with GitHub to comment
+- **Composer:** placeholder `Add a note…`; submit `Post comment`;
+  hint `2000 characters max`
+- **Errors:** `Couldn't load comments.` / `Couldn't post — try again.` /
+  `Slow down — try again in a bit.` / `Sign in to comment.`
+- **Moderation (owner only):** `hide` chip on each comment
+- Bodies are plain text (no markdown, no HTML). *(owner-approved
+  2026-12-21; labels accepted as drafted)*
+
 ## Home — Discord band
 
 - **Heading:** Find us on Discord

@@ -63,31 +63,31 @@ export default function MarkdownField({
     <div className="md-field">
       <span className="md-field-label">{label}</span>
       <div className="md-toolbar">
-        <button type="button" className="md-btn" title="Bold" onClick={() => wrap("**")}>
+        <button type="button" className="btn-chip" title="Bold" onClick={() => wrap("**")}>
           B
         </button>
-        <button type="button" className="md-btn" title="Italic" onClick={() => wrap("*")}>
+        <button type="button" className="btn-chip" title="Italic" onClick={() => wrap("*")}>
           I
         </button>
-        <button type="button" className="md-btn" title="Heading" onClick={() => linePrefix("## ")}>
+        <button type="button" className="btn-chip" title="Heading" onClick={() => linePrefix("## ")}>
           H2
         </button>
-        <button type="button" className="md-btn" title="Bullet list" onClick={() => linePrefix("- ")}>
+        <button type="button" className="btn-chip" title="Bullet list" onClick={() => linePrefix("- ")}>
           •
         </button>
-        <button type="button" className="md-btn" title="Numbered list" onClick={() => linePrefix("1. ")}>
+        <button type="button" className="btn-chip" title="Numbered list" onClick={() => linePrefix("1. ")}>
           1.
         </button>
-        <button type="button" className="md-btn" title="Quote" onClick={() => linePrefix("> ")}>
+        <button type="button" className="btn-chip" title="Quote" onClick={() => linePrefix("> ")}>
           &gt;
         </button>
-        <button type="button" className="md-btn" title="Link" onClick={() => wrap("[", "](url)")}>
+        <button type="button" className="btn-chip" title="Link" onClick={() => wrap("[", "](url)")}>
           🔗
         </button>
         <div className="emoji-wrap">
           <button
             type="button"
-            className="md-btn"
+            className="btn-chip"
             title="Emoji"
             onClick={() => setEmojiOpen((o) => !o)}
           >

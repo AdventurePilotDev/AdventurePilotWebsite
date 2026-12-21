@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getEntrySlugs } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
 import Byline from "../../components/Byline";
+import Comments from "../../components/Comments";
 
 export function generateStaticParams() {
   const slugs = getEntrySlugs("blog");
@@ -44,6 +45,7 @@ export default async function BlogPost({
             className="md-body"
             dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
           />
+          <Comments kind="blog" slug={slug} />
           <p className="back-link-row">
             <a className="back-link" href="/blog">
               ← All posts

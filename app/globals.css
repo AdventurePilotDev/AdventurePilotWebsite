@@ -123,10 +123,11 @@ h1 {
 .btn-row { display: flex; gap: 16px; flex-wrap: wrap; }
 .btn-ink {
   background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px;
-  padding: 14px 28px; border-radius: 6px; text-decoration: none;
+  padding: 14px 28px; border-radius: 6px; text-decoration: none; cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .btn-ink:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--gold); }
+.btn-ink:disabled { opacity: 0.55; transform: none; box-shadow: none; cursor: default; }
 .btn-line {
   color: var(--ink); border: 2px solid var(--ink); font-weight: 600; font-size: 15px;
   padding: 13px 28px; border-radius: 6px; text-decoration: none; transition: background 0.2s;
@@ -178,15 +179,40 @@ a.card { display: block; text-decoration: none; color: inherit; }
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
 }
-.portal-form input, .portal-form select, .portal-form textarea {
+.portal-form input, .portal-form select, .portal-form textarea,
+.comment-form textarea {
   font-family: var(--font-body); font-size: 15px; color: var(--ink);
   background: #fff; border: 2px solid var(--ink); border-radius: 6px;
   padding: 12px 14px; box-shadow: 4px 4px 0 var(--ink);
 }
-.portal-form textarea { resize: vertical; }
+.portal-form textarea, .comment-form textarea { resize: vertical; }
 .portal-form button { align-self: flex-start; border: none; cursor: pointer; }
-.portal-msg { font-size: 14px; color: var(--ink-soft); }
-.portal-msg a { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--gold); text-decoration: none; }
+/* generic form feedback line (portal + comments) */
+.form-msg { font-size: 14px; color: var(--ink-soft); }
+.form-msg a { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--gold); text-decoration: none; }
+.form-hint { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); letter-spacing: 0.04em; }
+
+/* ---------- comments (note board) ----------
+   Reuses house language throughout: .tag-1 count chip, .blog-empty empty
+   state, .btn-ink / .btn-chip buttons, .byline author row, .form-msg errors,
+   and the portal form-control styling for the textarea. */
+.comments { margin-top: 64px; }
+.comments-head { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.comments-head .kicker { margin: 0; }
+.comment-count { margin-left: 0; box-shadow: 2px 2px 0 var(--ink); }
+.comment {
+  background: #fff; border: 2px solid var(--ink); border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--ink); padding: 20px 24px; margin-bottom: 18px;
+}
+.comment-head { display: flex; align-items: center; gap: 10px; }
+.comment-head .byline { margin: 0; flex: 1; min-width: 0; }
+.comment-body {
+  margin-top: 10px; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: break-word;
+}
+.comments-empty { padding: 32px 24px; }
+.comment-form { margin-top: 26px; }
+.comment-form .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+.comments .form-msg { margin-top: 12px; }
 .portal-auth { margin-bottom: 26px; display: flex; align-items: center; gap: 16px; }
 
 /* star rating */
@@ -654,12 +680,13 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
 }
 .md-toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
-.md-btn {
+/* generic small chip button (markdown toolbar, comment moderation, …) */
+.btn-chip {
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
   border: 2px solid var(--ink); background: #fff; border-radius: 6px;
   padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
 }
-.md-btn:hover { box-shadow: 3px 3px 0 var(--gold-deep); }
+.btn-chip:hover { box-shadow: 3px 3px 0 var(--gold-deep); }
 .emoji-wrap { position: relative; display: flex; }
 .emoji-pop {
   position: absolute; top: 110%; left: 0; z-index: 50;

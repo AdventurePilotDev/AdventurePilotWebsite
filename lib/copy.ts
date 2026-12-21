@@ -40,6 +40,21 @@ export const COPY = {
     install: "adventurepilotdev/rel",
     meta: "BRANCH · REL",
   },
+  COMMENTS: {
+    HEADING: "Comments",
+    NOTE: "note",
+    NOTES: "notes",
+    EMPTY: "No notes on this board yet.",
+    SIGN_IN: "Sign in with GitHub to comment",
+    PLACEHOLDER: "Add a note…",
+    POST: "Post comment",
+    CAP: "2000 characters max",
+    HIDE: "hide",
+    ERR_LOAD: "Couldn't load comments.",
+    ERR_POST: "Couldn't post — try again.",
+    ERR_RATE: "Slow down — try again in a bit.",
+    ERR_AUTH: "Sign in to comment.",
+  },
   DISCLAIMER_SHORT:
     "AdventurePilot is alpha software, provided as-is with no warranty. Not affiliated with comma.ai, sunnypilot, or any automaker.",
   DISCLAIMER_FULL:

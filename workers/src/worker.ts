@@ -1,8 +1,10 @@
 import SECURITY_HEADERS from "./security-headers.json";
+import { OWNER_LOGINS } from "../../lib/owners";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   RATE_LIMIT_DO?: DODoBinding;
+  COMMENTS_DO?: DODoBinding;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   OAUTH_REDIRECT?: string;
@@ -74,6 +76,48 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+/* ---------- shared auth / guard helpers ---------- */
+
+async function isAllowlisted(login: string): Promise<boolean> {
+  try {
+    const list = await (await fetch(ALLOWLIST_URL)).json();
+    const allow = Array.isArray(list.contributors) ? list.contributors : [];
+    return allow.includes(login);
+  } catch {
+    /* no allowlist file yet: deny */
+    return false;
+  }
+}
+
+function isOwnerLogin(login: string | null | undefined): boolean {
+  return !!login && (OWNER_LOGINS as readonly string[]).includes(login);
+}
+
+/** GitHub login behind the portal_token cookie, or null. */
+async function loginFromRequest(request: Request): Promise<string | null> {
+  const token = parseCookies(request.headers.get("cookie")).portal_token;
+  if (!token) return null;
+  const me = (await (await gh("/user", token)).json()) as { login?: string };
+  return me.login ?? null;
+}
+
+/**
+ * CSRF guard for state-changing endpoints. SameSite=Lax already blocks
+ * cross-site POSTs; this is the server-side belt-and-braces: an Origin
+ * header must match the serving host, otherwise require Sec-Fetch-Site.
+ */
+function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      return new URL(origin).host === request.headers.get("host");
+    } catch {
+      return false;
+    }
+  }
+  return request.headers.get("sec-fetch-site") === "same-origin";
+}
+
 /* ---------- CSP for Next inline scripts ---------- */
 
 async function cspForHtml(body: string): Promise<string> {
@@ -119,10 +163,22 @@ async function respond(response: Response): Promise<Response> {
 
 /* ---------- contributor portal ---------- */
 
+// post-login landing page; strict same-origin path only (kills //evil.com
+// and /\evil.com open-redirect variants)
+const NEXT_RE = /^\/[^\/\\]/;
+function safeNext(raw: string | null): string {
+  if (!raw || raw.length > 200 || !NEXT_RE.test(raw)) return "";
+  return raw;
+}
+
 async function portalLogin(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   if (!env.GITHUB_CLIENT_ID) return json({ ok: false, error: "OAuth not configured" }, 500);
+  // next rides inside the single-use state cookie so it can't be swapped
+  // mid-flow; re-validated at the callback
+  const next = safeNext(url.searchParams.get("next"));
   const state = crypto.randomUUID();
+  const stateCookie = `${state}.${encodeURIComponent(next)}`;
   const redirect = env.OAUTH_REDIRECT ?? `${url.origin}/api/portal/callback`;
   const auth = new URL("https://github.com/login/oauth/authorize");
   auth.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
@@ -133,7 +189,7 @@ async function portalLogin(request: Request, env: Env): Promise<Response> {
     status: 302,
     headers: {
       Location: auth.toString(),
-      "Set-Cookie": `portal_state=${state}; HttpOnly; Secure; SameSite=Lax; Max-Age=600; Path=/`,
+      "Set-Cookie": `portal_state=${stateCookie}; HttpOnly; Secure; SameSite=Lax; Max-Age=600; Path=/`,
     },
   });
 }
@@ -165,7 +221,18 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const cookies = parseCookies(request.headers.get("cookie"));
-  if (!code || !state || state !== cookies.portal_state) {
+  const cookieState = cookies.portal_state ?? "";
+  const dot = cookieState.indexOf(".");
+  const cookieUuid = dot === -1 ? cookieState : cookieState.slice(0, dot);
+  let cookieNext = "";
+  if (dot !== -1) {
+    try {
+      cookieNext = decodeURIComponent(cookieState.slice(dot + 1));
+    } catch {
+      cookieNext = "";
+    }
+  }
+  if (!code || !state || state !== cookieUuid) {
     return callbackResponse(
       json({ ok: false, error: "OAuth state mismatch" }, 400)
     );
@@ -192,32 +259,22 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
       json({ ok: false, error: "GitHub user lookup failed" }, 400)
     );
 
-  let allow: string[] = [];
-  try {
-    const list = await (await fetch(ALLOWLIST_URL)).json();
-    allow = Array.isArray(list.contributors) ? list.contributors : [];
-  } catch {
-    /* no allowlist file yet: deny */
-  }
-  if (!allow.includes(me.login)) {
-    return callbackResponse(
-      json(
-        { ok: false, error: `${me.login} is not on the contributor allowlist` },
-        403
-      )
-    );
-  }
-
+  // NOTE: the contributor allowlist is enforced at /api/portal/submit, not
+  // here — commenting is open to any GitHub user, submission stays
+  // allowlist-only.
   return callbackResponse({
     status: 302,
     headers: {
-      Location: "/contribute",
+      Location: safeNext(cookieNext) || "/contribute",
       "Set-Cookie": `portal_token=${tok.access_token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/`,
     },
   });
 }
 
 async function portalSubmit(request: Request, env: Env): Promise<Response> {
+  if (!isSameOrigin(request)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
   const token = parseCookies(request.headers.get("cookie")).portal_token;
   if (!token) return json({ ok: false, error: "login" }, 401);
 
@@ -264,6 +321,12 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
 
   const me = (await (await gh("/user", token)).json()) as { login?: string };
   if (!me.login) return json({ ok: false, error: "Session expired, sign in again" }, 401);
+  if (!(await isAllowlisted(me.login))) {
+    return json(
+      { ok: false, error: `${me.login} is not on the contributor allowlist` },
+      403
+    );
+  }
 
   // fork (create if missing)
   let fork = await gh(`/repos/${me.login}/AdventurePilotWebsite`, token);
@@ -362,11 +425,14 @@ type KVBinding = {
    Fails open on DO errors: a broken limiter must not break the portal. */
 
 const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
+  // keys are "METHOD path": GET list reads stay unlimited, writes don't
   // submit is expensive (fork + branch + PR); the rest are light polls
-  "/api/portal/submit": { limit: 5, windowSec: 600 },
-  "/api/portal/session": { limit: 30, windowSec: 60 },
-  "/api/portal/login": { limit: 10, windowSec: 60 },
-  "/api/portal/callback": { limit: 10, windowSec: 60 },
+  "POST /api/portal/submit": { limit: 5, windowSec: 600 },
+  "GET /api/portal/session": { limit: 30, windowSec: 60 },
+  "GET /api/portal/login": { limit: 10, windowSec: 60 },
+  "GET /api/portal/callback": { limit: 10, windowSec: 60 },
+  "POST /api/comments": { limit: 5, windowSec: 600 },
+  "POST /api/comments/hide": { limit: 30, windowSec: 60 },
 };
 
 type DOState = {
@@ -438,7 +504,7 @@ async function rateLimit(
   env: Env,
   pathname: string
 ): Promise<Response | null> {
-  const cfg = RATE_LIMITS[pathname];
+  const cfg = RATE_LIMITS[`${request.method} ${pathname}`];
   if (!cfg || !env.RATE_LIMIT_DO) return null;
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   try {
@@ -465,6 +531,82 @@ async function rateLimit(
   return null;
 }
 
+/* ---------- comments (per-entry Durable Object, SQLite) ---------- */
+
+const COMMENT_KINDS = new Set(["models", "blog"]);
+const SLUG_RE = /^[a-z0-9-]{1,80}$/;
+const COMMENT_MAX = 2000;
+const COMMENT_LIST_CAP = 200;
+const COMMENT_AUTHOR_COOLDOWN_MS = 30_000;
+
+export class CommentDO {
+  state: DOState;
+  constructor(state: DOState) {
+    this.state = state;
+  }
+  async fetch(req: Request): Promise<Response> {
+    const { pathname, searchParams } = new URL(req.url);
+    const sql = this.state.storage.sql;
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'published')"
+    );
+
+    if (pathname === "/list") {
+      const all = searchParams.get("all") === "1";
+      const rows = sql
+        .exec<{ id: number; author: string; body: string; created: number }>(
+          `SELECT id, author, body, created FROM comments ${
+            all ? "" : "WHERE state = 'published' "
+          }ORDER BY id DESC LIMIT ${COMMENT_LIST_CAP}`
+        )
+        .toArray();
+      rows.reverse();
+      const { c } = sql
+        .exec<{ c: number }>(
+          "SELECT COUNT(*) AS c FROM comments WHERE state = 'published'"
+        )
+        .toArray()[0];
+      return json({ comments: rows, total: c });
+    }
+
+    if (pathname === "/add" && req.method === "POST") {
+      const { author, body } = (await req.json()) as {
+        author?: string;
+        body?: string;
+      };
+      if (!author || !body)
+        return json({ ok: false, error: "bad request" }, 400);
+      // per-author cooldown: catches one account spraying from one IP
+      const last = sql
+        .exec<{ m: number | null }>(
+          "SELECT MAX(created) AS m FROM comments WHERE author = ?",
+          author
+        )
+        .toArray()[0];
+      if (last.m !== null && Date.now() - last.m < COMMENT_AUTHOR_COOLDOWN_MS) {
+        return json({ ok: false, error: "cooldown" }, 429);
+      }
+      sql.exec(
+        "INSERT INTO comments (author, body, created) VALUES (?, ?, ?)",
+        author,
+        body,
+        Date.now()
+      );
+      return json({ ok: true });
+    }
+
+    if (pathname === "/hide" && req.method === "POST") {
+      const { id } = (await req.json()) as { id?: number };
+      if (typeof id !== "number")
+        return json({ ok: false, error: "bad request" }, 400);
+      sql.exec("UPDATE comments SET state = 'hidden' WHERE id = ?", id);
+      return json({ ok: true });
+    }
+
+    return json({ ok: false, error: "not found" }, 404);
+  }
+}
+
 /* ---------- router ---------- */
 
 export default {
@@ -481,15 +623,127 @@ export default {
 
     if (url.pathname === "/api/portal/login") return portalLogin(request, env);
     if (url.pathname === "/api/portal/session") {
-      const token = parseCookies(request.headers.get("cookie")).portal_token;
-      if (!token) return json({ ok: false });
-      const me = (await (await gh("/user", token)).json()) as { login?: string };
-      if (!me.login) return json({ ok: false });
-      return json({ ok: true, login: me.login });
+      const login = await loginFromRequest(request);
+      if (!login) return json({ ok: false });
+      return json({
+        ok: true,
+        login,
+        allowlisted: await isAllowlisted(login),
+      });
     }
     if (url.pathname === "/api/portal/callback") return portalCallback(request, env);
     if (url.pathname === "/api/portal/submit" && request.method === "POST") {
       return portalSubmit(request, env);
+    }
+
+    if (url.pathname === "/api/comments") {
+      if (request.method === "GET") {
+        const kind = url.searchParams.get("kind") ?? "";
+        const slug = url.searchParams.get("slug") ?? "";
+        if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
+          return json({ ok: false, error: "bad request" }, 400);
+        }
+        if (!env.COMMENTS_DO) {
+          return json({ ok: false, error: "comments unavailable" }, 502);
+        }
+        let all = false;
+        if (url.searchParams.get("all") === "1") {
+          // hidden comments are owner-only: verified server-side, the
+          // client flag is never trusted on its own
+          all = isOwnerLogin(await loginFromRequest(request));
+        }
+        const stub = env.COMMENTS_DO.get(
+          env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
+        );
+        const res = await stub.fetch(`http://do/list?all=${all ? 1 : 0}`);
+        const body = await res.text();
+        return new Response(body, {
+          status: res.status,
+          headers: {
+            "content-type": "application/json",
+            "x-content-type-options": "nosniff",
+          },
+        });
+      }
+      if (request.method === "POST") {
+        if (!isSameOrigin(request)) {
+          return json({ ok: false, error: "forbidden" }, 403);
+        }
+        const login = await loginFromRequest(request);
+        if (!login) return json({ ok: false, error: "login" }, 401);
+        let input: { kind?: string; slug?: string; body?: string };
+        try {
+          input = await request.json();
+        } catch {
+          return json({ ok: false, error: "bad request" }, 400);
+        }
+        const kind = input.kind ?? "";
+        const slug = input.slug ?? "";
+        const body = (input.body ?? "").trim();
+        if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
+          return json({ ok: false, error: "bad request" }, 400);
+        }
+        if (!body || body.length > COMMENT_MAX) {
+          return json({ ok: false, error: "bad request" }, 400);
+        }
+        if (!env.COMMENTS_DO) {
+          return json({ ok: false, error: "comments unavailable" }, 502);
+        }
+        const stub = env.COMMENTS_DO.get(
+          env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
+        );
+        const res = await stub.fetch("http://do/add", {
+          method: "POST",
+          body: JSON.stringify({ author: login, body }),
+        });
+        if (res.status === 429) {
+          return json({ ok: false, error: "cooldown" }, 429);
+        }
+        if (!res.ok) {
+          return json({ ok: false, error: "comments unavailable" }, 502);
+        }
+        return json({ ok: true });
+      }
+      return json({ ok: false, error: "method not allowed" }, 405);
+    }
+
+    if (url.pathname === "/api/comments/hide" && request.method === "POST") {
+      if (!isSameOrigin(request)) {
+        return json({ ok: false, error: "forbidden" }, 403);
+      }
+      const login = await loginFromRequest(request);
+      if (!isOwnerLogin(login)) {
+        return json({ ok: false, error: "forbidden" }, 403);
+      }
+      let input: { kind?: string; slug?: string; id?: number };
+      try {
+        input = await request.json();
+      } catch {
+        return json({ ok: false, error: "bad request" }, 400);
+      }
+      const kind = input.kind ?? "";
+      const slug = input.slug ?? "";
+      if (
+        !COMMENT_KINDS.has(kind) ||
+        !SLUG_RE.test(slug) ||
+        typeof input.id !== "number"
+      ) {
+        return json({ ok: false, error: "bad request" }, 400);
+      }
+      if (!env.COMMENTS_DO) {
+        return json({ ok: false, error: "comments unavailable" }, 502);
+      }
+      const stub = env.COMMENTS_DO.get(
+        env.COMMENTS_DO.idFromName(`${kind}/${slug}`)
+      );
+      const res = await stub.fetch("http://do/hide", {
+        method: "POST",
+        body: JSON.stringify({ id: input.id }),
+      });
+      if (!res.ok) {
+        return json({ ok: false, error: "comments unavailable" }, 502);
+      }
+      return json({ ok: true });
     }
 
     // Future: POST /api/stripe/webhook (deferred)
