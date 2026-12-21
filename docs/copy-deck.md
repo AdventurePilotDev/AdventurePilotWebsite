@@ -36,6 +36,21 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 - Catalog entries use factual compatibility naming (brand/model/year as data)
   under the not-affiliated disclaimer.
 
+## Ratings (category stars — 2026-12-21)
+
+Label tier (owner-approved scheme, strings vetoable):
+
+- **Categories** (shared `lib/ratings.ts`): Lateral, Longitudinal, Traffic —
+  full section headings unchanged from the review form.
+- **Overall** is computed (average of the three), never stored; shown with
+  half-star rendering and the exact average in mono (e.g. `4.3`).
+- **Portal:** three per-category star rows; live line
+  `Overall: 4.0 — average of the three categories.`; guard
+  `Please rate all three categories (1-5 stars).`
+- **/models filter:** `Rate` label, one select per category — `Any`, `★1+` …
+  `★5+`; empty result line `No entries meet the rating filters.`
+- Worker validation error: `all three category ratings (1-5) are required`.
+
 ## Getting Started (/getting-started)
 
 - **Page h1:** Ready to start a new adventure?

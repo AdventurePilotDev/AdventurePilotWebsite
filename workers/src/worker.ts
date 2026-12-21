@@ -1,6 +1,7 @@
 import SECURITY_HEADERS from "./security-headers.json";
 import { OWNER_LOGINS } from "../../lib/owners";
 import { COMMENT_MAX } from "../../lib/comments";
+import { RATING_CATEGORIES, clampRating } from "../../lib/ratings";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -283,7 +284,7 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     type?: string;
     title?: string;
     body?: string;
-    rating?: number;
+    ratings?: Record<string, unknown>;
     tags?: unknown;
     lateral?: string;
     longitudinal?: string;
@@ -303,10 +304,21 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   if (!kind || !title || (!isModel && !body) || (isModel && !summary)) {
     return json({ ok: false, error: "type, title and content are required" }, 400);
   }
-  const rating =
-    typeof input.rating === "number" && input.rating >= 0 && input.rating <= 5
-      ? Math.round(input.rating)
-      : null;
+  // model reviews: every category must carry an integer 1-5; the overall is
+  // computed from the categories at render time and never stored
+  const catRatings: Record<string, number> = {};
+  if (isModel) {
+    for (const c of RATING_CATEGORIES) {
+      const v = clampRating((input.ratings ?? {})[c.key]);
+      if (v === null) {
+        return json(
+          { ok: false, error: "all three category ratings (1-5) are required" },
+          400
+        );
+      }
+      catRatings[c.key] = v;
+    }
+  }
   // tags: allowlist-adjacent governance is the PR review; here we only
   // sanitize shape (strings, trimmed, capped) so the frontmatter stays valid
   const tags = Array.isArray(input.tags)
@@ -357,7 +369,9 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     `author: ${me.login}`,
     `excerpt: ${JSON.stringify(excerpt)}`,
     ...(tags.length ? [`tags: ${JSON.stringify(tags)}`] : []),
-    ...(isModel && rating !== null ? [`rating: ${rating}`] : []),
+    ...(isModel
+      ? RATING_CATEGORIES.map((c) => `rating_${c.key}: ${catRatings[c.key]}`)
+      : []),
     ...(isModel
       ? [
           (input.lateral ?? "").trim() &&

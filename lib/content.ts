@@ -1,13 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import {
+  parseCategoryRatings,
+  overallRating,
+  type CategoryRatings,
+} from "./ratings";
 
 export type Entry = {
   slug: string;
   title: string;
   date: string;
   excerpt: string;
-  rating?: number;
+  /** per-category ratings from frontmatter (rating_<key>), when present */
+  ratings?: CategoryRatings;
+  /** computed overall: category average, or legacy scalar `rating` fallback */
+  overall?: number | null;
   author?: string;
   tags?: string[];
 };
@@ -34,6 +42,9 @@ export function getEntries(kind: "models" | "blog"): Entry[] {
     .map((f) => {
       const raw = fs.readFileSync(path.join(dir, f), "utf8");
       const { data, content } = matter(raw);
+      const ratings = parseCategoryRatings(data);
+      const legacy =
+        typeof data.rating === "number" ? (data.rating as number) : null;
       return {
         slug: f.replace(/\.mdx$/, ""),
         title: String(data.title ?? f),
@@ -42,7 +53,8 @@ export function getEntries(kind: "models" | "blog"): Entry[] {
             ? data.date.toISOString().slice(0, 10)
             : String(data.date ?? ""),
         excerpt: String(data.excerpt ?? content.trim().slice(0, 140)),
-        rating: typeof data.rating === "number" ? data.rating : undefined,
+        ratings: Object.keys(ratings).length > 0 ? ratings : undefined,
+        overall: overallRating(ratings) ?? legacy,
         author: typeof data.author === "string" ? data.author : undefined,
         tags: Array.isArray(data.tags)
           ? (data.tags as unknown[]).map(String)

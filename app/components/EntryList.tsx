@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Entry } from "@/lib/content";
+import { RATING_CATEGORIES, type RatingKey } from "@/lib/ratings";
 import EntryCard from "./EntryCard";
 
 // Tag-filtered list for /models and /blog. Filter chips are derived from the
@@ -9,6 +10,11 @@ import EntryCard from "./EntryCard";
 // matches nothing. Each chip cycles neutral -> include -> exclude -> neutral:
 // an entry shows when it matches at least one included tag (if any are
 // selected) and none of the excluded tags.
+//
+// Models additionally get a per-category minimum-rating filter ("filter by
+// what I care about most"): an entry passes when its rating meets every
+// chosen threshold; entries without a category rating don't match a set
+// filter. State is ephemeral in v1 (no shareable URLs).
 export default function EntryList({
   kind,
   entries,
@@ -18,6 +24,9 @@ export default function EntryList({
 }) {
   const [included, setIncluded] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
+  const [minRatings, setMinRatings] = useState<
+    Partial<Record<RatingKey, number>>
+  >({});
 
   const availableTags = useMemo(() => {
     const set = new Set<string>();
@@ -25,12 +34,18 @@ export default function EntryList({
     return [...set].sort();
   }, [entries]);
 
+  const ratingActive = RATING_CATEGORIES.some((c) => minRatings[c.key]);
+
   const shown = entries.filter((e) => {
     const tags = e.tags ?? [];
     const includeOk =
       included.length === 0 || included.some((t) => tags.includes(t));
     const excludeOk = !excluded.some((t) => tags.includes(t));
-    return includeOk && excludeOk;
+    const ratingsOk = RATING_CATEGORIES.every((c) => {
+      const min = minRatings[c.key];
+      return !min || (e.ratings?.[c.key] ?? 0) >= min;
+    });
+    return includeOk && excludeOk && ratingsOk;
   });
 
   function cycle(tag: string) {
@@ -50,6 +65,45 @@ export default function EntryList({
 
   return (
     <>
+      {kind === "models" && (
+        <div className="rating-filter" role="group" aria-label="Filter by rating">
+          <span className="tag-filter-label">Rate</span>
+          {RATING_CATEGORIES.map((c) => (
+            <label className="rating-filter-item" key={c.key}>
+              {c.label}
+              <select
+                value={minRatings[c.key] ?? 0}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setMinRatings((prev) => {
+                    const next = { ...prev };
+                    if (v === 0) delete next[c.key];
+                    else next[c.key] = v;
+                    return next;
+                  });
+                }}
+                aria-label={`Minimum ${c.label.toLowerCase()} rating`}
+              >
+                <option value={0}>Any</option>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    ★{n}+
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          {ratingActive && (
+            <button
+              type="button"
+              className="tag-clear"
+              onClick={() => setMinRatings({})}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
       {availableTags.length > 0 && (
         <div className="tag-filter" role="group" aria-label="Filter by tag">
           <span className="tag-filter-label">Filter</span>
@@ -99,7 +153,11 @@ export default function EntryList({
         </div>
       )}
       {shown.length === 0 ? (
-        <p className="no-matches">No entries match the selected tags.</p>
+        <p className="no-matches">
+          {ratingActive
+            ? "No entries meet the rating filters."
+            : "No entries match the selected tags."}
+        </p>
       ) : (
         <div className="cards">
           {shown.map((e) => (

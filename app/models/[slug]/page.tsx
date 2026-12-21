@@ -4,6 +4,12 @@ import matter from "gray-matter";
 import { notFound } from "next/navigation";
 import { getEntrySlugs } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
+import {
+  RATING_CATEGORIES,
+  parseCategoryRatings,
+  overallRating,
+  type RatingKey,
+} from "@/lib/ratings";
 import ReviewView from "../../components/ReviewView";
 import Byline from "../../components/Byline";
 import Comments from "../../components/Comments";
@@ -17,13 +23,10 @@ export function generateStaticParams() {
     : [{ slug: "placeholder" }];
 }
 
+// section order + headings come from the shared category list so the review
+// page, portal form, and filters can never drift apart; summary is prose-only
 const FIELD_LABELS: [string, string][] = [
-  ["lateral", "Lateral performance (steering)"],
-  [
-    "longitudinal",
-    "Longitudinal performance (acceleration, braking, maintaining speed, cut-in performance)",
-  ],
-  ["traffic", "Traffic light and stop sign handling"],
+  ...RATING_CATEGORIES.map((c) => [c.key, c.heading] as [string, string]),
   ["summary", "Summary"],
 ];
 
@@ -42,6 +45,11 @@ export default async function ModelPage({
     ([k]) => typeof data[k] === "string" && (data[k] as string).trim() !== ""
   );
 
+  const ratings = parseCategoryRatings(data);
+  const legacy =
+    typeof data.rating === "number" ? (data.rating as number) : null;
+  const overall = overallRating(ratings) ?? legacy;
+
   return (
     <main className="detail">
       <header>
@@ -58,10 +66,11 @@ export default async function ModelPage({
         <div className="container" style={{ maxWidth: 760 }}>
           {structured ? (
             <ReviewView
-              rating={typeof data.rating === "number" ? data.rating : null}
+              overall={overall}
               sections={FIELD_LABELS.map(([k, label]) => ({
                 label,
                 md: String(data[k] ?? ""),
+                rating: ratings[k as RatingKey] ?? null,
               }))}
             />
           ) : (

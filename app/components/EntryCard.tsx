@@ -1,5 +1,6 @@
 import type { Entry } from "@/lib/content";
 import CardAuthor from "./CardAuthor";
+import Stars from "./Stars";
 
 // Single card markup for every list: home teasers, /models, /blog.
 export default function EntryCard({
@@ -18,10 +19,9 @@ export default function EntryCard({
     >
       <CardAuthor author={entry.author} />
       <h3>{entry.title}</h3>
-      {kind === "models" && typeof entry.rating === "number" && (
+      {kind === "models" && typeof entry.overall === "number" && (
         <div className="card-stars">
-          {"★".repeat(entry.rating)}
-          <span className="star-off">{"★".repeat(5 - entry.rating)}</span>
+          <Stars value={entry.overall} size="sm" />
         </div>
       )}
       <p>{entry.excerpt}</p>

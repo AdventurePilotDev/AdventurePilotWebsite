@@ -1,30 +1,43 @@
 "use client";
 
 import { mdToHtml } from "@/lib/review";
+import Stars from "./Stars";
 
-export type ReviewSection = { label: string; md: string };
+export type ReviewSection = {
+  label: string;
+  md: string;
+  /** per-category rating shown beside the section heading, when present */
+  rating?: number | null;
+};
 
 export default function ReviewView({
-  rating,
+  overall,
   sections,
 }: {
-  rating: number | null;
+  /** computed overall (category average); null renders no overall row */
+  overall: number | null;
   sections: ReviewSection[];
 }) {
-  const filled = Math.max(0, Math.min(5, rating ?? 0));
   return (
     <div className="review">
-      {rating !== null && (
-        <div className="review-stars" aria-label={`${filled} out of 5 stars`}>
-          {"★".repeat(filled)}
-          <span className="star-off">{"★".repeat(5 - filled)}</span>
+      {overall !== null && (
+        <div className="review-overall">
+          <Stars value={overall} />
+          <span className="stars-num">{overall.toFixed(1)}</span>
         </div>
       )}
       {sections
         .filter((s) => s.md.trim())
         .map((s) => (
           <section className="review-section" key={s.label}>
-            <h4>{s.label}</h4>
+            <h4>
+              {s.label}
+              {typeof s.rating === "number" && (
+                <span className="review-section-stars">
+                  <Stars value={s.rating} size="sm" />
+                </span>
+              )}
+            </h4>
             <div
               className="md-body"
               dangerouslySetInnerHTML={{ __html: mdToHtml(s.md) }}

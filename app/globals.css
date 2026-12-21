@@ -289,6 +289,21 @@ button.tag-chip.off {
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-right: 6px;
 }
+/* per-category minimum-rating filter on /models (EntryList); lighter
+   select chrome than the portal form controls — filter, not data entry */
+.rating-filter {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px;
+}
+.rating-filter-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+}
+.rating-filter-item select {
+  font-family: var(--font-body); font-size: 13px; color: var(--ink);
+  background: #fff; border: 2px solid var(--ink); border-radius: 6px;
+  padding: 4px 8px; cursor: pointer;
+}
 .card-tags { margin-bottom: 14px; }
 .no-matches { color: var(--ink-soft); font-size: 14px; }
 .tag-hint { font-size: 13px; color: var(--ink-soft); }
@@ -715,11 +730,24 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
 .emoji-pop button { background: none; border: none; font-size: 18px; cursor: pointer; padding: 2px; }
 
 /* ---------- review rendering ---------- */
-.review-stars {
-  font-size: 22px; color: var(--gold); letter-spacing: 2px; margin-bottom: 18px;
+/* read-only star display (components/Stars.tsx): gray base slot with a gold
+   fill clipped to the slot width, so halves come for free; the fill wears
+   the same ink-outline treatment as the interactive .star.on */
+.stars-display { display: inline-flex; gap: 2px; line-height: 1; font-size: 22px; }
+.stars-display.sm { font-size: 16px; }
+.star-slot { position: relative; display: inline-block; }
+.star-base { color: rgba(16, 16, 19, 0.2); }
+.star-fill {
+  position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap;
+  color: var(--gold);
   text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
 }
-.star-off { color: rgba(16, 16, 19, 0.2); text-shadow: none; }
+.review-overall { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.stars-num {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--ink-soft);
+}
+.review-section-stars { display: inline-flex; margin-left: 10px; vertical-align: middle; }
 .review-section { margin-bottom: 5.5px; }
 .review-section h4 {
   font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
@@ -733,7 +761,7 @@ main.detail > header { padding: var(--pad-head-top) 0 12px; }
 main.detail > section {
   padding: calc(var(--pad-section-top) * 0.75) 0 var(--pad-section-bottom);
 }
-main.detail .review-stars { margin-bottom: 14px; }
+main.detail .review-overall { margin-bottom: 14px; }
 main.detail .review-section { margin-bottom: 3.75px; }
 main.detail .back-link-row { margin-top: 42px; }
 
@@ -762,7 +790,4 @@ main.detail .back-link-row { margin-top: 42px; }
   margin-bottom: 0;
   padding-bottom: 10px;
 }
-.card-stars {
-  font-size: 16px; color: var(--gold); letter-spacing: 1px; margin-bottom: 8px;
-  text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
-}
+.card-stars { margin-bottom: 8px; }

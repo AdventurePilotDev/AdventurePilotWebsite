@@ -7,23 +7,28 @@ import { useSession } from "./useSession";
 import { postJson } from "@/lib/postJson";
 import { mdToHtml } from "@/lib/review";
 import { TAG_POOL } from "@/lib/tags";
+import {
+  RATING_CATEGORIES,
+  overallRating,
+  type CategoryRatings,
+  type RatingKey,
+} from "@/lib/ratings";
 
-const MODEL_FIELDS = [
-  { key: "lateral", label: "Lateral performance (steering)", rows: 3 },
-  {
-    key: "longitudinal",
-    label:
-      "Longitudinal performance (acceleration, braking, maintaining speed, cut-in performance)",
-    rows: 3,
-  },
-  { key: "traffic", label: "Traffic light and stop sign handling", rows: 3 },
+// prose sections in review order; the rating categories come from the shared
+// list so headings can't drift from the review page or filters
+const MODEL_FIELDS: { key: string; label: string; rows: number }[] = [
+  ...RATING_CATEGORIES.map((c) => ({ key: c.key, label: c.heading, rows: 3 })),
   { key: "summary", label: "Summary", rows: 5 },
-] as const;
+];
 
 export default function PortalForm() {
   const [type, setType] = useState<"model" | "blog">("model");
   const { session, setSession } = useSession();
-  const [rating, setRating] = useState(0);
+  const [ratings, setRatings] = useState<Record<RatingKey, number>>({
+    lateral: 0,
+    longitudinal: 0,
+    traffic: 0,
+  });
   const [title, setTitle] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
   const [body, setBody] = useState("");
@@ -55,8 +60,11 @@ export default function PortalForm() {
     e.preventDefault();
     // native `required` handles the text fields; stars and tags need
     // explicit guards since they aren't form inputs
-    if (type === "model" && rating === 0) {
-      setMsg("Please set an overall rating (1-5 stars).");
+    if (
+      type === "model" &&
+      RATING_CATEGORIES.some((c) => ratings[c.key] === 0)
+    ) {
+      setMsg("Please rate all three categories (1-5 stars).");
       return;
     }
     if (tags.length === 0) {
@@ -68,7 +76,8 @@ export default function PortalForm() {
     const res = await postJson("/api/portal/submit", {
       type,
       title,
-      rating,
+      // the overall is computed from the categories; only the three ints ship
+      ...(type === "model" ? { ratings } : {}),
       tags,
       ...values,
       body,
@@ -88,9 +97,20 @@ export default function PortalForm() {
     setBusy(false);
   }
 
+  // preview + overall line: only categories actually rated (nonzero) count
+  const ratedCategories: CategoryRatings = {};
+  for (const c of RATING_CATEGORIES) {
+    if (ratings[c.key] > 0) ratedCategories[c.key] = ratings[c.key];
+  }
+  const overallVal = overallRating(ratedCategories);
+
   const modelSections = MODEL_FIELDS.map((f) => ({
     label: f.label,
     md: values[f.key] ?? "",
+    rating:
+      type === "model" && ratings[f.key as RatingKey]
+        ? ratings[f.key as RatingKey]
+        : null,
   }));
 
   return (
@@ -131,23 +151,39 @@ export default function PortalForm() {
           </label>
 
           {type === "model" && (
-            <div className="md-field">
-              <span className="md-field-label">Overall Rating</span>
-              <div className="stars" role="radiogroup" aria-label="Overall rating">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    type="button"
-                    key={n}
-                    className={n <= rating ? "star on" : "star"}
-                    onClick={() => setRating(n)}
-                    aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            <>
+              {RATING_CATEGORIES.map((c) => (
+                <div className="md-field" key={c.key}>
+                  <span className="md-field-label">{c.heading}</span>
+                  <div
+                    className="stars"
+                    role="radiogroup"
+                    aria-label={`${c.label} rating`}
                   >
-                    ★
-                  </button>
-                ))}
-                <span className="star-count">{rating} / 5</span>
-              </div>
-            </div>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        type="button"
+                        key={n}
+                        className={n <= ratings[c.key] ? "star on" : "star"}
+                        onClick={() =>
+                          setRatings((prev) => ({ ...prev, [c.key]: n }))
+                        }
+                        aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                      >
+                        ★
+                      </button>
+                    ))}
+                    <span className="star-count">{ratings[c.key]} / 5</span>
+                  </div>
+                </div>
+              ))}
+              {overallVal !== null && (
+                <p className="form-hint">
+                  Overall: {overallVal.toFixed(1)} — average of the three
+                  categories.
+                </p>
+              )}
+            </>
           )}
 
           <label>
@@ -256,7 +292,7 @@ export default function PortalForm() {
         <span className="kicker">Preview</span>
         <h2 className="preview-title">{title || "Untitled"}</h2>
         {type === "model" ? (
-          <ReviewView rating={rating} sections={modelSections} />
+          <ReviewView overall={overallVal} sections={modelSections} />
         ) : (
           <div
             className="md-body"
