@@ -62,7 +62,8 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 - **Empty board:** No notes on this board yet.
 - **Sign-in (signed-out visitors):** Sign in with GitHub to comment
 - **Composer:** placeholder `Add a note…`; submit `Post comment`;
-  hint `2000 characters max`
+  live hint `N characters remaining` (singular `character remaining` at 1;
+  max 2000, one shared constant with the worker's cap)
 - **Errors:** `Couldn't load comments.` / `Couldn't post — try again.` /
   `Slow down — try again in a bit.` / `Sign in to comment.`
 - **Moderation (owner only):** `hide` chip on each comment

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { COPY } from "@/lib/copy";
+import { COMMENT_MAX } from "@/lib/comments";
 import { OWNER_LOGINS } from "@/lib/owners";
 import Byline from "./Byline";
 import { useSession } from "./useSession";
@@ -141,7 +142,7 @@ export default function Comments({
           <textarea
             value={draft}
             rows={4}
-            maxLength={2000}
+            maxLength={COMMENT_MAX}
             placeholder={C.PLACEHOLDER}
             onChange={(e) => setDraft(e.target.value)}
           />
@@ -154,7 +155,12 @@ export default function Comments({
             >
               {C.POST}
             </button>
-            <span className="form-hint">{C.CAP}</span>
+            <span className="form-hint">
+              {COMMENT_MAX - draft.length}{" "}
+              {COMMENT_MAX - draft.length === 1
+                ? C.REMAINING_ONE
+                : C.REMAINING}
+            </span>
           </div>
           {err && <p className="form-msg">{err}</p>}
         </div>

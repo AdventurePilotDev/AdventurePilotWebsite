@@ -1,5 +1,6 @@
 import SECURITY_HEADERS from "./security-headers.json";
 import { OWNER_LOGINS } from "../../lib/owners";
+import { COMMENT_MAX } from "../../lib/comments";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -535,7 +536,6 @@ async function rateLimit(
 
 const COMMENT_KINDS = new Set(["models", "blog"]);
 const SLUG_RE = /^[a-z0-9-]{1,80}$/;
-const COMMENT_MAX = 2000;
 const COMMENT_LIST_CAP = 200;
 const COMMENT_AUTHOR_COOLDOWN_MS = 30_000;
 
