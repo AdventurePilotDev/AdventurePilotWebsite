@@ -20,7 +20,13 @@ function parseCookies(header: string | null): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of (header ?? "").split(";")) {
     const [k, ...v] = part.split("=");
-    if (k) out[k.trim()] = decodeURIComponent(v.join("=").trim());
+    if (!k) continue;
+    try {
+      out[k.trim()] = decodeURIComponent(v.join("=").trim());
+    } catch {
+      // malformed percent-encoding in a client-supplied cookie: skip it
+      // rather than 500ing the whole request
+    }
   }
   return out;
 }
@@ -61,7 +67,10 @@ async function gh(
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "x-content-type-options": "nosniff",
+    },
   });
 }
 
@@ -129,13 +138,37 @@ async function portalLogin(request: Request, env: Env): Promise<Response> {
   });
 }
 
+// the state cookie is single-use: every callback response clears it, so a
+// captured code+state pair can't be replayed within the 10-minute window
+const CLEAR_STATE_COOKIE =
+  "portal_state=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/";
+
+type CallbackInit = {
+  status?: number;
+  statusText?: string;
+  headers?: HeadersInit;
+  body?: BodyInit | null;
+};
+
+function callbackResponse(init: CallbackInit): Response {
+  const headers = new Headers(init.headers);
+  headers.append("set-cookie", CLEAR_STATE_COOKIE);
+  return new Response(init.body ?? null, {
+    status: init.status,
+    statusText: init.statusText,
+    headers,
+  });
+}
+
 async function portalCallback(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const cookies = parseCookies(request.headers.get("cookie"));
   if (!code || !state || state !== cookies.portal_state) {
-    return json({ ok: false, error: "OAuth state mismatch" }, 400);
+    return callbackResponse(
+      json({ ok: false, error: "OAuth state mismatch" }, 400)
+    );
   }
   const tokRes = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
@@ -148,10 +181,16 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
     }),
   });
   const tok = (await tokRes.json()) as { access_token?: string };
-  if (!tok.access_token) return json({ ok: false, error: "Token exchange failed" }, 400);
+  if (!tok.access_token)
+    return callbackResponse(
+      json({ ok: false, error: "Token exchange failed" }, 400)
+    );
 
   const me = (await (await gh("/user", tok.access_token)).json()) as { login?: string };
-  if (!me.login) return json({ ok: false, error: "GitHub user lookup failed" }, 400);
+  if (!me.login)
+    return callbackResponse(
+      json({ ok: false, error: "GitHub user lookup failed" }, 400)
+    );
 
   let allow: string[] = [];
   try {
@@ -161,10 +200,15 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
     /* no allowlist file yet: deny */
   }
   if (!allow.includes(me.login)) {
-    return json({ ok: false, error: `${me.login} is not on the contributor allowlist` }, 403);
+    return callbackResponse(
+      json(
+        { ok: false, error: `${me.login} is not on the contributor allowlist` },
+        403
+      )
+    );
   }
 
-  return new Response(null, {
+  return callbackResponse({
     status: 302,
     headers: {
       Location: "/contribute",
