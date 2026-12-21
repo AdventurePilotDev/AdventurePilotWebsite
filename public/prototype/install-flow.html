@@ -69,10 +69,9 @@
 
       .steps { display: flex; align-items: stretch; gap: 18px; flex-wrap: wrap; }
       .step { flex: 1 1 300px; display: flex; flex-direction: column; }
-      /* comma 4: steps hug their content instead of splitting the row —
-         the tiny true-scale screens would otherwise float in whitespace */
+      /* comma 4: steps hug their content, left-aligned — the tiny true-scale
+         screens would otherwise float in whitespace */
       .c4 .step { flex: 0 0 auto; }
-      .c4 .steps { justify-content: center; }
       .step-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
       .step-num {
         width: 30px; height: 30px; border-radius: 50%;
@@ -109,18 +108,18 @@
       .screen.slim {
         width: 152px;
         height: 68px; /* 152 x 240/536: true 536:240 ratio, content-clipped */
-        margin-inline: auto;
+        margin-inline: 0;
         padding: 2px 4px;
         gap: 2px;
         overflow: hidden;
       }
-      .slim .screen-sub { font-size: 6cqw; }
+      .slim .screen-sub { font-size: 5cqw; }
       .slim .field {
-        font-size: 6cqw; width: 92%; padding: 1cqw 2cqw; line-height: 1.3;
+        font-size: 5.5cqw; width: 92%; padding: 1cqw 2cqw; line-height: 1.3;
         letter-spacing: 0;
       }
       .slim .field .caret { height: 2cqw; vertical-align: -0.3cqw; }
-      .slim .field-hint { font-size: 4.5cqw; line-height: 1.4; }
+      .slim .field-hint { font-size: 4cqw; line-height: 1.4; }
 
       /* sliders (comma 4): LargerSlider 520x115 on a 536x240 canvas =>
          full-width, stacked, ~42% of screen height each; knob 180w x 115h */
@@ -131,7 +130,7 @@
         display: flex; align-items: center; height: 42%;
       }
       .slider .label {
-        font-family: "JetBrains Mono", monospace; font-size: 5cqw; font-weight: 700;
+        font-family: "JetBrains Mono", monospace; font-size: 4cqw; font-weight: 700;
         letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.25;
         padding-right: 36cqw;
       }
@@ -142,7 +141,7 @@
         display: flex; align-items: center; justify-content: center;
       }
       .slider .knob::after {
-        content: "→"; font-size: 5cqw; font-weight: 700; color: var(--ink);
+        content: "→"; font-size: 4cqw; font-weight: 700; color: var(--ink);
       }
       .slider.gold { box-shadow: 3px 3px 0 var(--gold); }
       .slider.gold .knob { background: var(--gold); }
@@ -189,9 +188,10 @@
       }
       .warn-body { font-size: 3.2cqw; color: var(--ink-soft); line-height: 1.5; }
 
-      /* arrow between steps */
+      /* arrows between steps */
       .arrow { align-self: center; flex: 0 0 auto; padding-bottom: 44px; }
       .arrow svg { display: block; }
+      .c4 .arrow svg path { stroke-width: 6; }
 
       @media (max-width: 900px) {
         .arrow { display: none; }
@@ -201,20 +201,6 @@
   </head>
   <body>
     <div class="container">
-      <span class="kicker">Getting Started</span>
-      <h1>Install AdventurePilot</h1>
-      <p class="intro">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
-        tempor incididunt ut labore. Placeholder intro until real copy lands.
-      </p>
-      <p class="note">
-        ILLUSTRATION STYLE, NOT PIXEL ART. ON-SCREEN TEXT VERBATIM FROM DEVICE
-        SOFTWARE. COMMA 4: 1.9" OLED, 536×240 (2.23:1) — SLIDERS FULL-WIDTH
-        STACKED PER LARGER SLIDER (520×115); DRAWN AT TRUE LINEAR RATIO VS 3X
-        (1.9/6 ≈ 32%: 160px vs ~505px). COMMA 3X: 6", 2:1 (2160×1080 UI CANVAS);
-        TYPE SIZES FROM TICI_SETUP (90/80/230).
-      </p>
-
       <!-- ================= comma 4 ================= -->
       <section class="device-block c4">
         <div class="device-head">
@@ -224,7 +210,6 @@
           <div class="step">
             <div class="step-top">
               <span class="step-num">1</span>
-              <span class="step-cap">Slide the custom software slider</span>
             </div>
             <div class="screen slim">
               <div class="slider-stack">
@@ -247,7 +232,6 @@
           <div class="step">
             <div class="step-top">
               <span class="step-num">2</span>
-              <span class="step-cap">Enter the branch name in the field</span>
             </div>
             <div class="screen slim">
               <span class="screen-sub">custom software URL...</span>
@@ -267,7 +251,6 @@
           <div class="step">
             <div class="step-top">
               <span class="step-num">1</span>
-              <span class="step-cap">Choose Custom Software, then Continue</span>
             </div>
             <div class="screen">
               <span class="screen-title">Choose Software to Use</span>
@@ -284,7 +267,6 @@
           <div class="step">
             <div class="step-top">
               <span class="step-num">2</span>
-              <span class="step-cap">Read the warning, scroll to continue</span>
             </div>
             <div class="screen">
               <span class="warn-title">WARNING: Custom Software</span>
@@ -305,7 +287,6 @@
           <div class="step">
             <div class="step-top">
               <span class="step-num">3</span>
-              <span class="step-cap">Enter the branch name in the field</span>
             </div>
             <div class="screen">
               <span class="screen-title">Enter URL</span>
