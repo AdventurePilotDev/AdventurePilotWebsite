@@ -1,8 +1,19 @@
 import SECURITY_HEADERS from "./security-headers.json";
 
+// minimal KV surface we use; avoids pulling @cloudflare/workers-types into
+// the Next tsconfig (worker is transpiled by wrangler, not Next)
+type KVBinding = {
+  get(key: string): Promise<string | null>;
+  put(
+    key: string,
+    value: string,
+    opts?: { expirationTtl?: number }
+  ): Promise<void>;
+};
+
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
-  RATE_LIMIT?: KVNamespace;
+  RATE_LIMIT?: KVBinding;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   OAUTH_REDIRECT?: string;
