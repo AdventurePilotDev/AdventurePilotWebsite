@@ -546,7 +546,9 @@ button.tag-chip.off {
 }
 .blog-empty h3 { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin-bottom: 10px; }
 .blog-empty p { color: var(--ink-soft); font-size: 14.5px; max-width: 440px; margin: 0 auto 24px; }
-.blog-empty a {
+/* plain text links only; :not(.btn-ink) keeps filled buttons intact when
+   one is nested in the card (comments empty state signs in from here) */
+.blog-empty a:not(.btn-ink) {
   color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none;
   border-bottom: 3px solid var(--gold);
 }
