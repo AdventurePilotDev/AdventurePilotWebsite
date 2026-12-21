@@ -211,6 +211,9 @@ a.card { display: block; text-decoration: none; color: inherit; }
 }
 .comments-empty { padding: 32px 24px; }
 .comment-form { margin-top: 26px; }
+/* full column width, taller than the browser default (rows alone didn't
+   stretch it); control chrome comes from the shared form-control rule */
+.comment-form textarea { width: 100%; min-height: 140px; }
 .comment-form .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
 .comments .form-msg { margin-top: 12px; }
 .portal-auth { margin-bottom: 26px; display: flex; align-items: center; gap: 16px; }
