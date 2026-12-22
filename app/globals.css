@@ -314,17 +314,20 @@ button.tag-chip.on { background: var(--gold); color: var(--ink); }
    one open at a time, tap-away/Escape dismiss (wired in EntryList) */
 .filter-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px;
+  /* the panels anchor to the toolbar, not to their buttons: the buttons
+     sit toward the LEFT of the screen, so button-relative right-anchoring
+     pushed the Tags panel off the left edge at every width */
+  position: relative;
 }
-.filter-pop-wrap { position: relative; }
 .filter-pop {
   position: absolute; top: 110%; left: 0; z-index: 50;
   background: #fff; border: 2px solid var(--ink); border-radius: 8px;
-  padding: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 240px;
-  max-width: calc(100vw - 48px);
+  padding: 14px; box-shadow: 4px 4px 0 var(--ink);
+  /* min() keeps the panel inside the viewport even where min-width would
+     otherwise beat max-width (very narrow screens) */
+  min-width: min(240px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
 }
-/* the Tags button sits right of Rating — anchor its panel to the right
-   edge so it can never overflow narrow viewports */
-.filter-pop.right { left: auto; right: 0; }
 .filter-pop-row {
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; margin-bottom: 8px;

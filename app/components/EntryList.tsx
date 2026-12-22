@@ -161,7 +161,7 @@ export default function EntryList({
               Tags ▾
             </button>
             {openPop === "tags" && (
-              <div className="filter-pop right" aria-label="Filter by tag">
+              <div className="filter-pop" aria-label="Filter by tag">
                 <span className="tag-filter-label">Include tags</span>
                 <div className="tag-cloud">
                   {availableTags.map((t) => (
