@@ -1,0 +1,591 @@
+<!doctype html>
+<!--
+  PROTOTYPE: /models filter cleanup — four directions, all live.
+  Not linked from the site — review, pick (or mix), then port to EntryList.
+
+  The problem: today's stack is two filter rows with two different
+  interaction languages (three <select>s for rating minima, tri-state
+  cycling chips for tags), each with its own label and Clear button —
+  chaotic and disjointed above the cards.
+
+  All four options below are interactive against the same mock data and
+  share these cleanup decisions (veto any):
+    - ONE clear affordance + a result count, not two Clears
+    - tags are include-only (click = on/off); the tri-state
+      include/exclude cycle was the confusing part — exclude can come
+      back later as a power feature if ever needed
+    - rating filters stay "minimum community average" semantics
+  Mock models are clearly fake (Cheddar Extra, Lane Keeper, Test Rig);
+  Scarab + Big model use real community numbers where they exist.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      :root {
+        --paper: #fcfcfb;
+        --ink: #101013;
+        --ink-soft: #565b61;
+        --gold: #fde01c;
+        --gold-deep: #d9be00;
+        --line: rgba(16, 16, 19, 0.16);
+        --font-display: "Overpass", sans-serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+        line-height: 1.65;
+        padding: 40px 20px 120px;
+      }
+      .wrap { max-width: 980px; margin: 0 auto; }
+      .kicker {
+        font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      h1 {
+        font-family: var(--font-display); font-weight: 900; font-size: 40px;
+        line-height: 1.1; margin: 10px 0 14px;
+      }
+      .swipe {
+        background: linear-gradient(180deg, transparent 58%, var(--gold) 58%, var(--gold) 92%, transparent 92%);
+        -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      }
+      .lede { color: var(--ink-soft); max-width: 640px; margin-bottom: 12px; }
+      .note {
+        font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft);
+        border: 2px dashed var(--line); border-radius: 8px; padding: 10px 14px;
+        margin: 18px 0 0;
+      }
+      section.opt {
+        margin-top: 64px;
+        border: 2px solid var(--ink); border-radius: 10px;
+        box-shadow: 6px 6px 0 var(--ink); background: #fff;
+        padding: 26px;
+      }
+      section.opt h2 {
+        font-family: var(--font-display); font-weight: 800; font-size: 22px;
+        text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;
+      }
+      .opt .why { color: var(--ink-soft); font-size: 14px; margin-bottom: 20px; max-width: 620px; }
+      .tagline {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+        margin: 0 0 14px;
+      }
+      .count-line {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+        margin: 14px 0 10px;
+      }
+      .no-matches { color: var(--ink-soft); font-size: 14px; }
+
+      /* shared chrome */
+      .lbl {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      .btn-chip {
+        font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+        color: var(--ink); line-height: 1.4;
+        border: 2px solid var(--ink); background: #fff; border-radius: 6px;
+        padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+      }
+      .btn-chip:hover { box-shadow: 3px 3px 0 var(--gold-deep); }
+      .btn-chip.on { background: var(--ink); color: var(--paper); }
+      .clear-link {
+        background: none; border: none; cursor: pointer;
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+        text-decoration: underline; padding: 4px 2px;
+      }
+      .tag-chip {
+        font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+        border: 2px solid var(--ink); background: #fff; color: var(--ink);
+        border-radius: 6px; padding: 3px 10px; cursor: pointer;
+        box-shadow: 2px 2px 0 var(--ink); line-height: 1.4;
+      }
+      .tag-chip.on { background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--gold-deep); }
+      select.filter-select {
+        font-family: var(--font-body); font-size: 13px; color: var(--ink);
+        background: #fff; border: 2px solid var(--ink); border-radius: 6px;
+        padding: 4px 8px; cursor: pointer;
+      }
+      .star-btn {
+        background: none; border: none; cursor: pointer; padding: 0;
+        font-size: 22px; line-height: 1; color: rgba(16, 16, 19, 0.25);
+      }
+      .star-btn.sm { font-size: 18px; }
+      .star-btn.on {
+        color: var(--gold);
+        text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink),
+          1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
+      }
+      .stars-num {
+        font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .stars-count-note {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      .rs-label {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+        min-width: 110px; display: inline-block;
+      }
+
+      /* mock cards */
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+      .card {
+        display: block; border: 2px solid var(--ink); border-radius: 10px;
+        background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 18px;
+        color: var(--ink); text-decoration: none;
+      }
+      .card h3 { font-family: var(--font-display); font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+      .card-ratings { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+      .review-summary-overall { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .review-summary-row { display: flex; align-items: center; gap: 10px; }
+      .card .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+      .card .tag-chip { cursor: default; box-shadow: none; }
+      .card .meta {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      .star-disp { display: inline-flex; gap: 2px; line-height: 1; font-size: 16px; }
+      .star-slot { position: relative; display: inline-block; }
+      .star-base { color: rgba(16, 16, 19, 0.2); }
+      .star-fill {
+        position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap;
+        color: var(--gold);
+        text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink),
+          1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
+      }
+
+      /* option A: toolbar with popovers */
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .pop-wrap { position: relative; }
+      .pop {
+        display: none; position: absolute; top: 110%; left: 0; z-index: 20;
+        background: #fff; border: 2px solid var(--ink); border-radius: 8px;
+        padding: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 240px;
+      }
+      .pop.open { display: block; }
+      .pop .rating-row, .panel .rating-row {
+        display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+      }
+      .pop .tag-cloud, .panel .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+      /* option B: disclosure panel */
+      .filters-toggle { display: inline-flex; align-items: center; gap: 8px; }
+      .badge {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        background: var(--gold); border: 2px solid var(--ink); border-radius: 999px;
+        padding: 0 7px; line-height: 1.5;
+      }
+      .panel {
+        display: none; margin-top: 14px; border: 2px solid var(--ink);
+        border-radius: 10px; background: var(--paper); padding: 18px;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .panel.open { display: block; }
+      .panel .group { margin-bottom: 16px; }
+      .panel .group:last-of-type { margin-bottom: 8px; }
+
+      /* option C: star widgets */
+      .star-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+      .star-filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .tag-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+      /* option D: sidebar */
+      .layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+      .rail { display: flex; flex-direction: column; gap: 18px; align-self: start; }
+      .rail .group { border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 14px; box-shadow: 3px 3px 0 var(--ink); }
+      .rail .group .lbl { display: block; margin-bottom: 10px; }
+      .rail .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .rail .tag-cloud { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+      @media (max-width: 720px) {
+        .layout { grid-template-columns: 1fr; }
+        .rail .tag-cloud { flex-direction: row; flex-wrap: wrap; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <span class="kicker">Prototype</span>
+      <h1>Cleaning up the <span class="swipe">model filters</span></h1>
+      <p class="lede">
+        Four directions for the rating + tag filter stack on /models. Every
+        demo below is live — set filters, watch the count and the cards react.
+        Mock models (Cheddar Extra, Lane Keeper, Test Rig) are fake; Scarab and
+        Big model carry real community numbers where they exist.
+      </p>
+      <p class="note">
+        Shared cleanup decisions in all four (veto any): one Clear + result
+        count instead of two · tags are include-only, no tri-state cycling ·
+        rating filters keep "minimum community average" semantics.
+      </p>
+
+      <!-- ============ OPTION A: unified toolbar ============ -->
+      <section class="opt" id="opt-a" data-opt>
+        <h2>A — Unified toolbar</h2>
+        <p class="why">
+          One bar, one language: two popover buttons (Rating, Tags) holding the
+          controls, plus a single Clear and a live result count. Smallest
+          footprint; the page above the cards stays calm until filters are
+          opened.
+        </p>
+        <div class="toolbar">
+          <div class="pop-wrap">
+            <button class="btn-chip" type="button" data-pop="rating">Rating ▾</button>
+            <div class="pop" data-pop-panel="rating">
+              <div class="rating-row">
+                <span class="lbl">Lateral</span>
+                <select class="filter-select" data-min="lateral">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+              <div class="rating-row">
+                <span class="lbl">Longitudinal</span>
+                <select class="filter-select" data-min="longitudinal">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+              <div class="rating-row" style="margin-bottom:0">
+                <span class="lbl">Traffic</span>
+                <select class="filter-select" data-min="traffic">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="pop-wrap">
+            <button class="btn-chip" type="button" data-pop="tags">Tags ▾</button>
+            <div class="pop" data-pop-panel="tags">
+              <span class="lbl">Include tags</span>
+              <div class="tag-cloud" data-tags></div>
+            </div>
+          </div>
+          <button class="clear-link" type="button" data-clear hidden>Clear all</button>
+        </div>
+        <p class="count-line" data-count></p>
+        <div class="cards" data-cards></div>
+      </section>
+
+      <!-- ============ OPTION B: disclosure panel ============ -->
+      <section class="opt" id="opt-b" data-opt>
+        <h2>B — Disclosure panel</h2>
+        <p class="why">
+          One "Filters" button with an active-count badge; everything lives in
+          a panel that expands below it. Nothing crowds the cards when no
+          filters are set; everything is visible at once when filtering.
+        </p>
+        <div class="filters-toggle">
+          <button class="btn-chip" type="button" data-panel-toggle>Filters <span class="badge" data-badge hidden>0</span> ▾</button>
+        </div>
+        <div class="panel" data-panel>
+          <div class="group">
+            <span class="lbl">Minimum rating</span>
+            <div style="margin-top:8px">
+              <div class="rating-row">
+                <span class="lbl" style="min-width:110px">Lateral</span>
+                <select class="filter-select" data-min="lateral">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+              <div class="rating-row">
+                <span class="lbl" style="min-width:110px">Longitudinal</span>
+                <select class="filter-select" data-min="longitudinal">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+              <div class="rating-row" style="margin-bottom:0">
+                <span class="lbl" style="min-width:110px">Traffic</span>
+                <select class="filter-select" data-min="traffic">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <span class="lbl">Tags</span>
+            <div class="tag-cloud" data-tags></div>
+          </div>
+          <button class="clear-link" type="button" data-clear hidden>Clear all</button>
+        </div>
+        <p class="count-line" data-count></p>
+        <div class="cards" data-cards></div>
+      </section>
+
+      <!-- ============ OPTION C: star widgets ============ -->
+      <section class="opt" id="opt-c" data-opt>
+        <h2>C — Star widgets</h2>
+        <p class="why">
+          No selects at all: each category is a row of clickable stars — click
+          a star to require that minimum, click it again to clear. The filter
+          looks like the thing it filters (stars), and the tag chips sit
+          directly beneath as simple on/off toggles.
+        </p>
+        <div class="star-filters" data-starfilters></div>
+        <div class="tag-bar">
+          <span class="lbl">Tags</span>
+          <span data-tags style="display:flex;flex-wrap:wrap;gap:8px"></span>
+          <button class="clear-link" type="button" data-clear hidden>Clear all</button>
+        </div>
+        <p class="count-line" data-count></p>
+        <div class="cards" data-cards></div>
+      </section>
+
+      <!-- ============ OPTION D: sidebar rail ============ -->
+      <section class="opt" id="opt-d" data-opt>
+        <h2>D — Sidebar rail</h2>
+        <p class="why">
+          Classic catalog pattern: filters live in a left rail (rating group,
+          tag group, one clear), cards fill the right. Scales naturally if
+          filters grow (device compatibility, branch, etc.); stacks above the
+          cards on mobile.
+        </p>
+        <div class="layout">
+          <aside class="rail">
+            <div class="group">
+              <span class="lbl">Rating</span>
+              <div class="rating-row">
+                <span class="lbl" style="min-width:0">Lateral</span>
+                <select class="filter-select" data-min="lateral">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+              <div class="rating-row">
+                <span class="lbl" style="min-width:0">Longitudinal</span>
+                <select class="filter-select" data-min="longitudinal">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+              <div class="rating-row" style="margin-bottom:0">
+                <span class="lbl" style="min-width:0">Traffic</span>
+                <select class="filter-select" data-min="traffic">
+                  <option value="0">Any</option><option value="1">★1+</option><option value="2">★2+</option><option value="3">★3+</option><option value="4">★4+</option><option value="5">★5</option>
+                </select>
+              </div>
+            </div>
+            <div class="group">
+              <span class="lbl">Tags</span>
+              <div class="tag-cloud" data-tags></div>
+            </div>
+            <button class="clear-link" type="button" data-clear hidden>Clear all</button>
+          </aside>
+          <div>
+            <p class="count-line" data-count></p>
+            <div class="cards" data-cards></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ---- mock data (fake models clearly marked; real ones real numbers)
+      const MODELS = [
+        { slug: "scarab-crumbly-cheddar", title: "Scarab/Crumbly Cheddar", date: "2026-12-20",
+          ratings: { lateral: 4, longitudinal: 4, traffic: 4 }, n: 1,
+          tags: ["Requires Chestnut/Jetlink"] },
+        { slug: "big-model", title: "Big model", date: "2026-12-22",
+          ratings: null, n: 0, tags: ["Requires Chestnut/Jetlink"] },
+        { slug: "cheddar-extra", title: "Cheddar Extra (mock)", date: "2026-12-10",
+          ratings: { lateral: 5, longitudinal: 3, traffic: 4 }, n: 3,
+          tags: ["Smooth", "Requires Chestnut/Jetlink"] },
+        { slug: "lane-keeper", title: "Lane Keeper (mock)", date: "2026-11-28",
+          ratings: { lateral: 2, longitudinal: 4, traffic: 5 }, n: 2,
+          tags: ["Aggressive", "Daily driver"] },
+        { slug: "test-rig", title: "Test Rig (mock)", date: "2026-11-15",
+          ratings: { lateral: 3, longitudinal: 3, traffic: 3 }, n: 1, tags: [] },
+      ];
+      const CATS = [
+        { key: "lateral", label: "Lateral" },
+        { key: "longitudinal", label: "Longitudinal" },
+        { key: "traffic", label: "Traffic" },
+      ];
+      const ALL_TAGS = [...new Set(MODELS.flatMap((m) => m.tags))].sort();
+
+      // ---- display stars (half-step, clipped fill — same as the site)
+      function dispStars(v) {
+        const r = Math.max(0, Math.min(5, Math.round(v * 2) / 2));
+        let out = '<span class="star-disp" role="img" aria-label="' + v.toFixed(1) + ' out of 5 stars">';
+        for (let i = 0; i < 5; i++) {
+          const fill = Math.max(0, Math.min(1, r - i));
+          out += '<span class="star-slot"><span class="star-base">★</span>' +
+            (fill > 0 ? '<span class="star-fill" style="width:' + fill * 100 + '%">★</span>' : "") +
+            "</span>";
+        }
+        return out + "</span>";
+      }
+
+      function cardHtml(m) {
+        let ratings = "";
+        if (m.ratings && m.n > 0) {
+          const overall = (m.ratings.lateral + m.ratings.longitudinal + m.ratings.traffic) / 3;
+          ratings =
+            '<div class="card-ratings"><div class="review-summary-overall">' +
+            dispStars(overall) +
+            '<span class="stars-num">' + overall.toFixed(1) + "</span>" +
+            '<span class="stars-count-note">' + m.n + " rating" + (m.n === 1 ? "" : "s") + "</span></div>" +
+            CATS.map((c) =>
+              '<div class="review-summary-row"><span class="rs-label">' + c.label + "</span>" +
+              dispStars(m.ratings[c.key]) + "</div>"
+            ).join("") +
+            "</div>";
+        } else {
+          ratings =
+            '<div class="card-ratings"><span class="stars-count-note">No ratings yet</span></div>';
+        }
+        const tags = m.tags.length
+          ? '<div class="tag-row">' + m.tags.map((t) => '<span class="tag-chip">' + t + "</span>").join("") + "</div>"
+          : "";
+        return (
+          '<a class="card" href="#"><h3>' + m.title + "</h3>" + ratings + tags +
+          '<span class="meta">MODEL · ' + m.date + "</span></a>"
+        );
+      }
+
+      // ---- per-option state + wiring
+      document.querySelectorAll("[data-opt]").forEach((section) => {
+        const state = { mins: { lateral: 0, longitudinal: 0, traffic: 0 }, tags: new Set() };
+        const cardsEl = section.querySelector("[data-cards]");
+        const countEl = section.querySelector("[data-count]");
+        const clearEl = section.querySelector("[data-clear]");
+        const badgeEl = section.querySelector("[data-badge]");
+
+        function activeCount() {
+          return (
+            CATS.filter((c) => state.mins[c.key] > 0).length + state.tags.size
+          );
+        }
+
+        function render() {
+          const shown = MODELS.filter((m) => {
+            for (const c of CATS) {
+              const min = state.mins[c.key];
+              if (min && !(m.ratings && m.ratings[c.key] >= min)) return false;
+            }
+            for (const t of state.tags) if (!m.tags.includes(t)) return false;
+            return true;
+          });
+          cardsEl.innerHTML = shown.length
+            ? shown.map(cardHtml).join("")
+            : '<p class="no-matches">No entries meet the rating filters.</p>';
+          const n = activeCount();
+          countEl.textContent =
+            shown.length + (shown.length === 1 ? " model" : " models");
+          clearEl.hidden = n === 0;
+          if (badgeEl) {
+            badgeEl.hidden = n === 0;
+            badgeEl.textContent = String(n);
+          }
+        }
+
+        // selects (options A/B/D)
+        section.querySelectorAll("select[data-min]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            state.mins[sel.dataset.min] = Number(sel.value);
+            render();
+          });
+        });
+
+        // tag chips (include-only everywhere)
+        section.querySelectorAll("[data-tags]").forEach((cloud) => {
+          cloud.innerHTML = ALL_TAGS.map(
+            (t) => '<button class="tag-chip" type="button" data-tag="' + t + '">' + t + "</button>"
+          ).join("");
+          cloud.querySelectorAll("[data-tag]").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              const t = chip.dataset.tag;
+              if (state.tags.has(t)) state.tags.delete(t);
+              else state.tags.add(t);
+              chip.classList.toggle("on", state.tags.has(t));
+              render();
+            });
+          });
+        });
+
+        // star widgets (option C): click star = min, click same = clear
+        const starWrap = section.querySelector("[data-starfilters]");
+        if (starWrap) {
+          starWrap.innerHTML = CATS.map(
+            (c) =>
+              '<div class="star-filter-row"><span class="lbl" style="min-width:110px">' +
+              c.label + "</span>" +
+              [1, 2, 3, 4, 5]
+                .map(
+                  (n) =>
+                    '<button class="star-btn sm" type="button" data-cat="' +
+                    c.key + '" data-n="' + n + '" aria-label="Minimum ' +
+                    c.label.toLowerCase() + " " + n + '">★</button>'
+                )
+                .join("") +
+              "</div>"
+          ).join("");
+          starWrap.querySelectorAll("[data-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const cat = btn.dataset.cat;
+              const n = Number(btn.dataset.n);
+              state.mins[cat] = state.mins[cat] === n ? 0 : n;
+              syncStars();
+              render();
+            });
+          });
+          function syncStars() {
+            starWrap.querySelectorAll("[data-cat]").forEach((btn) => {
+              const min = state.mins[btn.dataset.cat];
+              btn.classList.toggle("on", min > 0 && Number(btn.dataset.n) <= min);
+            });
+          }
+        }
+
+        // popovers (option A)
+        section.querySelectorAll("[data-pop]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const panel = section.querySelector(
+              '[data-pop-panel="' + btn.dataset.pop + '"]'
+            );
+            panel.classList.toggle("open");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (!section.contains(e.target)) {
+            section.querySelectorAll(".pop.open").forEach((p) => p.classList.remove("open"));
+          }
+        });
+
+        // disclosure (option B)
+        const toggle = section.querySelector("[data-panel-toggle]");
+        const panel = section.querySelector("[data-panel]");
+        if (toggle && panel) {
+          toggle.addEventListener("click", () => panel.classList.toggle("open"));
+        }
+
+        // clear
+        clearEl.addEventListener("click", () => {
+          state.mins = { lateral: 0, longitudinal: 0, traffic: 0 };
+          state.tags.clear();
+          section.querySelectorAll("select[data-min]").forEach((s) => (s.value = "0"));
+          section.querySelectorAll("[data-tag]").forEach((c) => c.classList.remove("on"));
+          section.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("on"));
+          render();
+        });
+
+        render();
+      });
+    </script>
+  </body>
+</html>
