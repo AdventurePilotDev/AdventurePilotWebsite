@@ -11,11 +11,9 @@ export const metadata: Metadata = {
 
 export default function Contribute() {
   // the rate-a-model picker lists the catalog at build time; new models
-  // appear here after their proposal PR merges
-  const models = getEntries("models").map((e) => ({
-    slug: e.slug,
-    title: e.title,
-  }));
+  // appear here after their proposal PR merges. Full entries (not just
+  // slug/title) so the preview can render the real ModelCard.
+  const models = getEntries("models");
   return (
     <main>
       <header>

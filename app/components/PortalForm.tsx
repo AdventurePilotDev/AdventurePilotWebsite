@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import MarkdownField from "./MarkdownField";
+import ModelCard from "./ModelCard";
 import { useSession } from "./useSession";
 import { postJson } from "@/lib/postJson";
 import { mdToHtml } from "@/lib/review";
 import { TAG_POOL } from "@/lib/tags";
+import type { Entry } from "@/lib/content";
 import {
   RATING_CATEGORIES,
   overallRating,
@@ -20,14 +22,18 @@ import {
 //  - blog:    prose posts, PR flow (unchanged); portal editing is blog-only
 type Mode = "rate" | "propose" | "blog";
 
-export type ModelOption = { slug: string; title: string };
-
+/** the shape ModelCard consumes — matches the batch API's per-slug entry */
 type Stats = {
   total: number;
-  avg: { overall: number | null };
+  avg: {
+    lateral: number | null;
+    longitudinal: number | null;
+    traffic: number | null;
+    overall: number | null;
+  };
 };
 
-export default function PortalForm({ models }: { models: ModelOption[] }) {
+export default function PortalForm({ models }: { models: Entry[] }) {
   const [mode, setMode] = useState<Mode>("rate");
   const { session, setSession } = useSession();
   const [ratings, setRatings] = useState<Record<RatingKey, number>>({
@@ -131,14 +137,24 @@ export default function PortalForm({ models }: { models: ModelOption[] }) {
           | {
               ok?: boolean;
               total?: number;
-              avg?: { overall?: number | null };
+              avg?: {
+                lateral?: number | null;
+                longitudinal?: number | null;
+                traffic?: number | null;
+                overall?: number | null;
+              };
               mine?: Record<string, number> | null;
             }
           | null;
         if (!alive || !res.ok || !d?.ok) return;
         setStats({
           total: d.total ?? 0,
-          avg: { overall: d.avg?.overall ?? null },
+          avg: {
+            lateral: d.avg?.lateral ?? null,
+            longitudinal: d.avg?.longitudinal ?? null,
+            traffic: d.avg?.traffic ?? null,
+            overall: d.avg?.overall ?? null,
+          },
         });
         const revising =
           new URLSearchParams(window.location.search).get("rate") === rateSlug;
@@ -466,26 +482,16 @@ export default function PortalForm({ models }: { models: ModelOption[] }) {
       <aside className="preview-panel" aria-label="Live preview">
         <span className="kicker">Preview</span>
         {rateMode ? (
-          <>
-            <h2 className="preview-title">
-              {models.find((m) => m.slug === rateSlug)?.title ??
-                "Pick a model"}
-            </h2>
-            {stats ? (
-              stats.total > 0 && stats.avg.overall !== null ? (
-                <p className="form-msg">
-                  Currently {stats.avg.overall.toFixed(1)} from{" "}
-                  {stats.total} rating{stats.total === 1 ? "" : "s"}.
-                </p>
-              ) : (
-                <p className="form-msg">
-                  No ratings yet — yours would be the first.
-                </p>
-              )
+          // the real ModelCard with live community stats — the preview is
+          // literally what the list/card shows, per-category included
+          (() => {
+            const rateEntry = models.find((m) => m.slug === rateSlug);
+            return rateEntry ? (
+              <ModelCard entry={rateEntry} stats={stats} />
             ) : (
-              <p className="form-msg">Loading…</p>
-            )}
-          </>
+              <p className="form-msg">Pick a model to preview its card.</p>
+            );
+          })()
         ) : mode === "blog" ? (
           <>
             <h2 className="preview-title">{title || "Untitled"}</h2>
