@@ -221,7 +221,7 @@
         .rail .tag-cloud { flex-direction: row; flex-wrap: wrap; }
       }
 
-      /* ---- option E: expandable tag pills ---- */
+      /* ---- option E: inline-control tag pills ---- */
       .pill-demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
       .tag-pill {
         display: inline-flex; align-items: stretch; overflow: hidden;
@@ -235,23 +235,19 @@
         color: var(--ink-soft); font: inherit; letter-spacing: inherit;
         text-transform: inherit; white-space: nowrap;
       }
-      .tag-pill.on .pill-label { background: var(--gold); color: var(--ink); }
-      .tag-pill.off .pill-label {
-        background: var(--ink); color: var(--paper); text-decoration: line-through;
-      }
-      .pill-actions {
-        display: inline-flex; width: 0; opacity: 0; visibility: hidden;
-        transition: width 0.18s ease, opacity 0.18s ease, visibility 0.18s;
-      }
-      .tag-pill.open .pill-actions { width: 56px; opacity: 1; visibility: visible; }
+      /* state tints the label side; the selected action darkens */
+      .tag-pill.off .pill-label { background: #c8402e; color: #fff; }
+      .tag-pill.on .pill-label { background: #3d8b4f; color: #fff; }
       .pill-act {
-        width: 28px; border: none; cursor: pointer; color: #fff;
-        font-size: 13px; font-weight: 700; line-height: 1;
+        width: 26px; border: none; cursor: pointer; color: #fff;
+        font-size: 12px; font-weight: 700; line-height: 1;
         display: inline-flex; align-items: center; justify-content: center;
         padding: 0;
       }
       .pill-x { background: #c8402e; border-left: 2px solid var(--ink); }
       .pill-check { background: #3d8b4f; border-left: 2px solid var(--ink); }
+      .tag-pill.off .pill-x { background: #8f2b1e; }
+      .tag-pill.on .pill-check { background: #2a6136; }
       .pill-act:hover { filter: brightness(1.12); }
     </style>
   </head>
@@ -383,23 +379,22 @@
         <div class="cards" data-cards></div>
       </section>
 
-      <!-- ============ OPTION E: expandable tag pills ============ -->
+      <!-- ============ OPTION E: inline-control tag pills ============ -->
       <section class="opt" id="opt-e">
-        <h2>E — Expandable tag pills</h2>
+        <h2>E — Inline-control tag pills</h2>
         <p class="why">
-          The tag filter pill grows to the right when tapped, revealing two
-          built-in actions: a red ✕ (exclude) and a green ✓ (include). Tap an
-          action to set the state and collapse; tap an active pill's label to
-          clear it. This replaces the include-only chips in option A's Tags
-          popover — exclude returns, but as an explicit button instead of a
-          hidden click cycle.
+          The pill carries its controls inline, always visible: a red ✕
+          (exclude) and a green ✓ (include) built into the right side. Hit ✕
+          and the pill tints red with the ✕ darkening — excluded. Hit ✓ and
+          it tints green with the ✓ darkening — included. Hit the same action
+          again (or the label) to clear. This replaces the include-only
+          chips in option A's Tags popover — exclude returns, visibly.
         </p>
         <div class="pill-demo" id="pill-demo"></div>
         <p class="count-line" id="pill-state"></p>
         <p class="note">
-          One pill expands at a time; tapping anywhere else collapses it.
-          Semantics to confirm: ✕ = exclude, ✓ = include, tap active label =
-          clear.
+          ✕ and ✓ toggle; the two states are mutually exclusive. Label tap
+          clears an active pill.
         </p>
       </section>
 
@@ -657,7 +652,7 @@
         render();
       });
 
-      // ---- option E: expandable tag pills ----
+      // ---- option E: inline-control tag pills ----
       (() => {
         const TAGS = [
           "Requires Chestnut/Jetlink",
@@ -669,22 +664,21 @@
         const stateLine = document.getElementById("pill-state");
         const included = new Set();
         const excluded = new Set();
-        let expanded = null;
 
         function renderPills() {
           demo.innerHTML = TAGS.map((t) => {
-            const state = included.has(t) ? "on" : excluded.has(t) ? "off" : "";
-            const open = expanded === t ? " open" : "";
+            const inc = included.has(t);
+            const exc = excluded.has(t);
+            const state = inc ? "on" : exc ? "off" : "";
             return (
-              '<span class="tag-pill ' + state + open + '" data-tag="' + t + '">' +
+              '<span class="tag-pill ' + state + '" data-tag="' + t + '">' +
               '<button type="button" class="pill-label" aria-pressed="' +
-              (included.has(t) ? "true" : "false") + '">' + t + "</button>" +
-              '<span class="pill-actions"' + (open ? "" : ' aria-hidden="true"') + ">" +
-              '<button type="button" class="pill-act pill-x" data-act="exclude" tabindex="' +
-              (open ? "0" : "-1") + '" aria-label="Exclude ' + t + '">✕</button>' +
-              '<button type="button" class="pill-act pill-check" data-act="include" tabindex="' +
-              (open ? "0" : "-1") + '" aria-label="Include ' + t + '">✓</button>' +
-              "</span></span>"
+              (inc || exc ? "true" : "false") + '">' + t + "</button>" +
+              '<button type="button" class="pill-act pill-x" data-act="exclude" aria-pressed="' +
+              exc + '" aria-label="Exclude ' + t + '">✕</button>' +
+              '<button type="button" class="pill-act pill-check" data-act="include" aria-pressed="' +
+              inc + '" aria-label="Include ' + t + '">✓</button>' +
+              "</span>"
             );
           }).join("");
           const fmt = (s) => (s.size ? [...s].join(", ") : "none");
@@ -698,41 +692,26 @@
           const t = pill.dataset.tag;
           const act = e.target.closest("[data-act]");
           if (act) {
-            // ✕ exclude / ✓ include — set the state, collapse
+            // toggle: same action again clears; the other state is cleared
             if (act.dataset.act === "exclude") {
-              excluded.add(t);
-              included.delete(t);
+              if (excluded.has(t)) excluded.delete(t);
+              else {
+                excluded.add(t);
+                included.delete(t);
+              }
             } else {
-              included.add(t);
-              excluded.delete(t);
+              if (included.has(t)) included.delete(t);
+              else {
+                included.add(t);
+                excluded.delete(t);
+              }
             }
-            expanded = null;
           } else if (e.target.closest(".pill-label")) {
-            if (included.has(t) || excluded.has(t)) {
-              // active pill: tap clears it back to neutral
-              included.delete(t);
-              excluded.delete(t);
-              expanded = null;
-            } else {
-              // neutral pill: tap expands (one at a time)
-              expanded = expanded === t ? null : t;
-            }
+            // label tap clears an active pill (neutral: nothing to clear)
+            included.delete(t);
+            excluded.delete(t);
           }
           renderPills();
-        });
-
-        // tap anywhere else collapses the open pill
-        document.addEventListener("click", (e) => {
-          if (expanded && !e.target.closest("#pill-demo")) {
-            expanded = null;
-            renderPills();
-          }
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && expanded) {
-            expanded = null;
-            renderPills();
-          }
         });
 
         renderPills();
