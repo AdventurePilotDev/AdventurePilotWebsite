@@ -60,9 +60,13 @@ are gone (owner decision 2026-12-22). Label tier, vetoable:
   (optional)`; goes through the PR flow like blog posts.
 - **Tags are optional** (owner decision 2026-12-21); empty-state hint
   reads `No tags selected — they're optional.`
+- **Model cards** (owner decision 2026-12-22): no author diamond —
+  community stars instead: overall + exact number + `N ratings`, plus one
+  compact row per category; `No ratings yet` on empty boards. Cards and
+  the /models filters hydrate from the batch ratings API.
 - **/models filter:** `Rate` label, one select per category — `Any`, `★1+` …
-  `★5+`; empty result line `No entries meet the rating filters.`
-  (filters still run on frontmatter data until phase-2 hydration.)
+  `★5+` (thresholds run against community averages); empty result line
+  `No entries meet the rating filters.`
 - Worker strings (not UI): `all three category ratings (1-5) are required`,
   `Model entries are edited via pull requests`.
 

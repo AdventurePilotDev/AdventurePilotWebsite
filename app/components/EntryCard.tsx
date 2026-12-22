@@ -1,8 +1,8 @@
 import type { Entry } from "@/lib/content";
 import CardAuthor from "./CardAuthor";
-import Stars from "./Stars";
 
-// Single card markup for every list: home teasers, /models, /blog.
+// Card markup for blog lists. Model lists use ModelCard (community
+// ratings hydrate from the API; model entries have no author diamond).
 export default function EntryCard({
   entry,
   kind,
@@ -19,12 +19,7 @@ export default function EntryCard({
     >
       <CardAuthor author={entry.author} />
       <h3>{entry.title}</h3>
-      {kind === "models" && typeof entry.overall === "number" && (
-        <div className="card-stars">
-          <Stars value={entry.overall} size="sm" />
-        </div>
-      )}
-      <p>{entry.excerpt}</p>
+      {entry.excerpt && <p>{entry.excerpt}</p>}
       {entry.tags && entry.tags.length > 0 && (
         <div className="tag-row card-tags">
           {entry.tags.map((t) => (

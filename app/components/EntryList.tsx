@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import type { Entry } from "@/lib/content";
 import { RATING_CATEGORIES, type RatingKey } from "@/lib/ratings";
 import EntryCard from "./EntryCard";
+import ModelCard from "./ModelCard";
+import { useRatings } from "./useRatings";
 
 // Tag-filtered list for /models and /blog. Filter chips are derived from the
 // tags actually present in the entries, so the UI never offers a tag that
@@ -28,6 +30,9 @@ export default function EntryList({
     Partial<Record<RatingKey, number>>
   >({});
 
+  // community scores: one batch call for the whole list (models only)
+  const { ratings: ratingStats } = useRatings(kind === "models" ? entries : []);
+
   const availableTags = useMemo(() => {
     const set = new Set<string>();
     entries.forEach((e) => e.tags?.forEach((t) => set.add(t)));
@@ -41,9 +46,13 @@ export default function EntryList({
     const includeOk =
       included.length === 0 || included.some((t) => tags.includes(t));
     const excludeOk = !excluded.some((t) => tags.includes(t));
+    // threshold runs against the community average; a category with no
+    // ratings doesn't match a set filter (same rule as before hydration)
     const ratingsOk = RATING_CATEGORIES.every((c) => {
       const min = minRatings[c.key];
-      return !min || (e.ratings?.[c.key] ?? 0) >= min;
+      if (!min) return true;
+      const v = ratingStats[e.slug]?.avg?.[c.key];
+      return typeof v === "number" && v >= min;
     });
     return includeOk && excludeOk && ratingsOk;
   });
@@ -160,9 +169,17 @@ export default function EntryList({
         </p>
       ) : (
         <div className="cards">
-          {shown.map((e) => (
-            <EntryCard key={e.slug} entry={e} kind={kind} />
-          ))}
+          {shown.map((e) =>
+            kind === "models" ? (
+              <ModelCard
+                key={e.slug}
+                entry={e}
+                stats={ratingStats[e.slug]}
+              />
+            ) : (
+              <EntryCard key={e.slug} entry={e} kind={kind} />
+            )
+          )}
         </div>
       )}
     </>

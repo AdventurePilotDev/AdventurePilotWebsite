@@ -723,6 +723,10 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
 .btn-chip {
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
   color: var(--ink);
+  /* explicit line-height: anchors inherit the body's 1.65 while buttons
+     default to `normal` — without this, chip anchors render ~6px taller
+     than chip buttons (revise vs clear) */
+  line-height: 1.4;
   border: 2px solid var(--ink); background: #fff; border-radius: 6px;
   padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
 }
@@ -820,4 +824,7 @@ main.detail .back-link-row { margin-top: 42px; }
   margin-bottom: 0;
   padding-bottom: 10px;
 }
-.card-stars { margin-bottom: 8px; }
+/* model card rating block: overall row + one compact row per category */
+.card-ratings {
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
+}

@@ -3,6 +3,7 @@ import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "./components/EmptyState";
 import EntryCard from "./components/EntryCard";
+import ModelCardGrid from "./components/ModelCardGrid";
 
 // title/description/OG inherit the root layout; the canonical keeps the
 // workers.dev twin from reading as duplicate content
@@ -67,11 +68,7 @@ export default function Home() {
             />
           ) : (
             <>
-              <div className="cards">
-                {models.map((m) => (
-                  <EntryCard key={m.slug} entry={m} kind="models" reveal />
-                ))}
-              </div>
+              <ModelCardGrid entries={models} reveal />
               <div className="models-more reveal">
                 <a href="/models">View all models →</a>
               </div>

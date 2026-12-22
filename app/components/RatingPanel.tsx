@@ -119,12 +119,14 @@ export default function RatingPanel({ slug }: { slug: string }) {
             </button>
           </div>
         ) : (
-          <a className="btn-chip" href={rateHref}>
+          // primary CTAs wear btn-ink like the comment board's sign-in;
+          // revise/clear stay chips (secondary micro-actions)
+          <a className="btn-ink" href={rateHref}>
             Rate this model
           </a>
         )
       ) : (
-        <a className="btn-chip" href={signInHref}>
+        <a className="btn-ink" href={signInHref}>
           Sign in with GitHub to rate
         </a>
       )}
