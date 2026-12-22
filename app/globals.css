@@ -68,6 +68,13 @@ nav {
   font-family: var(--font-display); font-weight: 900;
   text-transform: uppercase; letter-spacing: 0.06em; font-size: 15px;
 }
+/* ultra-narrow (fold cover screens, ~280-310px): the wordmark is the
+   first thing to go — the diamond stays as the brand, and the burger
+   menu + footer still carry every link */
+@media (max-width: 310px) {
+  .brand span { display: none; }
+  .nav-inner { padding: 0 16px; }
+}
 .nav-links { display: flex; align-items: center; gap: 12px; }
 .nav-text-links { display: flex; align-items: center; gap: 28px; }
 .nav-text-links a {

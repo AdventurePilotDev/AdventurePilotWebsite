@@ -664,7 +664,10 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "POST /api/portal/submit": { limit: 5, windowSec: 600 },
   // light prefill fetch (edit form); generous but bounded
   "GET /api/portal/edit": { limit: 30, windowSec: 60 },
-  "GET /api/portal/session": { limit: 30, windowSec: 60 },
+  // 60/min: detail pages poll session from two components (comments +
+  // ratings); a heavy reader flipping through ~15 pages a minute would
+  // otherwise start hitting the cap
+  "GET /api/portal/session": { limit: 60, windowSec: 60 },
   "GET /api/portal/login": { limit: 10, windowSec: 60 },
   "GET /api/portal/callback": { limit: 10, windowSec: 60 },
   // reads are generous but not unlimited: the all=1 path costs a GitHub
