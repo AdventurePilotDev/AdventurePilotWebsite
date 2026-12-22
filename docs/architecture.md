@@ -74,9 +74,12 @@ unchanged**, and **blog posts keep the prose + PR pipeline**.
 - Model pages: `RatingPanel` (client) shows the aggregate + the caller's
   own rating with revise/clear; the byline is the entry date (no author).
   SEO titles/canonicals/sitemap are unchanged.
-- Known v1 limits: list-page cards and the /models rating filters still
-  read frontmatter (phase-2 hydration wires them to the API); the home
-  teaser shows the newest models rather than a rating-gated pick.
+- Known v1 limits (resolved 2026-12-22): list-page cards and the /models
+  filters hydrate from the batch ratings API (`useRatings`); the home
+  teaser's "works best" gate (community overall >= 4) runs client-side in
+  `ModelCardGrid` over an 8-model candidate list — on a fetch error it
+  degrades to the newest models ungated, and an empty gated set shows the
+  shared empty state.
 
 ## SEO posture
 

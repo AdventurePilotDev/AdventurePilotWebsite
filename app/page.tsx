@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  // Community scores live in the ratings API (runtime), so the static
-  // teaser shows the most recent models; card stars hydrate client-side.
-  const models = getEntries("models").slice(0, 3);
+  // The "works best" gate (community overall >= 4) runs client-side in
+  // ModelCardGrid — scores live in the ratings API, so the server passes a
+  // wider candidate list and the grid filters + slices once data lands.
+  const models = getEntries("models").slice(0, 8);
   const posts = getEntries("blog").slice(0, 3);
   return (
     <main>
