@@ -49,6 +49,8 @@ export default function PortalForm({ models }: { models: Entry[] }) {
   const [tags, setTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  // PR url rides alongside the message so it can render as a link
+  const [prUrl, setPrUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // ?edit=blog/slug opens the form in edit mode (blog-only under the
   // ratings paradigm); the submission carries edit through the PR flow
@@ -192,6 +194,7 @@ export default function PortalForm({ models }: { models: Entry[] }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
+    setPrUrl(null);
 
     if (mode === "rate") {
       if (!rateSlug) {
@@ -237,7 +240,8 @@ export default function PortalForm({ models }: { models: Entry[] }) {
     });
     if (res.ok) {
       const data = res.data as { url?: string } | null;
-      setMsg(`PR opened: ${data?.url ?? ""}`);
+      setMsg("PR opened:");
+      if (data?.url) setPrUrl(data.url);
     } else if (res.status === 401) {
       setSession({ ok: false });
       setMsg("Your session expired — sign in with GitHub again.");
@@ -475,7 +479,17 @@ export default function PortalForm({ models }: { models: Entry[] }) {
                   ? "Save rating"
                   : "Submit via GitHub"}
           </button>
-          {msg && <p className="form-msg">{msg}</p>}
+          {msg && (
+            <p className="form-msg">
+              {msg}
+              {prUrl && (
+                <>
+                  {" "}
+                  <a href={prUrl}>{prUrl}</a>
+                </>
+              )}
+            </p>
+          )}
         </form>
       </div>
 

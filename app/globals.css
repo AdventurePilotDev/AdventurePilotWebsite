@@ -191,8 +191,9 @@ a.card { display: block; text-decoration: none; color: inherit; }
 }
 .portal-form textarea, .comment-form textarea { resize: vertical; }
 .portal-form button { align-self: flex-start; border: none; cursor: pointer; }
-/* generic form feedback line (portal + comments) */
-.form-msg { font-size: 14px; color: var(--ink-soft); }
+/* generic form feedback line (portal + comments); PR URLs are long
+   unbreakable strings, so the line must be allowed to wrap anywhere */
+.form-msg { font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .msg-action { background: none; border: 0; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit; }
 .form-msg a, .form-msg .msg-action { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--gold); text-decoration: none; }
 .form-hint { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); letter-spacing: 0.04em; }
