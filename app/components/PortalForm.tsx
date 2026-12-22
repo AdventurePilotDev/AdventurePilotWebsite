@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import MarkdownField from "./MarkdownField";
-import ModelCard from "./ModelCard";
+import Stars from "./Stars";
 import { useSession } from "./useSession";
 import { postJson } from "@/lib/postJson";
 import { mdToHtml } from "@/lib/review";
@@ -496,14 +496,84 @@ export default function PortalForm({ models }: { models: Entry[] }) {
       <aside className="preview-panel" aria-label="Live preview">
         <span className="kicker">Preview</span>
         {rateMode ? (
-          // the real ModelCard with live community stats — the preview is
-          // literally what the list/card shows, per-category included
+          // card-shaped live preview: once the rater picks stars, the block
+          // shows THEIR rating (overall + chosen categories) with the
+          // community state beneath it; before any selection it shows the
+          // community state alone (average + count, or "No ratings yet")
           (() => {
             const rateEntry = models.find((m) => m.slug === rateSlug);
-            return rateEntry ? (
-              <ModelCard entry={rateEntry} stats={stats} />
-            ) : (
-              <p className="form-msg">Pick a model to preview its card.</p>
+            if (!rateEntry) {
+              return <p className="form-msg">Pick a model to preview its card.</p>;
+            }
+            const userSelected = RATING_CATEGORIES.some(
+              (c) => ratings[c.key] > 0
+            );
+            const community =
+              stats && stats.total > 0 && stats.avg.overall !== null
+                ? stats
+                : null;
+            return (
+              <div className="card preview-card">
+                <h3>{rateEntry.title}</h3>
+                <div className="card-ratings">
+                  {userSelected ? (
+                    <>
+                      <div className="review-summary-overall">
+                        <Stars value={overallVal ?? 0} />
+                        <span className="stars-num">
+                          {(overallVal ?? 0).toFixed(1)}
+                        </span>
+                        <span className="stars-count-note">your rating</span>
+                      </div>
+                      {RATING_CATEGORIES.filter((c) => ratings[c.key] > 0).map(
+                        (c) => (
+                          <div className="review-summary-row" key={c.key}>
+                            <span className="rs-label">{c.label}</span>
+                            <Stars value={ratings[c.key]} size="sm" />
+                          </div>
+                        )
+                      )}
+                      {community && (
+                        <p className="form-hint">
+                          Community: {community.avg.overall!.toFixed(1)} from{" "}
+                          {community.total} rating
+                          {community.total === 1 ? "" : "s"}
+                        </p>
+                      )}
+                    </>
+                  ) : stats === undefined ? (
+                    <span className="stars-count-note">…</span>
+                  ) : community ? (
+                    <>
+                      <div className="review-summary-overall">
+                        <Stars value={community.avg.overall!} />
+                        <span className="stars-num">
+                          {community.avg.overall!.toFixed(1)}
+                        </span>
+                        <span className="stars-count-note">
+                          {community.total} rating
+                          {community.total === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      {RATING_CATEGORIES.map((c) => (
+                        <div className="review-summary-row" key={c.key}>
+                          <span className="rs-label">{c.label}</span>
+                          {community.avg[c.key] !== null ? (
+                            <Stars value={community.avg[c.key]!} size="sm" />
+                          ) : (
+                            <span className="stars-count-note">—</span>
+                          )}
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <span className="stars-count-note">No ratings yet</span>
+                  )}
+                </div>
+                <span className="meta">
+                  MODEL · {rateEntry.date || "—"}
+                </span>
+              </div>
             );
           })()
         ) : mode === "blog" ? (

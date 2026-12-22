@@ -193,6 +193,9 @@ h2 {
   box-shadow: 6px 6px 0 var(--ink); transition: transform 0.2s, box-shadow 0.2s;
 }
 .card:hover { transform: translate(-2px, -2px); box-shadow: 9px 9px 0 var(--gold); }
+/* the portal's rate-mode preview wears the card skin but isn't a link —
+   no hover lift, so it never reads as clickable */
+.preview-card:hover { transform: none; box-shadow: 6px 6px 0 var(--ink); }
 a.card { display: block; text-decoration: none; color: inherit; }
 
 /* portal form */

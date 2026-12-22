@@ -51,11 +51,17 @@ are gone (owner decision 2026-12-22). Label tier, vetoable:
   `Couldn't load ratings.` / `Loading ratings…`
 - **Portal — rate mode:** intro `Ratings are public and immediate — one
   per GitHub account. Revise or clear yours anytime.`; picker
-  `Pick a model…` with `+ Add a new model…` escape hatch; preview line
-  `Currently 4.0 from 3 ratings.` / `No ratings yet — yours would be the
-  first.`; button `Save rating`; guards `Pick a model first.` and
+  `Pick a model…` with `+ Add a new model…` escape hatch; button
+  `Save rating`; guards `Pick a model first.` and
   `Please rate all three categories (1-5 stars).`; success `Rating saved.`;
   `Slow down — try again in a bit.` on 429.
+- **Rate-mode preview** (card-shaped, owner-reported fix 2026-12-22):
+  once stars are picked it shows the rater's own rating — overall +
+  chosen categories, noted `your rating` — with
+  `Community: 4.0 from 3 ratings` beneath when the board has ratings;
+  before any selection it shows the community state (average + count, or
+  `No ratings yet`). Empty picker line:
+  `Pick a model to preview its card.`
 - **Portal — add a model:** `Add a new model` mode; `One-line description
   (optional)`; goes through the PR flow like blog posts.
 - **Tags are optional** (owner decision 2026-12-21); empty-state hint
