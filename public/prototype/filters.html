@@ -552,18 +552,33 @@
           }
         }
 
-        // popovers (option A)
+        // popovers (option A): one at a time, and any tap outside a
+        // popover dismisses it — including taps inside this demo but
+        // outside the popover (cards, headings, the toolbar backdrop)
         section.querySelectorAll("[data-pop]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const panel = section.querySelector(
               '[data-pop-panel="' + btn.dataset.pop + '"]'
             );
-            panel.classList.toggle("open");
+            const wasOpen = panel.classList.contains("open");
+            section
+              .querySelectorAll(".pop.open")
+              .forEach((p) => p.classList.remove("open"));
+            if (!wasOpen) panel.classList.add("open");
           });
         });
         document.addEventListener("click", (e) => {
-          if (!section.contains(e.target)) {
-            section.querySelectorAll(".pop.open").forEach((p) => p.classList.remove("open"));
+          if (!e.target.closest(".pop-wrap")) {
+            section
+              .querySelectorAll(".pop.open")
+              .forEach((p) => p.classList.remove("open"));
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            section
+              .querySelectorAll(".pop.open")
+              .forEach((p) => p.classList.remove("open"));
           }
         });
 
