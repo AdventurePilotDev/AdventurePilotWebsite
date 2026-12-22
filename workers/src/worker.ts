@@ -97,11 +97,30 @@ function isOwnerLogin(login: string | null | undefined): boolean {
   return !!login && (OWNER_LOGINS as readonly string[]).includes(login);
 }
 
-/** GitHub login behind the portal_token cookie, or null. */
+/** GitHub login behind the portal_token cookie, or null.
+ *
+ *  The /user round trip is the slowest link in every authenticated
+ *  request (it gates /api/portal/session and both read endpoints), and
+ *  the mapping is stable for the token's lifetime — so a short-TTL
+ *  per-isolate map removes nearly all of them. Isolates are ephemeral
+ *  and never shared; this is a latency optimization, never a
+ *  correctness store. Only successful lookups are cached: a GitHub blip
+ *  must not pin a visitor to "logged out" for the TTL. */
+const LOGIN_CACHE_TTL_MS = 10 * 60_000;
+const LOGIN_CACHE_MAX = 500;
+const loginCache = new Map<string, { login: string; exp: number }>();
+
 async function loginFromRequest(request: Request): Promise<string | null> {
   const token = parseCookies(request.headers.get("cookie")).portal_token;
   if (!token) return null;
+  const now = Date.now();
+  const hit = loginCache.get(token);
+  if (hit && hit.exp > now) return hit.login;
   const me = (await (await gh("/user", token)).json()) as { login?: string };
+  if (me.login) {
+    if (loginCache.size >= LOGIN_CACHE_MAX) loginCache.clear();
+    loginCache.set(token, { login: me.login, exp: now + LOGIN_CACHE_TTL_MS });
+  }
   return me.login ?? null;
 }
 
@@ -923,6 +942,11 @@ async function moderateComment(
   if (!res.ok) {
     return json({ ok: false, error: "comments unavailable" }, 502);
   }
+  await invalidateApiCache(request, [
+    `/api/comments?kind=${encodeURIComponent(
+      input.kind ?? ""
+    )}&slug=${encodeURIComponent(input.slug ?? "")}`,
+  ]);
   return json({ ok: true });
 }
 
@@ -1162,6 +1186,9 @@ async function ratingsSet(request: Request, env: Env): Promise<Response> {
     }),
   });
   if (!res.ok) return json({ ok: false, error: "ratings unavailable" }, 502);
+  await invalidateApiCache(request, [
+    `/api/ratings?slug=${encodeURIComponent(input.slug ?? "")}`,
+  ]);
   return json({ ok: true });
 }
 
@@ -1185,7 +1212,64 @@ async function ratingsClear(request: Request, env: Env): Promise<Response> {
     body: JSON.stringify({ login }),
   });
   if (!res.ok) return json({ ok: false, error: "ratings unavailable" }, 502);
+  await invalidateApiCache(request, [
+    `/api/ratings?slug=${encodeURIComponent(input.slug ?? "")}`,
+  ]);
   return json({ ok: true });
+}
+
+/* ---------- edge cache for anonymous reads ----------
+   GET /api/ratings (single + batch) and GET /api/comments are the
+   hottest reads on the site and change a few times a day, so they are
+   served from the Cache API for ~60s — zero DO hops on a hit. Two
+   guards keep personalization out of shared cache entries: a request
+   carrying the portal_token cookie never reads or writes the cache
+   (those responses carry the caller's own `mine` rating and, for the
+   owner with all=1, hidden comments), and ?all=1 is treated the same
+   way. Any successful mutation deletes the exact list URL it changed
+   so the actor sees their own write immediately; everyone else
+   converges within the TTL. The batch ?slugs= URL can't be enumerated
+   for deletion (any slug subset could be cached), so list pages
+   converge on the TTL — acceptable for community averages. The
+   x-ap-cache-ts header marks cached responses (also a debug aid). */
+
+const API_CACHE_TTL_MS = 60_000;
+const API_CACHE_TS = "x-ap-cache-ts";
+
+function apiCacheEligible(request: Request, url: URL): boolean {
+  if (parseCookies(request.headers.get("cookie")).portal_token) return false;
+  if (url.searchParams.get("all") === "1") return false;
+  return true;
+}
+
+async function apiCacheGet(request: Request): Promise<Response | null> {
+  const hit = await caches.default.match(request);
+  if (!hit) return null;
+  const ts = Number(hit.headers.get(API_CACHE_TS));
+  if (!Number.isFinite(ts) || Date.now() - ts > API_CACHE_TTL_MS) {
+    await caches.default.delete(request);
+    return null;
+  }
+  return hit;
+}
+
+async function apiCacheStore(request: Request, res: Response): Promise<void> {
+  if (!res.ok) return;
+  const entry = res.clone();
+  entry.headers.set(API_CACHE_TS, String(Date.now()));
+  await caches.default.put(request, entry);
+}
+
+/** Drop the cached list URLs a mutation just changed, on this host. */
+async function invalidateApiCache(
+  request: Request,
+  paths: string[]
+): Promise<void> {
+  const host = request.headers.get("host");
+  if (!host) return;
+  await Promise.all(
+    paths.map((p) => caches.default.delete(new Request(`https://${host}${p}`)))
+  );
 }
 
 /* ---------- router ---------- */
@@ -1226,7 +1310,16 @@ export default {
       return portalEdit(request, env);
     }
     if (url.pathname === "/api/ratings") {
-      if (request.method === "GET") return ratingsList(request, env, url);
+      if (request.method === "GET") {
+        const eligible = apiCacheEligible(request, url);
+        if (eligible) {
+          const hit = await apiCacheGet(request);
+          if (hit) return hit;
+        }
+        const res = await ratingsList(request, env, url);
+        if (eligible) await apiCacheStore(request, res);
+        return res;
+      }
       if (request.method === "POST") return ratingsSet(request, env);
       return json({ ok: false, error: "method not allowed" }, 405);
     }
@@ -1236,6 +1329,11 @@ export default {
 
     if (url.pathname === "/api/comments") {
       if (request.method === "GET") {
+        const eligible = apiCacheEligible(request, url);
+        if (eligible) {
+          const hit = await apiCacheGet(request);
+          if (hit) return hit;
+        }
         const kind = url.searchParams.get("kind") ?? "";
         const slug = url.searchParams.get("slug") ?? "";
         const board = openBoard(env, kind, slug);
@@ -1250,13 +1348,15 @@ export default {
           `http://do/list?all=${all ? 1 : 0}`
         );
         const body = await res.text();
-        return new Response(body, {
+        const out = new Response(body, {
           status: res.status,
           headers: {
             "content-type": "application/json",
             "x-content-type-options": "nosniff",
           },
         });
+        if (eligible) await apiCacheStore(request, out);
+        return out;
       }
       if (request.method === "POST") {
         if (!isSameOrigin(request)) {
@@ -1286,6 +1386,11 @@ export default {
         if (!res.ok) {
           return json({ ok: false, error: "comments unavailable" }, 502);
         }
+        await invalidateApiCache(request, [
+          `/api/comments?kind=${encodeURIComponent(
+            input.kind ?? ""
+          )}&slug=${encodeURIComponent(input.slug ?? "")}`,
+        ]);
         return json({ ok: true });
       }
       return json({ ok: false, error: "method not allowed" }, 405);

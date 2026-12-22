@@ -32,6 +32,7 @@
 - Self-hosted fonts via `next/font` (subset, `font-display: swap`).
 - Optimized images (next/image), zero-JS pages where possible (React Server Components).
 - Edge/CDN caching, long cache TTLs for hashed assets.
+- API read edge cache + per-isolate session cache (see "API read caching" below).
 
 ## Security checklist
 
@@ -47,8 +48,37 @@
   revoking the OAuth grant is the kill switch.
 - The Durable Object rate limiter fails open on DO errors by design: a
   broken limiter must not take the portal or the note board down.
-- Comment reads are capped per-IP (120/min); the owner `all=1` view costs a
-  GitHub `/user` call per request, which that cap also bounds.
+- Comment reads are capped per-IP (120/min); the owner `all=1` view would
+  cost a GitHub `/user` call per request, but the token→login cache below
+  reduces that to at most one call per 10 minutes per isolate.
+
+## API read caching (2026-12-22)
+
+Two latency layers, both motivated by the "sections load one at a time"
+report: client-side reads (ratings, comments) each waited on a chain of
+sequential Durable Object hops, and every authenticated request paid an
+uncached GitHub `/user` round trip.
+
+- **Token→login cache** (`loginFromRequest`): the GitHub login behind a
+  `portal_token` is cached per isolate for 10 minutes. Only successful
+  lookups are cached (a GitHub blip must not pin a visitor to
+  "logged out"). Isolates are ephemeral and unshared — this is a
+  latency optimization, never a correctness store. A GitHub username
+  change takes up to 10 minutes to propagate per isolate.
+- **Edge cache for anonymous reads**: `GET /api/ratings` (single +
+  batch) and `GET /api/comments` are served from the Cache API for
+  ~60s. Two guards keep personalization out of shared entries: a request
+  carrying `portal_token` never reads or writes the cache (responses
+  carry the caller's `mine` rating), and `?all=1` is excluded (owner-only
+  hidden comments). The `x-ap-cache-ts` response header marks cached
+  hits and doubles as the age check.
+- **Invalidation**: any successful mutation (rate, clear, comment,
+  hide, restore) deletes the exact list URL it changed, so the actor
+  sees their own write immediately. The batch `?slugs=` URL can't be
+  enumerated (any slug subset could be cached), so list pages converge
+  on the 60s TTL — acceptable for community averages. Cache entries are
+  per-host: the workers.dev twin caches separately and converges on the
+  same TTL.
 
 ## Community ratings paradigm (2026-12-22)
 
