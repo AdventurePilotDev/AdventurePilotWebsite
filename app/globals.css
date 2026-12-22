@@ -765,6 +765,15 @@ footer { background: var(--ink); color: var(--paper); padding: 52px 0; border-to
   font-family: var(--font-mono); font-size: 13px; font-weight: 700;
   color: var(--ink-soft);
 }
+.stars-count-note {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+}
+/* signed-in caller's own rating row on model pages */
+.ratings-mine {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin-top: 6px;
+}
 .review-section { margin-bottom: 5.5px; }
 .review-section h4 {
   font-family: var(--font-display); font-weight: 800; text-transform: uppercase;

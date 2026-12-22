@@ -4,16 +4,9 @@ import matter from "gray-matter";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getEntrySlugs, getEntryMdx } from "@/lib/content";
-import { mdToHtml } from "@/lib/review";
-import {
-  RATING_CATEGORIES,
-  parseCategoryRatings,
-  overallRating,
-} from "@/lib/ratings";
-import ReviewView from "../../components/ReviewView";
 import Byline from "../../components/Byline";
 import Comments from "../../components/Comments";
-import EditEntryLink from "../../components/EditEntryLink";
+import RatingPanel from "../../components/RatingPanel";
 
 export function generateStaticParams() {
   const slugs = getEntrySlugs("models");
@@ -23,13 +16,6 @@ export function generateStaticParams() {
     ? slugs.map((slug) => ({ slug }))
     : [{ slug: "placeholder" }];
 }
-
-// section order + headings come from the shared category list so the review
-// page, portal form, and filters can never drift apart; summary is prose-only
-const FIELD_LABELS: [string, string][] = [
-  ...RATING_CATEGORIES.map((c) => [c.key, c.heading] as [string, string]),
-  ["summary", "Summary"],
-];
 
 export async function generateMetadata({
   params,
@@ -51,6 +37,8 @@ export async function generateMetadata({
   };
 }
 
+// Under the community-ratings paradigm a model page is catalog data plus
+// live community scores — no prose sections, no single author byline.
 export default async function ModelPage({
   params,
 }: {
@@ -60,21 +48,7 @@ export default async function ModelPage({
   const file = path.join(process.cwd(), "content", "models", `${slug}.mdx`);
   if (!fs.existsSync(file)) notFound();
 
-  const { data, content } = matter(fs.readFileSync(file, "utf8"));
-
-  const structured = FIELD_LABELS.some(
-    ([k]) => typeof data[k] === "string" && (data[k] as string).trim() !== ""
-  );
-
-  const ratings = parseCategoryRatings(data);
-  const legacy =
-    typeof data.rating === "number" ? (data.rating as number) : null;
-  const overall = overallRating(ratings) ?? legacy;
-  const categoryRatings: { label: string; rating: number }[] = [];
-  for (const c of RATING_CATEGORIES) {
-    const r = ratings[c.key];
-    if (typeof r === "number") categoryRatings.push({ label: c.label, rating: r });
-  }
+  const { data } = matter(fs.readFileSync(file, "utf8"));
 
   return (
     <main className="detail">
@@ -82,37 +56,12 @@ export default async function ModelPage({
         <div className="container">
           <span className="kicker">Model</span>
           <h1>{data.title}</h1>
-          <Byline
-            author={typeof data.author === "string" ? data.author : undefined}
-            date={data.date}
-            updated={typeof data.updated === "string" ? data.updated : undefined}
-          />
-          <p className="edit-row">
-            <EditEntryLink
-              kind="models"
-              slug={slug}
-              author={typeof data.author === "string" ? data.author : undefined}
-            />
-          </p>
+          <Byline date={data.date} />
         </div>
       </header>
       <section>
         <div className="container" style={{ maxWidth: 760 }}>
-          {structured ? (
-            <ReviewView
-              overall={overall}
-              categoryRatings={categoryRatings}
-              sections={FIELD_LABELS.map(([k, label]) => ({
-                label,
-                md: String(data[k] ?? ""),
-              }))}
-            />
-          ) : (
-            <div
-              className="md-body"
-              dangerouslySetInnerHTML={{ __html: mdToHtml(content) }}
-            />
-          )}
+          <RatingPanel slug={slug} />
           <Comments kind="models" slug={slug} />
           <p className="back-link-row">
             <a className="back-link" href="/models">

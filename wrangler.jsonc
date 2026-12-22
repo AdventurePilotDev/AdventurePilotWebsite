@@ -22,6 +22,10 @@
       {
         "name": "COMMENTS_DO",
         "class_name": "CommentDO"
+      },
+      {
+        "name": "RATINGS_DO",
+        "class_name": "RatingDO"
       }
     ]
   },
@@ -33,6 +37,10 @@
     {
       "tag": "v2-comments",
       "new_sqlite_classes": ["CommentDO"]
+    },
+    {
+      "tag": "v3-ratings",
+      "new_sqlite_classes": ["RatingDO"]
     }
   ]
 }

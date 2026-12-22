@@ -11,11 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  // The "works best" teaser shows only highly-rated models (4 stars and up);
-  // unrated or sub-4 entries don't belong under that claim.
-  const models = getEntries("models")
-    .filter((m) => typeof m.overall === "number" && m.overall >= 4)
-    .slice(0, 3);
+  // Community scores live in the ratings API (runtime), so the static
+  // teaser shows the most recent models; card stars hydrate client-side.
+  const models = getEntries("models").slice(0, 3);
   const posts = getEntries("blog").slice(0, 3);
   return (
     <main>

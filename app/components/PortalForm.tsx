@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import MarkdownField from "./MarkdownField";
-import ReviewView from "./ReviewView";
 import { useSession } from "./useSession";
 import { postJson } from "@/lib/postJson";
 import { mdToHtml } from "@/lib/review";
@@ -14,33 +13,41 @@ import {
   type RatingKey,
 } from "@/lib/ratings";
 
-// prose sections in review order; the rating categories come from the shared
-// list so headings can't drift from the review page or filters
-const MODEL_FIELDS: { key: string; label: string; rows: number }[] = [
-  ...RATING_CATEGORIES.map((c) => ({ key: c.key, label: c.heading, rows: 3 })),
-  { key: "summary", label: "Summary", rows: 5 },
-];
+// The portal under the community-ratings paradigm:
+//  - rate:    any GitHub user scores one existing model (three categories),
+//             instant, one row per account — revise/clear anytime
+//  - propose: a new catalog entry goes through the PR flow (maintainer gate)
+//  - blog:    prose posts, PR flow (unchanged); portal editing is blog-only
+type Mode = "rate" | "propose" | "blog";
 
-export default function PortalForm() {
-  const [type, setType] = useState<"model" | "blog">("model");
+export type ModelOption = { slug: string; title: string };
+
+type Stats = {
+  total: number;
+  avg: { overall: number | null };
+};
+
+export default function PortalForm({ models }: { models: ModelOption[] }) {
+  const [mode, setMode] = useState<Mode>("rate");
   const { session, setSession } = useSession();
   const [ratings, setRatings] = useState<Record<RatingKey, number>>({
     lateral: 0,
     longitudinal: 0,
     traffic: 0,
   });
+  const [rateSlug, setRateSlug] = useState("");
+  const [stats, setStats] = useState<Stats | null>(null);
   const [title, setTitle] = useState("");
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [description, setDescription] = useState("");
   const [body, setBody] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // ?edit=kind/slug opens the form in edit mode: the worker's authorized
-  // prefill fetch fills every field, and the submission carries edit through
-  // to the same PR flow (slug locked, [portal] edit: PR title)
+  // ?edit=blog/slug opens the form in edit mode (blog-only under the
+  // ratings paradigm); the submission carries edit through the PR flow
   const [editTarget, setEditTarget] = useState<{
-    kind: "models" | "blog";
+    kind: "blog";
     slug: string;
   } | null>(null);
 
@@ -52,7 +59,21 @@ export default function PortalForm() {
       setMsg("Couldn't load the entry.");
       return;
     }
-    setEditTarget({ kind: m[1] as "models" | "blog", slug: m[2] });
+    if (m[1] === "models") {
+      setMsg("Model entries are edited via pull requests.");
+      return;
+    }
+    setEditTarget({ kind: "blog", slug: m[2] });
+    setMode("blog");
+  }, []);
+
+  // ?rate=slug: pre-select the model; the stats effect prefills the caller's
+  // existing rating when present (revise mode)
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("rate");
+    if (!raw || !/^[a-z0-9-]{1,80}$/.test(raw)) return;
+    setMode("rate");
+    setRateSlug(raw);
   }, []);
 
   useEffect(() => {
@@ -80,31 +101,11 @@ export default function PortalForm() {
           );
           return;
         }
-        const kind = d.kind as "models" | "blog";
         const titleVal = typeof d.title === "string" ? d.title : "";
-        setType(kind === "models" ? "model" : "blog");
         setTitle(titleVal);
         setTags(Array.isArray(d.tags) ? (d.tags as string[]) : []);
-        if (kind === "models") {
-          const sections = (d.sections ?? {}) as Record<string, string>;
-          setValues({
-            lateral: sections.lateral ?? "",
-            longitudinal: sections.longitudinal ?? "",
-            traffic: sections.traffic ?? "",
-            summary: sections.summary ?? "",
-          });
-          const r = (d.ratings ?? {}) as Record<string, number | undefined>;
-          setRatings({
-            lateral: r.lateral ?? 0,
-            longitudinal: r.longitudinal ?? 0,
-            traffic: r.traffic ?? 0,
-          });
-        } else {
-          setBody(typeof d.body === "string" ? d.body : "");
-        }
-        setMsg(
-          `Editing "${titleVal}" — your changes open a pull request.`
-        );
+        setBody(typeof d.body === "string" ? d.body : "");
+        setMsg(`Editing "${titleVal}" — your changes open a pull request.`);
       } catch {
         if (alive) setMsg("Network error.");
       }
@@ -114,9 +115,48 @@ export default function PortalForm() {
     };
   }, [editTarget, session?.ok, setSession]);
 
-  function setValue(key: string, v: string) {
-    setValues((prev) => ({ ...prev, [key]: v }));
-  }
+  // rate mode: community stats for the preview, plus the revise prefill —
+  // only from the ?rate= deep link, so switching models mid-form never
+  // stomps a half-entered rating
+  useEffect(() => {
+    if (mode !== "rate" || !rateSlug) {
+      setStats(null);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/ratings?slug=${rateSlug}`);
+        const d = (await res.json().catch(() => null)) as
+          | {
+              ok?: boolean;
+              total?: number;
+              avg?: { overall?: number | null };
+              mine?: Record<string, number> | null;
+            }
+          | null;
+        if (!alive || !res.ok || !d?.ok) return;
+        setStats({
+          total: d.total ?? 0,
+          avg: { overall: d.avg?.overall ?? null },
+        });
+        const revising =
+          new URLSearchParams(window.location.search).get("rate") === rateSlug;
+        if (revising && d.mine) {
+          setRatings({
+            lateral: d.mine.lateral ?? 0,
+            longitudinal: d.mine.longitudinal ?? 0,
+            traffic: d.mine.traffic ?? 0,
+          });
+        }
+      } catch {
+        /* preview stats are best-effort */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [mode, rateSlug]);
 
   function toggleTag(tag: string) {
     setTags((prev) =>
@@ -135,25 +175,48 @@ export default function PortalForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    // native `required` handles the text fields; stars need an explicit
-    // guard since they aren't form inputs (tags are optional)
-    if (
-      type === "model" &&
-      RATING_CATEGORIES.some((c) => ratings[c.key] === 0)
-    ) {
-      setMsg("Please rate all three categories (1-5 stars).");
+    setMsg(null);
+
+    if (mode === "rate") {
+      if (!rateSlug) {
+        setMsg("Pick a model first.");
+        return;
+      }
+      // stars aren't form inputs, so they need an explicit guard
+      if (RATING_CATEGORIES.some((c) => ratings[c.key] === 0)) {
+        setMsg("Please rate all three categories (1-5 stars).");
+        return;
+      }
+      setBusy(true);
+      const res = await postJson("/api/ratings", {
+        slug: rateSlug,
+        ...ratings,
+      });
+      if (res.ok) {
+        setMsg("Rating saved.");
+      } else if (res.status === 401) {
+        setSession({ ok: false });
+        setMsg("Your session expired — sign in with GitHub again.");
+      } else if (res.status === 429) {
+        setMsg("Slow down — try again in a bit.");
+      } else if (res.status === 0) {
+        setMsg("Network error.");
+      } else {
+        const d = res.data as { error?: string } | null;
+        setMsg(d?.error ?? "Couldn't save your rating.");
+      }
+      setBusy(false);
       return;
     }
+
+    // propose / blog / edit: the PR flow
     setBusy(true);
-    setMsg(null);
     const res = await postJson("/api/portal/submit", {
-      type,
+      type: mode === "blog" ? "blog" : "model",
       title,
-      // the overall is computed from the categories; only the three ints ship
-      ...(type === "model" ? { ratings } : {}),
+      ...(mode === "propose" ? { description } : {}),
       ...(editTarget ? { edit: editTarget } : {}),
       tags,
-      ...values,
       body,
     });
     if (res.ok) {
@@ -171,22 +234,15 @@ export default function PortalForm() {
     setBusy(false);
   }
 
-  // preview + overall line: only categories actually rated (nonzero) count
+  // overall line: only categories actually rated (nonzero) count
   const ratedCategories: CategoryRatings = {};
   for (const c of RATING_CATEGORIES) {
     if (ratings[c.key] > 0) ratedCategories[c.key] = ratings[c.key];
   }
   const overallVal = overallRating(ratedCategories);
 
-  // preview mirrors the published page: summary block on top, prose sections
-  const summaryRatings = RATING_CATEGORIES.filter(
-    (c) => ratings[c.key] > 0
-  ).map((c) => ({ label: c.label, rating: ratings[c.key] }));
-
-  const modelSections = MODEL_FIELDS.map((f) => ({
-    label: f.label,
-    md: values[f.key] ?? "",
-  }));
+  const rateMode = mode === "rate" && !editTarget;
+  const needsAllowlist = !rateMode;
 
   return (
     <div className="portal-grid">
@@ -197,7 +253,7 @@ export default function PortalForm() {
           ) : session.ok ? (
             <span className="form-msg">
               Signed in as <strong>@{session.login}</strong>
-              {session.allowlisted === false
+              {needsAllowlist && session.allowlisted === false
                 ? " — contributor allowlist required to submit."
                 : ""}
             </span>
@@ -210,130 +266,74 @@ export default function PortalForm() {
 
         <form onSubmit={submit} className="portal-form">
           <p className="hero-sub" style={{ marginBottom: 26 }}>
-            Submissions open a pull request against the website repo as you. A
-            maintainer reviews it before anything ships.
+            {rateMode
+              ? "Ratings are public and immediate — one per GitHub account. Revise or clear yours anytime."
+              : "Submissions open a pull request against the website repo as you. A maintainer reviews it before anything ships."}
           </p>
 
           <label>
-            Type
+            What would you like to do?
             <select
-              value={type}
-              onChange={(e) => setType(e.target.value as "model" | "blog")}
+              value={mode}
+              onChange={(e) => setMode(e.target.value as Mode)}
               disabled={!!editTarget}
             >
-              <option value="model">Model review</option>
-              <option value="blog">Blog post</option>
+              <option value="rate">Rate a model</option>
+              <option value="propose">Add a new model</option>
+              <option value="blog">Write a blog post</option>
             </select>
           </label>
 
-          <label>
-            Title
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
-          </label>
-
-          <div className="md-field">
-            <span className="md-field-label">Tags</span>
-            <select
-              value=""
-              onChange={(e) => {
-                const t = e.target.value;
-                if (t) {
-                  setTags((prev) => (prev.includes(t) ? prev : [...prev, t]));
-                  e.target.value = "";
-                }
-              }}
-            >
-              <option value="">Add a tag…</option>
-              {TAG_POOL.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            {tags.length > 0 ? (
-              <div className="tag-row" aria-label="Selected tags">
-                {tags.map((t) => (
-                  <button
-                    type="button"
-                    key={t}
-                    className="tag-chip on"
-                    onClick={() => toggleTag(t)}
-                    title={`Remove ${t}`}
-                  >
-                    {t} <span aria-hidden="true">×</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="tag-hint">No tags selected — they're optional.</p>
-            )}
-            <div className="custom-tag-row">
-              <input
-                value={customTag}
-                onChange={(e) => setCustomTag(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addCustomTag();
-                  }
-                }}
-                placeholder="Custom tag…"
-                maxLength={40}
-              />
-              <button type="button" className="btn-chip" onClick={addCustomTag}>
-                Add
-              </button>
-            </div>
-          </div>
-
-          {type === "model" && (
+          {rateMode && (
             <>
-              {MODEL_FIELDS.map((f) => {
-                // each category's stars sit directly above its own section
-                // editor, so rating and writing stay in one place
-                const cat = RATING_CATEGORIES.find((c) => c.key === f.key);
-                return (
-                  <div className="rating-group" key={f.key}>
-                    {cat && (
-                      <div
-                        className="stars"
-                        role="radiogroup"
-                        aria-label={`${cat.label} rating`}
+              <label>
+                Model
+                <select
+                  value={rateSlug}
+                  onChange={(e) => {
+                    if (e.target.value === "__new") {
+                      setMode("propose");
+                      return;
+                    }
+                    setRateSlug(e.target.value);
+                    setMsg(null);
+                  }}
+                >
+                  <option value="">Pick a model…</option>
+                  {models.map((m) => (
+                    <option key={m.slug} value={m.slug}>
+                      {m.title}
+                    </option>
+                  ))}
+                  <option value="__new">+ Add a new model…</option>
+                </select>
+              </label>
+
+              {RATING_CATEGORIES.map((c) => (
+                <div className="md-field" key={c.key}>
+                  <span className="md-field-label">{c.heading}</span>
+                  <div
+                    className="stars"
+                    role="radiogroup"
+                    aria-label={`${c.label} rating`}
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        type="button"
+                        key={n}
+                        className={n <= ratings[c.key] ? "star on" : "star"}
+                        onClick={() =>
+                          setRatings((prev) => ({ ...prev, [c.key]: n }))
+                        }
+                        aria-label={`${n} star${n > 1 ? "s" : ""}`}
                       >
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button
-                            type="button"
-                            key={n}
-                            className={
-                              n <= ratings[cat.key] ? "star on" : "star"
-                            }
-                            onClick={() =>
-                              setRatings((prev) => ({ ...prev, [cat.key]: n }))
-                            }
-                            aria-label={`${n} star${n > 1 ? "s" : ""}`}
-                          >
-                            ★
-                          </button>
-                        ))}
-                        <span className="star-count">
-                          {ratings[cat.key]} / 5
-                        </span>
-                      </div>
-                    )}
-                    <MarkdownField
-                      label={f.label}
-                      value={values[f.key] ?? ""}
-                      onChange={(v) => setValue(f.key, v)}
-                      rows={f.rows}
-                      required
-                    />
+                        ★
+                      </button>
+                    ))}
+                    <span className="star-count">{ratings[c.key]} / 5</span>
                   </div>
-                );
-              })}
+                </div>
+              ))}
               {overallVal !== null && (
                 <p className="form-hint">
                   Overall: {overallVal.toFixed(1)} — average of the three
@@ -343,7 +343,94 @@ export default function PortalForm() {
             </>
           )}
 
-          {type === "blog" && (
+          {!rateMode && (
+            <label>
+              Title
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+            </label>
+          )}
+
+          {mode === "propose" && !editTarget && (
+            <label>
+              One-line description (optional)
+              <input
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={140}
+              />
+            </label>
+          )}
+
+          {(mode === "propose" || mode === "blog") && (
+            <div className="md-field">
+              <span className="md-field-label">Tags</span>
+              <select
+                value=""
+                onChange={(e) => {
+                  const t = e.target.value;
+                  if (t) {
+                    setTags((prev) =>
+                      prev.includes(t) ? prev : [...prev, t]
+                    );
+                    e.target.value = "";
+                  }
+                }}
+              >
+                <option value="">Add a tag…</option>
+                {TAG_POOL.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              {tags.length > 0 ? (
+                <div className="tag-row" aria-label="Selected tags">
+                  {tags.map((t) => (
+                    <button
+                      type="button"
+                      key={t}
+                      className="tag-chip on"
+                      onClick={() => toggleTag(t)}
+                      title={`Remove ${t}`}
+                    >
+                      {t} <span aria-hidden="true">×</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="tag-hint">
+                  No tags selected — they're optional.
+                </p>
+              )}
+              <div className="custom-tag-row">
+                <input
+                  value={customTag}
+                  onChange={(e) => setCustomTag(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomTag();
+                    }
+                  }}
+                  placeholder="Custom tag…"
+                  maxLength={40}
+                />
+                <button
+                  type="button"
+                  className="btn-chip"
+                  onClick={addCustomTag}
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+          )}
+
+          {mode === "blog" && (
             <MarkdownField
               label="Body (Markdown)"
               value={body}
@@ -356,9 +443,21 @@ export default function PortalForm() {
           <button
             className="btn-ink"
             type="submit"
-            disabled={!session?.ok || session.allowlisted === false || busy}
+            disabled={
+              !session?.ok ||
+              busy ||
+              (needsAllowlist && session.allowlisted === false)
+            }
           >
-            {busy ? "Submitting…" : editTarget ? "Submit edit" : "Submit via GitHub"}
+            {busy
+              ? rateMode
+                ? "Saving…"
+                : "Submitting…"
+              : editTarget
+                ? "Submit edit"
+                : rateMode
+                  ? "Save rating"
+                  : "Submit via GitHub"}
           </button>
           {msg && <p className="form-msg">{msg}</p>}
         </form>
@@ -366,18 +465,49 @@ export default function PortalForm() {
 
       <aside className="preview-panel" aria-label="Live preview">
         <span className="kicker">Preview</span>
-        <h2 className="preview-title">{title || "Untitled"}</h2>
-        {type === "model" ? (
-          <ReviewView
-            overall={overallVal}
-            categoryRatings={summaryRatings}
-            sections={modelSections}
-          />
+        {rateMode ? (
+          <>
+            <h2 className="preview-title">
+              {models.find((m) => m.slug === rateSlug)?.title ??
+                "Pick a model"}
+            </h2>
+            {stats ? (
+              stats.total > 0 && stats.avg.overall !== null ? (
+                <p className="form-msg">
+                  Currently {stats.avg.overall.toFixed(1)} from{" "}
+                  {stats.total} rating{stats.total === 1 ? "" : "s"}.
+                </p>
+              ) : (
+                <p className="form-msg">
+                  No ratings yet — yours would be the first.
+                </p>
+              )
+            ) : (
+              <p className="form-msg">Loading…</p>
+            )}
+          </>
+        ) : mode === "blog" ? (
+          <>
+            <h2 className="preview-title">{title || "Untitled"}</h2>
+            <div
+              className="md-body"
+              dangerouslySetInnerHTML={{ __html: mdToHtml(body) }}
+            />
+          </>
         ) : (
-          <div
-            className="md-body"
-            dangerouslySetInnerHTML={{ __html: mdToHtml(body) }}
-          />
+          <>
+            <h2 className="preview-title">{title || "Untitled"}</h2>
+            {description && <p className="form-msg">{description}</p>}
+            {tags.length > 0 && (
+              <div className="tag-row">
+                {tags.map((t) => (
+                  <span className="tag-chip" key={t}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </aside>
     </div>

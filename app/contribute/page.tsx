@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getEntries } from "@/lib/content";
 import PortalForm from "../components/PortalForm";
 
 export const metadata: Metadata = {
@@ -9,6 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default function Contribute() {
+  // the rate-a-model picker lists the catalog at build time; new models
+  // appear here after their proposal PR merges
+  const models = getEntries("models").map((e) => ({
+    slug: e.slug,
+    title: e.title,
+  }));
   return (
     <main>
       <header>
@@ -21,7 +28,7 @@ export default function Contribute() {
       </header>
       <section>
         <div className="container">
-          <PortalForm />
+          <PortalForm models={models} />
         </div>
       </section>
     </main>

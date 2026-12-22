@@ -50,6 +50,34 @@
 - Comment reads are capped per-IP (120/min); the owner `all=1` view costs a
   GitHub `/user` call per request, which that cap also bounds.
 
+## Community ratings paradigm (2026-12-22)
+
+Model reviews became community ratings. The split follows the site's
+existing lines: **catalog stays in git** (PR-gated proposals), **scores
+live in a Durable Object** (instant, any GitHub user), **comments are
+unchanged**, and **blog posts keep the prose + PR pipeline**.
+
+- `RatingDO` (one per model slug): `ratings(login PRIMARY KEY, lateral,
+  longitudinal, traffic, updated)` — one row per user carrying the whole
+  triple, so revise = UPDATE and retract = DELETE, and averages can never
+  double-count. Every mutation appends to `rating_log` (ratings are
+  mutable; the log is the record).
+- Endpoints share the house guards: `GET /api/ratings` (single aggregate +
+  `mine` when a cookie is present, `?slugs=` batch for lists, owner-gated
+  `?all=1` per-rater audit), `POST /api/ratings` (upsert own triple),
+  `POST /api/ratings/clear`. Method-scoped rate limits; the GET cap
+  mirrors comments because `mine` costs a GitHub `/user` call.
+- Ratings are open to **any GitHub user** (like comments) — no allowlist.
+  New-model proposals and blog posts keep the allowlist + PR flow.
+- Portal editing is **blog-only** now; model entries are edited via repo
+  PRs (the prefill and submit endpoints both enforce this).
+- Model pages: `RatingPanel` (client) shows the aggregate + the caller's
+  own rating with revise/clear; the byline is the entry date (no author).
+  SEO titles/canonicals/sitemap are unchanged.
+- Known v1 limits: list-page cards and the /models rating filters still
+  read frontmatter (phase-2 hydration wires them to the API); the home
+  teaser shows the newest models rather than a rating-gated pick.
+
 ## SEO posture
 
 - Per-page `metadata`/`generateMetadata` with a `%s — AdventurePilot` title

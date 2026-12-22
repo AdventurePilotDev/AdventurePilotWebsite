@@ -1,13 +1,14 @@
 import SECURITY_HEADERS from "./security-headers.json";
 import { OWNER_LOGINS } from "../../lib/owners";
 import { COMMENT_MAX } from "../../lib/comments";
-import { RATING_CATEGORIES, clampRating, parseCategoryRatings } from "../../lib/ratings";
+import { clampRating } from "../../lib/ratings";
 import { parseMdx, renderFrontmatter, renderMdx } from "./frontmatter";
 
 type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   RATE_LIMIT_DO?: DODoBinding;
   COMMENTS_DO?: DODoBinding;
+  RATINGS_DO?: DODoBinding;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   OAUTH_REDIRECT?: string;
@@ -277,13 +278,11 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
 type SubmitInput = {
   type?: string;
   title?: string;
+  /** blog post body */
   body?: string;
-  ratings?: Record<string, unknown>;
+  /** model proposal: optional one-line description */
+  description?: string;
   tags?: unknown;
-  lateral?: string;
-  longitudinal?: string;
-  traffic?: string;
-  summary?: string;
   /** present when the form was opened via ?edit=kind/slug */
   edit?: { kind?: string; slug?: string };
 };
@@ -357,13 +356,14 @@ async function fetchEntry(
   return { raw: new TextDecoder().decode(bytes), sha: data.sha };
 }
 
-/** validation + sanitization shared by create and edit submissions */
+/** validation + sanitization shared by create and edit submissions.
+ * Model proposals are catalog data now: title (+ optional one-line
+ * description) and tags — scores live in RatingDO, not in frontmatter. */
 type EntryContent = {
   title: string;
   body: string;
-  summary: string;
+  description: string;
   tags: string[];
-  catRatings: Record<string, number>;
   excerpt: string;
 };
 
@@ -373,34 +373,14 @@ function buildEntryContent(
 ): { content: EntryContent } | { error: Response } {
   const title = (input.title ?? "").trim();
   const body = (input.body ?? "").trim();
-  const summary = (input.summary ?? "").trim();
-  if (!title || (!isModel && !body) || (isModel && !summary)) {
+  const description = (input.description ?? "").trim();
+  if (!title || (!isModel && !body)) {
     return {
       error: json(
         { ok: false, error: "type, title and content are required" },
         400
       ),
     };
-  }
-  // model reviews: every category must carry an integer 1-5; the overall is
-  // computed from the categories at render time and never stored
-  const catRatings: Record<string, number> = {};
-  if (isModel) {
-    for (const c of RATING_CATEGORIES) {
-      const v = clampRating((input.ratings ?? {})[c.key]);
-      if (v === null) {
-        return {
-          error: json(
-            {
-              ok: false,
-              error: "all three category ratings (1-5) are required",
-            },
-            400
-          ),
-        };
-      }
-      catRatings[c.key] = v;
-    }
   }
   // tags: allowlist-adjacent governance is the PR review; here we only
   // sanitize shape (strings, trimmed, capped) so the frontmatter stays valid
@@ -415,9 +395,11 @@ function buildEntryContent(
       ).slice(0, 8)
     : [];
   const excerpt =
-    (isModel ? summary : body).split("\n").find((l) => l.trim())?.slice(0, 140) ??
-    "";
-  return { content: { title, body, summary, tags, catRatings, excerpt } };
+    (isModel ? description : body)
+      .split("\n")
+      .find((l) => l.trim())
+      ?.slice(0, 140) ?? "";
+  return { content: { title, body, description, tags, excerpt } };
 }
 
 /* ---------- portal routes ---------- */
@@ -465,7 +447,7 @@ async function portalCreateSubmit(
     );
   const built = buildEntryContent(input, isModel);
   if ("error" in built) return built.error;
-  const { title, body, summary, tags, catRatings, excerpt } = built.content;
+  const { title, body, tags, excerpt } = built.content;
 
   const forkErr = await ensureFork(login, token);
   if (forkErr) return forkErr;
@@ -481,20 +463,6 @@ async function portalCreateSubmit(
     author: login,
     excerpt,
     ...(tags.length ? { tags } : {}),
-    ...(isModel
-      ? {
-          ...Object.fromEntries(
-            RATING_CATEGORIES.map((c) => [
-              `rating_${c.key}`,
-              catRatings[c.key],
-            ])
-          ),
-          lateral: (input.lateral ?? "").trim(),
-          longitudinal: (input.longitudinal ?? "").trim(),
-          traffic: (input.traffic ?? "").trim(),
-          summary,
-        }
-      : {}),
   });
   const mdx = renderMdx(fmLines, isModel ? null : body);
 
@@ -549,6 +517,15 @@ async function portalEditSubmit(
   if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
     return json({ ok: false, error: "bad request" }, 400);
   }
+  // under the community-ratings paradigm, model entries are catalog data
+  // (title/tags/excerpt) edited via repo PRs for now; scores live in
+  // RatingDO. Only blog posts are portal-editable.
+  if (kind === "models") {
+    return json(
+      { ok: false, error: "Model entries are edited via pull requests" },
+      400
+    );
+  }
   const entry = await fetchEntry(kind, slug, token);
   if (!entry) return json({ ok: false, error: "Entry not found" }, 404);
   const { fm } = parseMdx(entry.raw);
@@ -560,10 +537,10 @@ async function portalEditSubmit(
     );
   }
 
-  const isModel = kind === "models";
+  const isModel = false; // blog-only from here on
   const built = buildEntryContent(input, isModel);
   if ("error" in built) return built.error;
-  const { title, body, summary, tags, catRatings, excerpt } = built.content;
+  const { title, body, tags, excerpt } = built.content;
 
   const forkErr = await ensureFork(login, token);
   if (forkErr) return forkErr;
@@ -578,30 +555,15 @@ async function portalEditSubmit(
   if (branchErr) return branchErr;
 
   // keep unknown frontmatter keys and the original date; override the
-  // editable fields; drop the legacy scalar rating once categories exist
+  // editable fields (blog: title/excerpt/tags/body)
   const nextFm: Record<string, unknown> = {
     ...fm,
     title,
     excerpt,
     ...(tags.length ? { tags } : {}),
-    ...(isModel
-      ? {
-          ...Object.fromEntries(
-            RATING_CATEGORIES.map((c) => [
-              `rating_${c.key}`,
-              catRatings[c.key],
-            ])
-          ),
-          lateral: (input.lateral ?? "").trim(),
-          longitudinal: (input.longitudinal ?? "").trim(),
-          traffic: (input.traffic ?? "").trim(),
-          summary,
-          rating: undefined,
-        }
-      : {}),
     updated: new Date().toISOString().slice(0, 10),
   };
-  const mdx = renderMdx(renderFrontmatter(nextFm), isModel ? null : body);
+  const mdx = renderMdx(renderFrontmatter(nextFm), body);
 
   const filePath = `content/${kind}/${slug}.mdx`;
   const onBranch = await gh(
@@ -657,7 +619,9 @@ async function portalEdit(request: Request, env: Env): Promise<Response> {
   }
   const kind = url.searchParams.get("kind") ?? "";
   const slug = url.searchParams.get("slug") ?? "";
-  if (!COMMENT_KINDS.has(kind) || !SLUG_RE.test(slug)) {
+  // blog-only under the community-ratings paradigm (see portalEditSubmit);
+  // model entries are catalog data edited via repo PRs
+  if (kind !== "blog" || !SLUG_RE.test(slug)) {
     return json({ ok: false, error: "bad request" }, 400);
   }
   const entry = await fetchEntry(kind, slug, token);
@@ -666,7 +630,6 @@ async function portalEdit(request: Request, env: Env): Promise<Response> {
   if (fm.author !== me.login && !isOwnerLogin(me.login)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
-  const isModel = kind === "models";
   return json({
     ok: true,
     kind,
@@ -674,18 +637,7 @@ async function portalEdit(request: Request, env: Env): Promise<Response> {
     title: typeof fm.title === "string" ? fm.title : "",
     date: typeof fm.date === "string" ? fm.date : "",
     tags: Array.isArray(fm.tags) ? fm.tags : [],
-    ratings: isModel ? parseCategoryRatings(fm) : null,
-    ...(isModel
-      ? {
-          sections: {
-            lateral: typeof fm.lateral === "string" ? fm.lateral : "",
-            longitudinal:
-              typeof fm.longitudinal === "string" ? fm.longitudinal : "",
-            traffic: typeof fm.traffic === "string" ? fm.traffic : "",
-            summary: typeof fm.summary === "string" ? fm.summary : "",
-          },
-        }
-      : { body }),
+    body,
   });
 }
 // minimal KV surface we use; avoids pulling @cloudflare/workers-types into
@@ -721,6 +673,12 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "POST /api/comments": { limit: 5, windowSec: 600 },
   "POST /api/comments/hide": { limit: 30, windowSec: 60 },
   "POST /api/comments/restore": { limit: 30, windowSec: 60 },
+  // ratings: one row per user (upsert), so writes can't multiply; the GET
+  // cap mirrors comments — a session cookie makes each read cost a
+  // GitHub /user call for the "my rating" lookup
+  "GET /api/ratings": { limit: 120, windowSec: 60 },
+  "POST /api/ratings": { limit: 10, windowSec: 60 },
+  "POST /api/ratings/clear": { limit: 10, windowSec: 60 },
 };
 
 type DOState = {
@@ -965,6 +923,268 @@ async function moderateComment(
   return json({ ok: true });
 }
 
+/* ---------- community ratings (per-model Durable Object) ----------
+   One row per GitHub user carrying all three category scores — the form
+   always rates the triple, so revise = UPDATE and retract = DELETE fall
+   out naturally, and averages can never double-count a user. Every
+   mutation appends to rating_log: ratings are mutable, the log is the
+   record of who changed what and when. */
+
+export class RatingDO {
+  state: DOState;
+  constructor(state: DOState) {
+    this.state = state;
+  }
+  async fetch(req: Request): Promise<Response> {
+    const { pathname, searchParams } = new URL(req.url);
+    const sql = this.state.storage.sql;
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS ratings (login TEXT PRIMARY KEY, lateral INTEGER NOT NULL, longitudinal INTEGER NOT NULL, traffic INTEGER NOT NULL, updated INTEGER NOT NULL)"
+    );
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS rating_log (id INTEGER PRIMARY KEY AUTOINCREMENT, login TEXT NOT NULL, action TEXT NOT NULL, lateral INTEGER, longitudinal INTEGER, traffic INTEGER, at INTEGER NOT NULL)"
+    );
+
+    if (pathname === "/stats") {
+      const { n, la, lo, tr } = sql
+        .exec<{ n: number; la: number | null; lo: number | null; tr: number | null }>(
+          "SELECT COUNT(*) AS n, AVG(lateral) AS la, AVG(longitudinal) AS lo, AVG(traffic) AS tr FROM ratings"
+        )
+        .toArray()[0];
+      const out: Record<string, unknown> = {
+        total: n,
+        avg: {
+          lateral: la,
+          longitudinal: lo,
+          traffic: tr,
+          overall:
+            la !== null && lo !== null && tr !== null
+              ? (la + lo + tr) / 3
+              : null,
+        },
+      };
+      // the caller (worker) decides who may see per-rater rows
+      if (searchParams.get("all") === "1") {
+        out.raters = sql
+          .exec<{
+            login: string;
+            lateral: number;
+            longitudinal: number;
+            traffic: number;
+            updated: number;
+          }>(
+            "SELECT login, lateral, longitudinal, traffic, updated FROM ratings ORDER BY updated DESC"
+          )
+          .toArray();
+      }
+      const login = searchParams.get("login");
+      if (login) {
+        out.mine =
+          sql
+            .exec<{
+              lateral: number;
+              longitudinal: number;
+              traffic: number;
+              updated: number;
+            }>(
+              "SELECT lateral, longitudinal, traffic, updated FROM ratings WHERE login = ?",
+              login
+            )
+            .toArray()[0] ?? null;
+      }
+      return json(out);
+    }
+
+    if (pathname === "/set" && req.method === "POST") {
+      const { login, lateral, longitudinal, traffic } =
+        (await req.json()) as Record<string, unknown>;
+      if (
+        typeof login !== "string" ||
+        !login ||
+        clampRating(lateral) === null ||
+        clampRating(longitudinal) === null ||
+        clampRating(traffic) === null
+      ) {
+        return json({ ok: false, error: "bad request" }, 400);
+      }
+      const exists = sql
+        .exec<{ c: number }>(
+          "SELECT COUNT(*) AS c FROM ratings WHERE login = ?",
+          login
+        )
+        .toArray()[0].c;
+      if (exists) {
+        sql.exec(
+          "UPDATE ratings SET lateral = ?, longitudinal = ?, traffic = ?, updated = ? WHERE login = ?",
+          lateral,
+          longitudinal,
+          traffic,
+          Date.now(),
+          login
+        );
+      } else {
+        sql.exec(
+          "INSERT INTO ratings (login, lateral, longitudinal, traffic, updated) VALUES (?, ?, ?, ?, ?)",
+          login,
+          lateral,
+          longitudinal,
+          traffic,
+          Date.now()
+        );
+      }
+      sql.exec(
+        "INSERT INTO rating_log (login, action, lateral, longitudinal, traffic, at) VALUES (?, ?, ?, ?, ?, ?)",
+        login,
+        exists ? "update" : "insert",
+        lateral,
+        longitudinal,
+        traffic,
+        Date.now()
+      );
+      return json({ ok: true });
+    }
+
+    if (pathname === "/clear" && req.method === "POST") {
+      const { login } = (await req.json()) as { login?: string };
+      if (typeof login !== "string" || !login) {
+        return json({ ok: false, error: "bad request" }, 400);
+      }
+      const existed = sql
+        .exec<{ c: number }>(
+          "SELECT COUNT(*) AS c FROM ratings WHERE login = ?",
+          login
+        )
+        .toArray()[0].c;
+      sql.exec("DELETE FROM ratings WHERE login = ?", login);
+      if (existed) {
+        sql.exec(
+          "INSERT INTO rating_log (login, action, at) VALUES (?, 'clear', ?)",
+          login,
+          Date.now()
+        );
+      }
+      return json({ ok: true });
+    }
+
+    return json({ ok: false, error: "not found" }, 404);
+  }
+}
+
+/** open one model's rating board: slug + binding, or a ready-made error */
+function openRatings(env: Env, slug: string): Board {
+  if (!SLUG_RE.test(slug)) {
+    return { error: json({ ok: false, error: "bad request" }, 400) };
+  }
+  if (!env.RATINGS_DO) {
+    return { error: json({ ok: false, error: "ratings unavailable" }, 502) };
+  }
+  return {
+    stub: env.RATINGS_DO.get(env.RATINGS_DO.idFromName(slug)),
+  };
+}
+
+/** GET /api/ratings — aggregate (single slug), batch (?slugs=), or owner audit (?all=1) */
+async function ratingsList(request: Request, env: Env, url: URL): Promise<Response> {
+  const slugsParam = url.searchParams.get("slugs");
+  if (slugsParam !== null) {
+    const slugs = slugsParam.split(",").filter(Boolean).slice(0, 30);
+    if (slugs.length === 0 || slugs.some((s) => !SLUG_RE.test(s))) {
+      return json({ ok: false, error: "bad request" }, 400);
+    }
+    const entries = await Promise.all(
+      slugs.map(async (slug) => {
+        const board = openRatings(env, slug);
+        if (board.error) return [slug, null] as const;
+        const res = await board.stub.fetch("http://do/stats");
+        if (!res.ok) return [slug, null] as const;
+        const d = (await res.json()) as {
+          total: number;
+          avg: Record<string, number | null>;
+        };
+        return [slug, d] as const;
+      })
+    );
+    const ratings: Record<string, unknown> = {};
+    for (const [slug, d] of entries) if (d) ratings[slug] = d;
+    return json({ ok: true, ratings });
+  }
+
+  const slug = url.searchParams.get("slug") ?? "";
+  const board = openRatings(env, slug);
+  if (board.error) return board.error;
+  const login = await loginFromRequest(request);
+  // audit flag is server-verified, same rule as the comment board
+  const all =
+    url.searchParams.get("all") === "1" && isOwnerLogin(login);
+  const q = new URLSearchParams({ all: all ? "1" : "0" });
+  if (login) q.set("login", login);
+  const res = await board.stub.fetch(`http://do/stats?${q}`);
+  if (!res.ok) return json({ ok: false, error: "ratings unavailable" }, 502);
+  const d = (await res.json()) as Record<string, unknown>;
+  return json({ ok: true, slug, ...d });
+}
+
+/** POST /api/ratings — upsert the caller's own triple; open to any GitHub user */
+async function ratingsSet(request: Request, env: Env): Promise<Response> {
+  if (!isSameOrigin(request)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  const login = await loginFromRequest(request);
+  if (!login) return json({ ok: false, error: "login" }, 401);
+  let input: { slug?: string; lateral?: unknown; longitudinal?: unknown; traffic?: unknown };
+  try {
+    input = (await request.json()) as typeof input;
+  } catch {
+    return json({ ok: false, error: "bad request" }, 400);
+  }
+  const board = openRatings(env, input.slug ?? "");
+  if (board.error) return board.error;
+  if (
+    clampRating(input.lateral) === null ||
+    clampRating(input.longitudinal) === null ||
+    clampRating(input.traffic) === null
+  ) {
+    return json(
+      { ok: false, error: "all three category ratings (1-5) are required" },
+      400
+    );
+  }
+  const res = await board.stub.fetch("http://do/set", {
+    method: "POST",
+    body: JSON.stringify({
+      login,
+      lateral: input.lateral,
+      longitudinal: input.longitudinal,
+      traffic: input.traffic,
+    }),
+  });
+  if (!res.ok) return json({ ok: false, error: "ratings unavailable" }, 502);
+  return json({ ok: true });
+}
+
+/** POST /api/ratings/clear — retract the caller's own rating */
+async function ratingsClear(request: Request, env: Env): Promise<Response> {
+  if (!isSameOrigin(request)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+  const login = await loginFromRequest(request);
+  if (!login) return json({ ok: false, error: "login" }, 401);
+  let input: { slug?: string };
+  try {
+    input = (await request.json()) as typeof input;
+  } catch {
+    return json({ ok: false, error: "bad request" }, 400);
+  }
+  const board = openRatings(env, input.slug ?? "");
+  if (board.error) return board.error;
+  const res = await board.stub.fetch("http://do/clear", {
+    method: "POST",
+    body: JSON.stringify({ login }),
+  });
+  if (!res.ok) return json({ ok: false, error: "ratings unavailable" }, 502);
+  return json({ ok: true });
+}
+
 /* ---------- router ---------- */
 
 export default {
@@ -1001,6 +1221,14 @@ export default {
     }
     if (url.pathname === "/api/portal/edit") {
       return portalEdit(request, env);
+    }
+    if (url.pathname === "/api/ratings") {
+      if (request.method === "GET") return ratingsList(request, env, url);
+      if (request.method === "POST") return ratingsSet(request, env);
+      return json({ ok: false, error: "method not allowed" }, 405);
+    }
+    if (url.pathname === "/api/ratings/clear" && request.method === "POST") {
+      return ratingsClear(request, env);
     }
 
     if (url.pathname === "/api/comments") {

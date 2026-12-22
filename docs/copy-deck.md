@@ -36,29 +36,41 @@ compatibility facts under the disclaimer; lorem ipsum for anything not here.
 - Catalog entries use factual compatibility naming (brand/model/year as data)
   under the not-affiliated disclaimer.
 
-## Ratings (category stars — 2026-12-21)
+## Ratings (community paradigm — 2026-12-22)
 
-Label tier (owner-approved scheme, strings vetoable):
+Model reviews became community ratings: any GitHub user rates three
+categories per model; the overall is the computed average; prose sections
+are gone (owner decision 2026-12-22). Label tier, vetoable:
 
-- **Categories** (shared `lib/ratings.ts`): Lateral, Longitudinal, Traffic —
-  full section headings unchanged from the review form.
-- **Overall** is computed (average of the three), never stored. Published
-  reviews show all ratings together at the top — overall plus one row per
-  rated category (short labels), sections stay prose (owner decision
-  2026-12-21, revising the inline-stars idea); the portal preview mirrors
-  the page. List cards keep the compact half-star overall for skimming.
-- **Portal:** each category's stars sit directly above its own section
-  editor; live line `Overall: 4.0 — average of the three categories.`
-  near submit; guard `Please rate all three categories (1-5 stars).`
+- **Categories** (shared `lib/ratings.ts`): Lateral, Longitudinal, Traffic.
+- **Model page:** summary block — overall stars + exact number +
+  `N ratings` / `1 rating`; one row per category; `No ratings yet.`;
+  signed-in: `Your rating` row with `revise` / `clear` chips, or
+  `Rate this model`; signed-out: `Sign in with GitHub to rate`.
+  Feedback: `Rating cleared.` / `Couldn't clear — try again.` /
+  `Couldn't load ratings.` / `Loading ratings…`
+- **Portal — rate mode:** intro `Ratings are public and immediate — one
+  per GitHub account. Revise or clear yours anytime.`; picker
+  `Pick a model…` with `+ Add a new model…` escape hatch; preview line
+  `Currently 4.0 from 3 ratings.` / `No ratings yet — yours would be the
+  first.`; button `Save rating`; guards `Pick a model first.` and
+  `Please rate all three categories (1-5 stars).`; success `Rating saved.`;
+  `Slow down — try again in a bit.` on 429.
+- **Portal — add a model:** `Add a new model` mode; `One-line description
+  (optional)`; goes through the PR flow like blog posts.
 - **Tags are optional** (owner decision 2026-12-21); empty-state hint
   reads `No tags selected — they're optional.`
 - **/models filter:** `Rate` label, one select per category — `Any`, `★1+` …
   `★5+`; empty result line `No entries meet the rating filters.`
-- Worker validation error: `all three category ratings (1-5) are required`.
+  (filters still run on frontmatter data until phase-2 hydration.)
+- Worker strings (not UI): `all three category ratings (1-5) are required`,
+  `Model entries are edited via pull requests`.
 
-## Editing (portal edit flow — 2026-12-21)
+## Editing (portal edit flow — 2026-12-21; blog-only since 2026-12-22)
 
-Label tier (vetoable):
+Label tier (vetoable). Under the community-ratings paradigm only blog
+posts are portal-editable; model entries are catalog data edited via repo
+PRs (the model-page `edit` chip is gone).
 
 - **Detail pages:** `edit` chip (author or owner only, below the byline).
 - **Portal, edit mode:** note line `Editing "<title>" — your changes open a
