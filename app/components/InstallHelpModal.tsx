@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
  * The illustrations are schematic device screens — on-screen text is
  * verbatim from the device software (mici_setup.py / tici_setup.py).
  * Prototype: prototypes/concept-2-getting-started.html and
- * public/prototype/install-flow.html.
+ * prototypes/install-flow.html.
  */
 
 const KnobArrow = () => (
