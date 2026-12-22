@@ -119,6 +119,18 @@ h1 {
   font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
   font-size: clamp(2.7rem, 6.4vw, 4.8rem); line-height: 0.98; letter-spacing: -0.01em;
 }
+/* universal guard: a long unbroken word (ADVENTUREPILOT, a long model
+   name) breaks mid-word instead of being clipped by the header's
+   overflow:hidden — the last-resort layer under the sizing tiers below */
+h1, h2, h3, h4 { overflow-wrap: anywhere; }
+/* cover screens and narrow phones (≤430px): the display floors above never
+   shrink below 43.2px/30.4px, so "ADVENTUREPILOT" (~381px of type) clipped
+   on every viewport under ~430px. Fluid tiers keep the longest line inside
+   the container from 280px up; ≥431px renders exactly as before. */
+@media (max-width: 430px) {
+  h1 { font-size: clamp(1.55rem, 8.8vw, 2rem); }
+  h2 { font-size: clamp(1.35rem, 7vw, 1.9rem); }
+}
 .swipe {
   background: linear-gradient(180deg, transparent 58%, var(--gold) 58%, var(--gold) 92%, transparent 92%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -634,6 +646,11 @@ main.rc-main { flex: 1; display: flex; flex-direction: column; justify-content: 
 .sign h1 {
   font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
   font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 0.98; letter-spacing: -0.01em;
+}
+/* narrow-screen tier for the sign pages (must follow .sign h1 — same
+   specificity, source order decides); mirrors the hero tier above */
+@media (max-width: 430px) {
+  .sign h1 { font-size: clamp(1.5rem, 8.4vw, 1.95rem); }
 }
 .sign p { color: var(--ink-soft); max-width: 480px; margin: 22px auto 34px; font-size: 15.5px; }
 .wip-note a {
