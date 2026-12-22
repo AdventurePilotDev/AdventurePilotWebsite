@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { COPY } from "@/lib/copy";
 import InstallPath from "../components/InstallPath";
 import InstallHelpModal from "../components/InstallHelpModal";
+
+export const metadata: Metadata = {
+  title: "Getting Started",
+  description: COPY.GS_INTRO,
+  alternates: { canonical: "/getting-started" },
+};
 
 export default function GettingStarted() {
   return (

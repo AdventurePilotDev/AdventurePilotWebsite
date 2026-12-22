@@ -50,6 +50,19 @@
 - Comment reads are capped per-IP (120/min); the owner `all=1` view costs a
   GitHub `/user` call per request, which that cap also bounds.
 
+## SEO posture
+
+- Per-page `metadata`/`generateMetadata` with a `%s — AdventurePilot` title
+  template; detail pages use the entry's own title + frontmatter excerpt as
+  description and `og:type: article`. Every page carries a canonical on
+  `adventurepilot.dev`, which also neutralizes the workers.dev twin as
+  duplicate content.
+- `app/sitemap.xml` builds from the static routes + `getEntries()` (blog
+  omitted while empty; `/shop` is a noindexed road-closed placeholder and
+  excluded); robots.txt points at the sitemap.
+- Structured data (JSON-LD) deliberately deferred until ~10 reviews —
+  Google's review-snippet policies are strict for self-published reviews.
+
 ## Entry editing (portal edit flow)
 
 - Edits go through the same PR pipeline as submissions — nothing writes to

@@ -24,6 +24,22 @@ function contentDir(kind: string): string {
   return path.join(process.cwd(), "content", kind);
 }
 
+/**
+ * Raw frontmatter + body for one entry, or null when missing. Used by the
+ * detail pages' generateMetadata; the slug guard keeps the path inside the
+ * content dir even though static export never runs this at request time.
+ */
+export function getEntryMdx(
+  kind: "models" | "blog",
+  slug: string
+): { data: Record<string, unknown>; content: string } | null {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  const file = path.join(contentDir(kind), `${slug}.mdx`);
+  if (!fs.existsSync(file)) return null;
+  const { data, content } = matter(fs.readFileSync(file, "utf8"));
+  return { data: data as Record<string, unknown>, content };
+}
+
 export function getEntrySlugs(kind: "models" | "blog"): string[] {
   const dir = contentDir(kind);
   if (!fs.existsSync(dir)) return [];

@@ -9,7 +9,12 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://adventurepilot.dev"),
-  title: "AdventurePilot",
+  // per pages override via their own metadata / generateMetadata; the
+  // template keeps "Page — AdventurePilot" consistent everywhere
+  title: {
+    default: "AdventurePilot",
+    template: "%s — AdventurePilot",
+  },
   description: DESCRIPTION,
   openGraph: {
     type: "website",

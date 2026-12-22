@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "./components/EmptyState";
 import EntryCard from "./components/EntryCard";
+
+// title/description/OG inherit the root layout; the canonical keeps the
+// workers.dev twin from reading as duplicate content
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   // The "works best" teaser shows only highly-rated models (4 stars and up);

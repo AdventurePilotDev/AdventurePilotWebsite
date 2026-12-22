@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import PortalForm from "../components/PortalForm";
+
+export const metadata: Metadata = {
+  title: "Contribute",
+  description:
+    "Submissions open a pull request against the website repo as you. A maintainer reviews it before anything ships.",
+  alternates: { canonical: "/contribute" },
+};
 
 export default function Contribute() {
   return (

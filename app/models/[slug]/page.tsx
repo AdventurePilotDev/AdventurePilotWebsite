@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { notFound } from "next/navigation";
-import { getEntrySlugs } from "@/lib/content";
+import type { Metadata } from "next";
+import { getEntrySlugs, getEntryMdx } from "@/lib/content";
 import { mdToHtml } from "@/lib/review";
 import {
   RATING_CATEGORIES,
@@ -29,6 +30,26 @@ const FIELD_LABELS: [string, string][] = [
   ...RATING_CATEGORIES.map((c) => [c.key, c.heading] as [string, string]),
   ["summary", "Summary"],
 ];
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const entry = getEntryMdx("models", slug);
+  if (!entry) return {};
+  const title =
+    typeof entry.data.title === "string" ? entry.data.title : slug;
+  const description =
+    typeof entry.data.excerpt === "string" ? entry.data.excerpt : undefined;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/models/${slug}` },
+    openGraph: { type: "article", title, description, url: `/models/${slug}` },
+  };
+}
 
 export default async function ModelPage({
   params,

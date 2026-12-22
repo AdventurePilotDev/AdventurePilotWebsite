@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { getEntries } from "@/lib/content";
 import RoadClosed from "../components/RoadClosed";
 import EntryList from "../components/EntryList";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  alternates: { canonical: "/blog" },
+};
 
 export default function Blog() {
   const posts = getEntries("blog");

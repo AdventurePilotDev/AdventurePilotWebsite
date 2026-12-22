@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { COPY } from "@/lib/copy";
 import { getEntries } from "@/lib/content";
 import EmptyState from "../components/EmptyState";
 import EntryList from "../components/EntryList";
+
+export const metadata: Metadata = {
+  title: "Models",
+  description: COPY.MODELS_INTRO,
+  alternates: { canonical: "/models" },
+};
 
 export default function Models() {
   const entries = getEntries("models");
