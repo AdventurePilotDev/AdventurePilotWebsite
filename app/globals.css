@@ -114,7 +114,12 @@ main > header {
   padding: var(--pad-head-top) 0 var(--pad-head-bottom);
   position: relative; overflow: hidden;
 }
-.hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 48px; align-items: center; }
+/* 1.4/0.6 (not 1.25/0.75): at the capped 76.8px display size
+   "ADVENTUREPILOT" measures ~678px — the old text column (640px at the
+   1120px container) never fit it and the anywhere-wrap guard broke the
+   trailing T. The logo is a fixed 240px, so 0.6fr still gives it room;
+   the wider column fits the word at every viewport from 675px up. */
+.hero-grid { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 48px; align-items: center; }
 .sticker {
   display: inline-block; transform: rotate(-4deg);
   background: var(--gold); color: var(--ink);
