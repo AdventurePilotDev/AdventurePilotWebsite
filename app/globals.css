@@ -298,36 +298,49 @@ a.card { display: block; text-decoration: none; color: inherit; }
 button.tag-chip { cursor: pointer; }
 button.tag-chip:hover { box-shadow: 2px 2px 0 var(--gold-deep); }
 button.tag-chip.on { background: var(--gold); color: var(--ink); }
-button.tag-chip.off {
-  background: var(--ink); color: var(--paper); text-decoration: line-through;
-}
 .tag-clear {
   background: none; border: none; cursor: pointer;
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
   text-decoration: underline; padding: 4px 2px;
 }
-.tag-filter {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 30px;
-}
 .tag-filter-label {
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-right: 6px;
 }
-/* per-category minimum-rating filter on /models (EntryList); lighter
-   select chrome than the portal form controls — filter, not data entry */
-.rating-filter {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px;
+
+/* ---------- unified filter toolbar (EntryList; prototype option A) ----------
+   one row — [Rating ▾] [Tags ▾] [Clear all] — popovers hold the controls,
+   one open at a time, tap-away/Escape dismiss (wired in EntryList) */
+.filter-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px;
 }
-.rating-filter-item {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+.filter-pop-wrap { position: relative; }
+.filter-pop {
+  position: absolute; top: 110%; left: 0; z-index: 50;
+  background: #fff; border: 2px solid var(--ink); border-radius: 8px;
+  padding: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 240px;
+  max-width: calc(100vw - 48px);
 }
-.rating-filter-item select {
+/* the Tags button sits right of Rating — anchor its panel to the right
+   edge so it can never overflow narrow viewports */
+.filter-pop.right { left: auto; right: 0; }
+.filter-pop-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 8px;
+}
+.filter-pop-row:last-child { margin-bottom: 0; }
+.filter-pop .tag-filter-label { display: block; margin: 0 0 8px; }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-select {
   font-family: var(--font-body); font-size: 13px; color: var(--ink);
   background: #fff; border: 2px solid var(--ink); border-radius: 6px;
   padding: 4px 8px; cursor: pointer;
+}
+.count-line {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+  margin: 0 0 18px;
 }
 .card-tags { margin-bottom: 14px; }
 .no-matches { color: var(--ink-soft); font-size: 14px; }

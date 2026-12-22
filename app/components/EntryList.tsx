@@ -1,22 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Entry } from "@/lib/content";
 import { RATING_CATEGORIES, type RatingKey } from "@/lib/ratings";
 import EntryCard from "./EntryCard";
 import ModelCard from "./ModelCard";
 import { useRatings } from "./useRatings";
 
-// Tag-filtered list for /models and /blog. Filter chips are derived from the
-// tags actually present in the entries, so the UI never offers a tag that
-// matches nothing. Each chip cycles neutral -> include -> exclude -> neutral:
-// an entry shows when it matches at least one included tag (if any are
-// selected) and none of the excluded tags.
-//
-// Models additionally get a per-category minimum-rating filter ("filter by
-// what I care about most"): an entry passes when its rating meets every
-// chosen threshold; entries without a category rating don't match a set
-// filter. State is ephemeral in v1 (no shareable URLs).
+// Unified filter toolbar (prototype option A, owner-approved 2026-12-22):
+// one row — [Rating ▾] [Tags ▾] [Clear all] — popovers hold the controls,
+// one open at a time, any tap outside dismisses, Escape closes. Tags are
+// include-only (the old tri-state include/exclude cycle is gone); rating
+// filters are minimums against community averages. A live count sits
+// above the cards. Models get both popovers; blog gets Tags only.
 export default function EntryList({
   kind,
   entries,
@@ -25,13 +21,16 @@ export default function EntryList({
   entries: Entry[];
 }) {
   const [included, setIncluded] = useState<string[]>([]);
-  const [excluded, setExcluded] = useState<string[]>([]);
   const [minRatings, setMinRatings] = useState<
     Partial<Record<RatingKey, number>>
   >({});
+  const [openPop, setOpenPop] = useState<"rating" | "tags" | null>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
   // community scores: one batch call for the whole list (models only)
-  const { ratings: ratingStats } = useRatings(kind === "models" ? entries : []);
+  const { ratings: ratingStats } = useRatings(
+    kind === "models" ? entries : []
+  );
 
   const availableTags = useMemo(() => {
     const set = new Set<string>();
@@ -39,134 +38,162 @@ export default function EntryList({
     return [...set].sort();
   }, [entries]);
 
+  // tap-away + Escape dismissal, matching the prototype's behavior
+  useEffect(() => {
+    if (!openPop) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (toolbarRef.current && !toolbarRef.current.contains(e.target as Node)) {
+        setOpenPop(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenPop(null);
+    };
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openPop]);
+
   const ratingActive = RATING_CATEGORIES.some((c) => minRatings[c.key]);
 
   const shown = entries.filter((e) => {
     const tags = e.tags ?? [];
     const includeOk =
       included.length === 0 || included.some((t) => tags.includes(t));
-    const excludeOk = !excluded.some((t) => tags.includes(t));
     // threshold runs against the community average; a category with no
-    // ratings doesn't match a set filter (same rule as before hydration)
+    // ratings doesn't match a set filter
     const ratingsOk = RATING_CATEGORIES.every((c) => {
       const min = minRatings[c.key];
       if (!min) return true;
       const v = ratingStats[e.slug]?.avg?.[c.key];
       return typeof v === "number" && v >= min;
     });
-    return includeOk && excludeOk && ratingsOk;
+    return includeOk && ratingsOk;
   });
 
-  function cycle(tag: string) {
-    if (included.includes(tag)) {
-      // include -> exclude
-      setIncluded((prev) => prev.filter((t) => t !== tag));
-      setExcluded((prev) => [...prev, tag]);
-    } else if (excluded.includes(tag)) {
-      // exclude -> off
-      setExcluded((prev) => prev.filter((t) => t !== tag));
-    } else {
-      setIncluded((prev) => [...prev, tag]);
-    }
+  function toggleTag(tag: string) {
+    setIncluded((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
   }
 
-  const filterActive = included.length > 0 || excluded.length > 0;
+  function clearAll() {
+    setIncluded([]);
+    setMinRatings({});
+  }
+
+  const filterActive = included.length > 0 || ratingActive;
+  const noun =
+    kind === "models"
+      ? shown.length === 1
+        ? "model"
+        : "models"
+      : shown.length === 1
+        ? "post"
+        : "posts";
 
   return (
     <>
-      {kind === "models" && (
-        <div className="rating-filter" role="group" aria-label="Filter by rating">
-          <span className="tag-filter-label">Rate</span>
-          {RATING_CATEGORIES.map((c) => (
-            <label className="rating-filter-item" key={c.key}>
-              {c.label}
-              <select
-                value={minRatings[c.key] ?? 0}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setMinRatings((prev) => {
-                    const next = { ...prev };
-                    if (v === 0) delete next[c.key];
-                    else next[c.key] = v;
-                    return next;
-                  });
-                }}
-                aria-label={`Minimum ${c.label.toLowerCase()} rating`}
-              >
-                <option value={0}>Any</option>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>
-                    ★{n}+
-                  </option>
+      <div
+        className="filter-toolbar"
+        role="group"
+        aria-label="Filter entries"
+        ref={toolbarRef}
+      >
+        {kind === "models" && (
+          <div className="filter-pop-wrap">
+            <button
+              type="button"
+              className="btn-chip"
+              aria-expanded={openPop === "rating"}
+              onClick={() =>
+                setOpenPop(openPop === "rating" ? null : "rating")
+              }
+            >
+              Rating ▾
+            </button>
+            {openPop === "rating" && (
+              <div className="filter-pop" aria-label="Minimum rating">
+                {RATING_CATEGORIES.map((c) => (
+                  <div className="filter-pop-row" key={c.key}>
+                    <span className="tag-filter-label">{c.label}</span>
+                    <select
+                      className="filter-select"
+                      value={minRatings[c.key] ?? 0}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setMinRatings((prev) => {
+                          const next = { ...prev };
+                          if (v === 0) delete next[c.key];
+                          else next[c.key] = v;
+                          return next;
+                        });
+                      }}
+                      aria-label={`Minimum ${c.label.toLowerCase()} rating`}
+                    >
+                      <option value={0}>Any</option>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <option key={n} value={n}>
+                          ★{n}+
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 ))}
-              </select>
-            </label>
-          ))}
-          {ratingActive && (
+              </div>
+            )}
+          </div>
+        )}
+
+        {availableTags.length > 0 && (
+          <div className="filter-pop-wrap">
             <button
               type="button"
-              className="tag-clear"
-              onClick={() => setMinRatings({})}
-            >
-              Clear
-            </button>
-          )}
-        </div>
-      )}
-      {availableTags.length > 0 && (
-        <div className="tag-filter" role="group" aria-label="Filter by tag">
-          <span className="tag-filter-label">Filter</span>
-          {availableTags.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={
-                included.includes(t)
-                  ? "tag-chip on"
-                  : excluded.includes(t)
-                    ? "tag-chip off"
-                    : "tag-chip"
+              className="btn-chip"
+              aria-expanded={openPop === "tags"}
+              onClick={() =>
+                setOpenPop(openPop === "tags" ? null : "tags")
               }
-              aria-pressed={included.includes(t)}
-              aria-label={
-                included.includes(t)
-                  ? `${t} (included — click to exclude)`
-                  : excluded.includes(t)
-                    ? `${t} (excluded — click to clear)`
-                    : `${t} (click to include)`
-              }
-              title={
-                included.includes(t)
-                  ? "Click to exclude"
-                  : excluded.includes(t)
-                    ? "Click to clear"
-                    : "Click to include"
-              }
-              onClick={() => cycle(t)}
             >
-              {t}
+              Tags ▾
             </button>
-          ))}
-          {filterActive && (
-            <button
-              type="button"
-              className="tag-clear"
-              onClick={() => {
-                setIncluded([]);
-                setExcluded([]);
-              }}
-            >
-              Clear
-            </button>
-          )}
-        </div>
-      )}
+            {openPop === "tags" && (
+              <div className="filter-pop right" aria-label="Filter by tag">
+                <span className="tag-filter-label">Include tags</span>
+                <div className="tag-cloud">
+                  {availableTags.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={included.includes(t) ? "tag-chip on" : "tag-chip"}
+                      aria-pressed={included.includes(t)}
+                      onClick={() => toggleTag(t)}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {filterActive && (
+          <button type="button" className="tag-clear" onClick={clearAll}>
+            Clear all
+          </button>
+        )}
+      </div>
+
+      <p className="count-line">
+        {shown.length} {noun}
+      </p>
+
       {shown.length === 0 ? (
-        <p className="no-matches">
-          {ratingActive
-            ? "No entries meet the rating filters."
-            : "No entries match the selected tags."}
-        </p>
+        <p className="no-matches">No entries match the filters.</p>
       ) : (
         <div className="cards">
           {shown.map((e) =>

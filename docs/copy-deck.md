@@ -64,9 +64,15 @@ are gone (owner decision 2026-12-22). Label tier, vetoable:
   community stars instead: overall + exact number + `N ratings`, plus one
   compact row per category; `No ratings yet` on empty boards. Cards and
   the /models filters hydrate from the batch ratings API.
-- **/models filter:** `Rate` label, one select per category — `Any`, `★1+` …
-  `★5+` (thresholds run against community averages); empty result line
-  `No entries meet the rating filters.`
+- **Filters** (unified toolbar, prototype option A — owner-approved
+  2026-12-22): one row — `Rating ▾` / `Tags ▾` popover buttons +
+  `Clear all` (only when filters are active) + a live count line
+  (`5 models` / `1 post`). Rating popover: one `Any` / `★1+` … `★5+`
+  select per category, thresholds against community averages. Tags
+  popover: `Include tags` — include-only chips (the old tri-state
+  include/exclude cycling is gone). Tap-away and Escape dismiss; one
+  popover at a time. Blog list gets the Tags popover only. Empty result
+  line: `No entries match the filters.`
 - Worker strings (not UI): `all three category ratings (1-5) are required`,
   `Model entries are edited via pull requests`.
 
