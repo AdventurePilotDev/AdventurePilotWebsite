@@ -52,12 +52,12 @@ export default function Byline({
       {author && formatted && <span className="byline-sep"> · </span>}
       {formatted && <time>{formatted}</time>}
       {formatted && updatedFormatted && (
-        <span className="byline-sep"> · </span>
+        // one unit so the wrap never orphans "updated" from its date
+        <span className="byline-updated">
+          <span className="byline-sep"> · </span>updated{" "}
+          <time>{updatedFormatted}</time>
+        </span>
       )}
-      {formatted && updatedFormatted && (
-        <span>updated </span>
-      )}
-      {formatted && updatedFormatted && <time>{updatedFormatted}</time>}
     </p>
   );
 }

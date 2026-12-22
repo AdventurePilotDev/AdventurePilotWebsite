@@ -782,13 +782,15 @@ main.detail > section {
 main.detail .review-section { margin-bottom: 3.75px; }
 main.detail .back-link-row { margin-top: 42px; }
 
-/* editorial byline */
+/* editorial byline; wraps as units (author / date / "· updated date") so
+   the updated stamp can't overflow narrow screens */
 .byline {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; flex-wrap: wrap; row-gap: 6px; gap: 8px;
   font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
   margin-top: 20px;
 }
+.byline-updated { display: inline-flex; align-items: center; white-space: nowrap; }
 .byline-author { display: inline-flex; align-items: center; gap: 8px; }
 .byline strong { color: var(--ink); }
 .byline-avatar {
