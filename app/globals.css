@@ -790,7 +790,9 @@ main.detail .back-link-row { margin-top: 42px; }
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
   margin-top: 20px;
 }
-.byline-updated { display: inline-flex; align-items: center; white-space: nowrap; }
+/* inline (not inline-flex): a flex context would drop the whitespace-only
+   text node between "updated" and the date — UPDATEDDECEMBER */
+.byline-updated { display: inline; white-space: nowrap; }
 .byline-author { display: inline-flex; align-items: center; gap: 8px; }
 .byline strong { color: var(--ink); }
 .byline-avatar {
