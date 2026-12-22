@@ -75,10 +75,13 @@ are gone (owner decision 2026-12-22). Label tier, vetoable:
   `Clear all` (only when filters are active) + a live count line
   (`5 models` / `1 post`). Rating popover: one `Any` / `★1+` … `★5+`
   select per category, thresholds against community averages. Tags
-  popover: `Include tags` — include-only chips (the old tri-state
-  include/exclude cycling is gone). Tap-away and Escape dismiss; one
-  popover at a time. Blog list gets the Tags popover only. Empty result
-  line: `No entries match the filters.`
+  popover: **inline-control pills** (owner design 2026-12-22) — label +
+  always-visible red ✕ (exclude) / green ✓ (include); the selected
+  state tints the pill and darkens the chosen action; actions toggle,
+  states are mutually exclusive, label tap clears. No popover heading
+  text. Tap-away and Escape dismiss; one popover at a time. Blog list
+  gets the Tags popover only. Empty result line:
+  `No entries match the filters.`
 - Worker strings (not UI): `all three category ratings (1-5) are required`,
   `Model entries are edited via pull requests`.
 

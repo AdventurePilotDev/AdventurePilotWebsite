@@ -9,10 +9,11 @@ import { useRatings } from "./useRatings";
 
 // Unified filter toolbar (prototype option A, owner-approved 2026-12-22):
 // one row — [Rating ▾] [Tags ▾] [Clear all] — popovers hold the controls,
-// one open at a time, any tap outside dismisses, Escape closes. Tags are
-// include-only (the old tri-state include/exclude cycle is gone); rating
-// filters are minimums against community averages. A live count sits
-// above the cards. Models get both popovers; blog gets Tags only.
+// one open at a time, any tap outside dismisses, Escape closes. Tags use
+// inline-control pills (red ✕ exclude / green ✓ include, always visible;
+// owner design 2026-12-22); rating filters are minimums against community
+// averages. A live count sits above the cards. Models get both popovers;
+// blog gets Tags only.
 export default function EntryList({
   kind,
   entries,
@@ -21,6 +22,7 @@ export default function EntryList({
   entries: Entry[];
 }) {
   const [included, setIncluded] = useState<string[]>([]);
+  const [excluded, setExcluded] = useState<string[]>([]);
   const [minRatings, setMinRatings] = useState<
     Partial<Record<RatingKey, number>>
   >({});
@@ -63,6 +65,7 @@ export default function EntryList({
     const tags = e.tags ?? [];
     const includeOk =
       included.length === 0 || included.some((t) => tags.includes(t));
+    const excludeOk = !excluded.some((t) => tags.includes(t));
     // threshold runs against the community average; a category with no
     // ratings doesn't match a set filter
     const ratingsOk = RATING_CATEGORIES.every((c) => {
@@ -71,21 +74,38 @@ export default function EntryList({
       const v = ratingStats[e.slug]?.avg?.[c.key];
       return typeof v === "number" && v >= min;
     });
-    return includeOk && ratingsOk;
+    return includeOk && excludeOk && ratingsOk;
   });
 
-  function toggleTag(tag: string) {
+  // pill actions toggle; include/exclude are mutually exclusive; the label
+  // tap clears an active pill back to neutral
+  function toggleInclude(tag: string) {
     setIncluded((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
+    setExcluded((prev) => prev.filter((t) => t !== tag));
+  }
+
+  function toggleExclude(tag: string) {
+    setExcluded((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+    setIncluded((prev) => prev.filter((t) => t !== tag));
+  }
+
+  function clearTag(tag: string) {
+    setIncluded((prev) => prev.filter((t) => t !== tag));
+    setExcluded((prev) => prev.filter((t) => t !== tag));
   }
 
   function clearAll() {
     setIncluded([]);
+    setExcluded([]);
     setMinRatings({});
   }
 
-  const filterActive = included.length > 0 || ratingActive;
+  const filterActive =
+    included.length > 0 || excluded.length > 0 || ratingActive;
   const noun =
     kind === "models"
       ? shown.length === 1
@@ -162,19 +182,46 @@ export default function EntryList({
             </button>
             {openPop === "tags" && (
               <div className="filter-pop" aria-label="Filter by tag">
-                <span className="tag-filter-label">Include tags</span>
-                <div className="tag-cloud">
-                  {availableTags.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      className={included.includes(t) ? "tag-chip on" : "tag-chip"}
-                      aria-pressed={included.includes(t)}
-                      onClick={() => toggleTag(t)}
-                    >
-                      {t}
-                    </button>
-                  ))}
+                <div className="tag-pop-list">
+                  {availableTags.map((t) => {
+                    const inc = included.includes(t);
+                    const exc = excluded.includes(t);
+                    return (
+                      <span
+                        className={
+                          inc ? "tag-pill on" : exc ? "tag-pill off" : "tag-pill"
+                        }
+                        key={t}
+                      >
+                        <button
+                          type="button"
+                          className="pill-label"
+                          aria-pressed={inc || exc}
+                          onClick={() => clearTag(t)}
+                        >
+                          {t}
+                        </button>
+                        <button
+                          type="button"
+                          className="pill-act pill-x"
+                          aria-pressed={exc}
+                          aria-label={`Exclude ${t}`}
+                          onClick={() => toggleExclude(t)}
+                        >
+                          ✕
+                        </button>
+                        <button
+                          type="button"
+                          className="pill-act pill-check"
+                          aria-pressed={inc}
+                          aria-label={`Include ${t}`}
+                          onClick={() => toggleInclude(t)}
+                        >
+                          ✓
+                        </button>
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             )}

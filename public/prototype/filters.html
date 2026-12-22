@@ -221,8 +221,10 @@
         .rail .tag-cloud { flex-direction: row; flex-wrap: wrap; }
       }
 
-      /* ---- option E: inline-control tag pills ---- */
-      .pill-demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      /* ---- tag pills (option A's Tags popover) ---- */
+      .tag-pop-list {
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+      }
       .tag-pill {
         display: inline-flex; align-items: stretch; overflow: hidden;
         border: 2px solid var(--ink); border-radius: 999px; background: #fff;
@@ -262,11 +264,11 @@
         Big model carry real community numbers where they exist.
       </p>
       <p class="note">
-        Shared cleanup decisions in all four (veto any): one Clear + result
-        count instead of two · rating filters keep "minimum community
-        average" semantics. Tags: section E below supersedes the old
-        include-only chips — the expandable pill brings exclude back as an
-        explicit button (owner idea, 2026-12-22).
+        Shared cleanup decisions (veto any): one Clear + result count
+        instead of two · rating filters keep "minimum community average"
+        semantics · tags use inline-control pills (red ✕ exclude / green ✓
+        include) inside option A's Tags popover — owner-approved
+        2026-12-22.
       </p>
 
       <!-- ============ OPTION A: unified toolbar ============ -->
@@ -305,8 +307,7 @@
           <div class="pop-wrap">
             <button class="btn-chip" type="button" data-pop="tags">Tags ▾</button>
             <div class="pop" data-pop-panel="tags">
-              <span class="lbl">Include tags</span>
-              <div class="tag-cloud" data-tags></div>
+              <div class="tag-pop-list" data-tags></div>
             </div>
           </div>
           <button class="clear-link" type="button" data-clear hidden>Clear all</button>
@@ -377,25 +378,6 @@
         </div>
         <p class="count-line" data-count></p>
         <div class="cards" data-cards></div>
-      </section>
-
-      <!-- ============ OPTION E: inline-control tag pills ============ -->
-      <section class="opt" id="opt-e">
-        <h2>E — Inline-control tag pills</h2>
-        <p class="why">
-          The pill carries its controls inline, always visible: a red ✕
-          (exclude) and a green ✓ (include) built into the right side. Hit ✕
-          and the pill tints red with the ✕ darkening — excluded. Hit ✓ and
-          it tints green with the ✓ darkening — included. Hit the same action
-          again (or the label) to clear. This replaces the include-only
-          chips in option A's Tags popover — exclude returns, visibly.
-        </p>
-        <div class="pill-demo" id="pill-demo"></div>
-        <p class="count-line" id="pill-state"></p>
-        <p class="note">
-          ✕ and ✓ toggle; the two states are mutually exclusive. Label tap
-          clears an active pill.
-        </p>
       </section>
 
       <!-- ============ OPTION D: sidebar rail ============ -->
@@ -510,7 +492,12 @@
 
       // ---- per-option state + wiring
       document.querySelectorAll("[data-opt]").forEach((section) => {
-        const state = { mins: { lateral: 0, longitudinal: 0, traffic: 0 }, tags: new Set() };
+        const isA = section.id === "opt-a";
+        const state = {
+          mins: { lateral: 0, longitudinal: 0, traffic: 0 },
+          included: new Set(),
+          excluded: new Set(),
+        };
         const cardsEl = section.querySelector("[data-cards]");
         const countEl = section.querySelector("[data-count]");
         const clearEl = section.querySelector("[data-clear]");
@@ -518,7 +505,9 @@
 
         function activeCount() {
           return (
-            CATS.filter((c) => state.mins[c.key] > 0).length + state.tags.size
+            CATS.filter((c) => state.mins[c.key] > 0).length +
+            state.included.size +
+            state.excluded.size
           );
         }
 
@@ -528,7 +517,10 @@
               const min = state.mins[c.key];
               if (min && !(m.ratings && m.ratings[c.key] >= min)) return false;
             }
-            for (const t of state.tags) if (!m.tags.includes(t)) return false;
+            for (const t of state.included)
+              if (!m.tags.includes(t)) return false;
+            for (const t of state.excluded)
+              if (m.tags.includes(t)) return false;
             return true;
           });
           cardsEl.innerHTML = shown.length
@@ -552,21 +544,69 @@
           });
         });
 
-        // tag chips (include-only everywhere)
-        section.querySelectorAll("[data-tags]").forEach((cloud) => {
-          cloud.innerHTML = ALL_TAGS.map(
-            (t) => '<button class="tag-chip" type="button" data-tag="' + t + '">' + t + "</button>"
-          ).join("");
-          cloud.querySelectorAll("[data-tag]").forEach((chip) => {
-            chip.addEventListener("click", () => {
-              const t = chip.dataset.tag;
-              if (state.tags.has(t)) state.tags.delete(t);
-              else state.tags.add(t);
-              chip.classList.toggle("on", state.tags.has(t));
+        // tags: option A uses inline-control pills (red ✕ exclude /
+        // green ✓ include); the alternative sections keep simple
+        // include-only chips
+        const cloud = section.querySelector("[data-tags]");
+        function renderTags() {
+          if (!cloud) return;
+          if (isA) {
+            cloud.innerHTML = ALL_TAGS.map((t) => {
+              const inc = state.included.has(t);
+              const exc = state.excluded.has(t);
+              return (
+                '<span class="tag-pill ' + (inc ? "on" : exc ? "off" : "") + '" data-tag="' + t + '">' +
+                '<button type="button" class="pill-label" aria-pressed="' + (inc || exc) + '">' + t + "</button>" +
+                '<button type="button" class="pill-act pill-x" data-act="exclude" aria-pressed="' + exc + '" aria-label="Exclude ' + t + '">✕</button>' +
+                '<button type="button" class="pill-act pill-check" data-act="include" aria-pressed="' + inc + '" aria-label="Include ' + t + '">✓</button>' +
+                "</span>"
+              );
+            }).join("");
+          } else {
+            cloud.innerHTML = ALL_TAGS.map(
+              (t) =>
+                '<button class="tag-chip' + (state.included.has(t) ? " on" : "") + '" type="button" data-tag="' + t + '">' + t + "</button>"
+            ).join("");
+          }
+        }
+        if (cloud) {
+          cloud.addEventListener("click", (e) => {
+            const pill = e.target.closest("[data-tag]");
+            if (!pill) return;
+            const t = pill.dataset.tag;
+            const act = e.target.closest("[data-act]");
+            if (isA && act) {
+              // toggle; the two states are mutually exclusive
+              if (act.dataset.act === "exclude") {
+                if (state.excluded.has(t)) state.excluded.delete(t);
+                else {
+                  state.excluded.add(t);
+                  state.included.delete(t);
+                }
+              } else {
+                if (state.included.has(t)) state.included.delete(t);
+                else {
+                  state.included.add(t);
+                  state.excluded.delete(t);
+                }
+              }
+              renderTags();
               render();
-            });
+            } else if (isA && e.target.closest(".pill-label")) {
+              // label tap clears an active pill
+              state.included.delete(t);
+              state.excluded.delete(t);
+              renderTags();
+              render();
+            } else if (!isA) {
+              if (state.included.has(t)) state.included.delete(t);
+              else state.included.add(t);
+              renderTags();
+              render();
+            }
           });
-        });
+          renderTags();
+        }
 
         // star widgets (option C): click star = min, click same = clear
         const starWrap = section.querySelector("[data-starfilters]");
@@ -642,80 +682,16 @@
         // clear
         clearEl.addEventListener("click", () => {
           state.mins = { lateral: 0, longitudinal: 0, traffic: 0 };
-          state.tags.clear();
+          state.included.clear();
+          state.excluded.clear();
           section.querySelectorAll("select[data-min]").forEach((s) => (s.value = "0"));
-          section.querySelectorAll("[data-tag]").forEach((c) => c.classList.remove("on"));
           section.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("on"));
+          renderTags();
           render();
         });
 
         render();
       });
-
-      // ---- option E: inline-control tag pills ----
-      (() => {
-        const TAGS = [
-          "Requires Chestnut/Jetlink",
-          "Smooth",
-          "Aggressive",
-          "Daily driver",
-        ];
-        const demo = document.getElementById("pill-demo");
-        const stateLine = document.getElementById("pill-state");
-        const included = new Set();
-        const excluded = new Set();
-
-        function renderPills() {
-          demo.innerHTML = TAGS.map((t) => {
-            const inc = included.has(t);
-            const exc = excluded.has(t);
-            const state = inc ? "on" : exc ? "off" : "";
-            return (
-              '<span class="tag-pill ' + state + '" data-tag="' + t + '">' +
-              '<button type="button" class="pill-label" aria-pressed="' +
-              (inc || exc ? "true" : "false") + '">' + t + "</button>" +
-              '<button type="button" class="pill-act pill-x" data-act="exclude" aria-pressed="' +
-              exc + '" aria-label="Exclude ' + t + '">✕</button>' +
-              '<button type="button" class="pill-act pill-check" data-act="include" aria-pressed="' +
-              inc + '" aria-label="Include ' + t + '">✓</button>' +
-              "</span>"
-            );
-          }).join("");
-          const fmt = (s) => (s.size ? [...s].join(", ") : "none");
-          stateLine.textContent =
-            "Included: " + fmt(included) + " · Excluded: " + fmt(excluded);
-        }
-
-        demo.addEventListener("click", (e) => {
-          const pill = e.target.closest(".tag-pill");
-          if (!pill) return;
-          const t = pill.dataset.tag;
-          const act = e.target.closest("[data-act]");
-          if (act) {
-            // toggle: same action again clears; the other state is cleared
-            if (act.dataset.act === "exclude") {
-              if (excluded.has(t)) excluded.delete(t);
-              else {
-                excluded.add(t);
-                included.delete(t);
-              }
-            } else {
-              if (included.has(t)) included.delete(t);
-              else {
-                included.add(t);
-                excluded.delete(t);
-              }
-            }
-          } else if (e.target.closest(".pill-label")) {
-            // label tap clears an active pill (neutral: nothing to clear)
-            included.delete(t);
-            excluded.delete(t);
-          }
-          renderPills();
-        });
-
-        renderPills();
-      })();
     </script>
   </body>
 </html>
