@@ -1,0 +1,384 @@
+<!doctype html>
+<!--
+  PROTOTYPE: referral share for two developers — Getting Started card +
+  footer link. Not linked from the site; review, then port to the real
+  gs-strip area + Footer.
+
+  The idea: AdventurePilot links out to comma 4 hardware. Two devs want to
+  share their referral codes without favoring either. So the outbound link
+  carries ONE code chosen per visit, at random — the visitor never sees the
+  code, just a "Get a Comma 4" button. Fairness is statistical: every visit
+  is an independent coin flip, so the split converges to ~50/50 over volume
+  (short windows can skew — the simulator below shows that honestly).
+
+  Owner decisions (2026-12-24):
+    - placement: Getting Started card (primary) + quiet footer link (secondary)
+    - rotation: RANDOM PER VISIT (independent flip each page load — not a
+      clock slot). Side benefit: reload to see both codes, no clock-watching.
+    - disclosure: small "referral link" tag near the CTA (wording TBD)
+
+  PLACEHOLDERS (do not ship as-is):
+    - codes DEV-A / DEV-B and their URLs are fake — swap for the real comma 4
+      referral links (lib/referrals.ts config array; a 3rd dev = one entry)
+    - card copy is a flagged placeholder line — owner-approved copy replaces it
+    - "Get a Comma 4" button label is the owner's own phrasing, kept as-is
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      :root {
+        --paper: #fcfcfb;
+        --ink: #101013;
+        --ink-soft: #565b61;
+        --gold: #fde01c;
+        --gold-deep: #d9be00;
+        --line: rgba(16, 16, 19, 0.16);
+        --font-display: "Overpass", sans-serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+        line-height: 1.65;
+        padding: 40px 20px 120px;
+      }
+      .wrap { max-width: 980px; margin: 0 auto; }
+      .kicker {
+        font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      h1 {
+        font-family: var(--font-display); font-weight: 900; font-size: 40px;
+        line-height: 1.1; margin: 10px 0 14px; text-transform: uppercase;
+        letter-spacing: -0.01em;
+      }
+      .lede { color: var(--ink-soft); max-width: 640px; margin-bottom: 8px; }
+      .note {
+        background: #fff; border: 2px solid var(--ink); border-radius: 10px;
+        box-shadow: 4px 4px 0 var(--ink); padding: 16px 20px; margin: 22px 0;
+        font-size: 13.5px; color: var(--ink-soft);
+      }
+      .note strong { color: var(--ink); }
+      section.opt { margin: 44px 0; }
+      section.opt > h2 {
+        font-family: var(--font-display); font-weight: 900; font-size: 22px;
+        text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 6px;
+      }
+      .why { color: var(--ink-soft); font-size: 14px; max-width: 680px; margin-bottom: 18px; }
+
+      /* ---- shared button language (matches globals.css) ---- */
+      .btn-ink {
+        display: inline-block; background: var(--ink); color: var(--paper);
+        font-weight: 600; font-size: 15px; padding: 14px 28px; border-radius: 6px;
+        text-decoration: none; cursor: pointer; border: 0;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .btn-ink:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--gold); }
+      .ref-tag {
+        font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+        letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .ref-tag::before {
+        content: ""; width: 7px; height: 7px; border-radius: 50%;
+        background: var(--gold); border: 1.5px solid var(--ink);
+      }
+
+      /* ---- A: Getting Started card (mirrors .gs-strip) ---- */
+      .gs-card {
+        display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+        background: #fff; border: 2px solid var(--ink); border-radius: 10px;
+        box-shadow: 6px 6px 0 var(--ink); padding: 26px 32px;
+      }
+      .chip {
+        font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+        letter-spacing: 0.14em; color: var(--ink); background: var(--gold);
+        border: 2px solid var(--ink); border-radius: 6px; padding: 5px 11px;
+        box-shadow: 3px 3px 0 var(--ink), 0 0 14px rgba(253, 224, 28, 0.75);
+        white-space: nowrap;
+      }
+      .gs-copy { color: var(--ink-soft); font-size: 14px; max-width: 380px; }
+      .gs-cta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+      /* ---- B: footer mock (mirrors footer + .foot-links) ---- */
+      .foot-mock {
+        background: var(--ink); color: var(--paper); padding: 34px 32px;
+        border-top: 6px solid var(--gold); border-radius: 10px;
+        border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--gold);
+      }
+      .foot-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+      .foot-brand { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; font-size: 15px; }
+      .foot-links { display: flex; gap: 22px; flex-wrap: wrap; row-gap: 10px; margin-left: auto; align-items: center; }
+      .foot-links a { color: #b9bec4; text-decoration: none; font-size: 13.5px; }
+      .foot-links a:hover { color: var(--gold); }
+      .foot-links a.ref { color: var(--paper); font-weight: 600; border-bottom: 2px solid var(--gold); }
+      .foot-ref-note {
+        font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+        text-transform: uppercase; color: #b9bec4;
+      }
+      .foot-disclaimer { color: #b9bec4; font-size: 11px; margin-top: 20px; max-width: 640px; }
+
+      /* ---- C: dev readout (clearly not user-facing) ---- */
+      .dev-panel {
+        border: 2px dashed var(--ink-soft); border-radius: 10px; padding: 22px 24px;
+        background: #fff;
+      }
+      .dev-label {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: #c8402e;
+        display: inline-block; border: 2px solid #c8402e; border-radius: 6px;
+        padding: 3px 9px; margin-bottom: 16px;
+      }
+      .dev-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+      .code-chip {
+        font-family: var(--font-mono); font-size: 15px; font-weight: 700;
+        letter-spacing: 0.1em; border-radius: 6px; padding: 6px 14px; border: 2px solid var(--ink);
+      }
+      .code-chip.gold { background: var(--gold); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+      .code-chip.outline { background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink-soft); }
+      .dev-url { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); word-break: break-all; }
+      .btn-line {
+        display: inline-block; background: #fff; color: var(--ink); border: 2px solid var(--ink);
+        font-weight: 600; font-size: 14px; padding: 10px 20px; border-radius: 6px;
+        cursor: pointer; transition: background 0.2s;
+      }
+      .btn-line:hover { background: rgba(16, 16, 19, 0.06); }
+      .log-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 8px; }
+      #flip-log { display: flex; gap: 8px; flex-wrap: wrap; }
+      .log-chip {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        border-radius: 5px; padding: 3px 8px; border: 1.5px solid var(--ink);
+      }
+      .log-chip.gold { background: var(--gold); }
+      .log-chip.outline { background: #fff; }
+
+      /* ---- D: fairness simulator ---- */
+      .sim-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+      .sim-bars { display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
+      .sim-row { display: grid; grid-template-columns: 70px 1fr 110px; align-items: center; gap: 14px; }
+      .sim-row .code-chip { font-size: 12px; padding: 4px 10px; justify-self: start; }
+      .bar-track { background: #fff; border: 2px solid var(--ink); border-radius: 999px; height: 26px; overflow: hidden; }
+      .bar-fill { height: 100%; width: 0; transition: width 0.6s ease; }
+      .bar-fill.gold { background: var(--gold); }
+      .bar-fill.ink { background: var(--ink); }
+      .sim-count { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); }
+      .sim-result-note { color: var(--ink-soft); font-size: 13px; margin-top: 16px; max-width: 620px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <span class="kicker">Prototype · Referral share</span>
+      <h1>Two codes, fair share</h1>
+      <p class="lede">
+        A "Get a Comma 4" link that carries one of two developers' referral
+        codes, picked at random per visit. The visitor never sees the code.
+        Below: the two placements, a dev-only readout, and a fairness
+        simulator.
+      </p>
+      <div class="note">
+        <strong>Placeholders:</strong> codes <code>DEV-A</code>/<code>DEV-B</code>
+        and their URLs are fake — swap for the real comma 4 referral links.
+        Card copy is a flagged placeholder. Disclosure wording is TBD.
+      </div>
+
+      <!-- ============ A: GETTING STARTED CARD ============ -->
+      <section class="opt" id="opt-gs">
+        <h2>A — Getting Started card</h2>
+        <p class="why">
+          Primary placement. Sits with the existing getting-started hardware
+          language (chip + line + action). The button's link carries this
+          visit's randomly chosen code.
+        </p>
+        <div class="gs-card">
+          <span class="chip">COMMA 4</span>
+          <p class="gs-copy">
+            [ placeholder copy — owner-approved referral line goes here ]
+          </p>
+          <div class="gs-cta">
+            <a class="btn-ink" data-ref-link href="#">Get a Comma 4</a>
+            <span class="ref-tag">referral link</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ B: FOOTER LINK ============ -->
+      <section class="opt" id="opt-footer">
+        <h2>B — Footer link</h2>
+        <p class="why">
+          Quiet secondary touchpoint — always present, zero intrusiveness.
+          Same random code as the card on this visit (one flip per page load
+          feeds every placement).
+        </p>
+        <div class="foot-mock">
+          <div class="foot-row">
+            <span class="foot-brand">AdventurePilot</span>
+            <div class="foot-links">
+              <a href="#">Getting Started</a>
+              <a href="#">Models</a>
+              <a href="#">Blog</a>
+              <a class="ref" data-ref-link href="#">Get a Comma 4</a>
+              <span class="foot-ref-note">referral</span>
+              <a href="#">GitHub</a>
+            </div>
+          </div>
+          <p class="foot-disclaimer">
+            [ placeholder disclaimer ] · © 2026 · AdventurePilot
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ C: DEV READOUT ============ -->
+      <section class="opt" id="opt-dev">
+        <h2>C — Dev readout</h2>
+        <p class="why">
+          Not user-facing — a review aid. Shows which code this "visit" got,
+          lets you re-roll (simulate a fresh visit), and logs recent flips.
+          Reload the page for a genuinely new visit.
+        </p>
+        <div class="dev-panel">
+          <span class="dev-label">Dev view — not user-facing</span>
+          <div class="dev-row">
+            <span>This visit's code:</span>
+            <span class="code-chip gold" id="dev-chip">—</span>
+            <button class="btn-line" id="reroll" type="button">Re-roll visit ↻</button>
+          </div>
+          <div class="dev-url" id="dev-url">—</div>
+          <div class="log-title">Recent flips (newest first)</div>
+          <div id="flip-log"></div>
+        </div>
+      </section>
+
+      <!-- ============ D: FAIRNESS SIMULATOR ============ -->
+      <section class="opt" id="opt-sim">
+        <h2>D — Fairness simulator</h2>
+        <p class="why">
+          Fires independent random visits and tallies the split. Random-per-
+          visit is fair in expectation, not per window — short runs can skew,
+          which this shows honestly. Balance converges as volume grows.
+        </p>
+        <div class="sim-controls">
+          <button class="btn-line" data-sim="100" type="button">Simulate 100 visits</button>
+          <button class="btn-line" data-sim="500" type="button">Simulate 500 visits</button>
+          <button class="btn-line" data-sim="1000" type="button">Simulate 1,000 visits</button>
+        </div>
+        <div class="sim-bars">
+          <div class="sim-row">
+            <span class="code-chip gold" id="sim-chip-a">DEV-A</span>
+            <div class="bar-track"><div class="bar-fill gold" id="bar-a"></div></div>
+            <span class="sim-count" id="count-a">0 (0%)</span>
+          </div>
+          <div class="sim-row">
+            <span class="code-chip outline" id="sim-chip-b">DEV-B</span>
+            <div class="bar-track"><div class="bar-fill ink" id="bar-b"></div></div>
+            <span class="sim-count" id="count-b">0 (0%)</span>
+          </div>
+        </div>
+        <p class="sim-result-note" id="sim-note"></p>
+      </section>
+
+      <div class="note">
+        <strong>Porting notes (later, not now):</strong> real referral URLs go
+        in a small config array (a third developer = one more entry). The
+        per-visit flip is a tiny client script that sets the link's href on
+        load — the static export bakes neither code, so both stay reachable.
+        Disclosure wording and card copy need owner approval before ship.
+      </div>
+    </div>
+
+    <script>
+      // ---- placeholder referral codes (swap for real comma 4 links) ----
+      // Plain array on purpose: adding a developer = one entry.
+      const CODES = [
+        { id: "DEV-A", url: "https://comma.ai/?ref=DEV-A" },
+        { id: "DEV-B", url: "https://comma.ai/?ref=DEV-B" },
+      ];
+
+      const flipLog = [];
+
+      function pickRandom() {
+        return CODES[Math.floor(Math.random() * CODES.length)];
+      }
+
+      function chipClass(code) {
+        // DEV-A = gold, others = outline (review-legibility only; users
+        // never see the code)
+        return CODES.indexOf(code) === 0 ? "gold" : "outline";
+      }
+
+      function applyCode(code, { log = true } = {}) {
+        // wire every placement on the page to this visit's code
+        document.querySelectorAll("[data-ref-link]").forEach((a) => {
+          a.href = code.url;
+        });
+        const chip = document.getElementById("dev-chip");
+        chip.textContent = code.id;
+        chip.className = "code-chip " + chipClass(code);
+        document.getElementById("dev-url").textContent = code.url;
+        if (log) {
+          flipLog.unshift(code.id);
+          if (flipLog.length > 12) flipLog.pop();
+          renderLog();
+        }
+      }
+
+      function renderLog() {
+        document.getElementById("flip-log").innerHTML = flipLog
+          .map(
+            (id, i) =>
+              '<span class="log-chip ' +
+              (id === "DEV-A" ? "gold" : "outline") +
+              '">' +
+              id +
+              "</span>"
+          )
+          .join("");
+      }
+
+      function simulate(n) {
+        const counts = CODES.map(() => 0);
+        for (let i = 0; i < n; i++) counts[CODES.indexOf(pickRandom())]++;
+        const total = n;
+        counts.forEach((c, i) => {
+          const pct = ((c / total) * 100).toFixed(1);
+          document.getElementById("bar-" + (i === 0 ? "a" : "b")).style.width =
+            (c / total) * 100 + "%";
+          document.getElementById("count-" + (i === 0 ? "a" : "b")).textContent =
+            c.toLocaleString() + " (" + pct + "%)";
+        });
+        const spread = Math.abs(counts[0] - counts[1]);
+        document.getElementById("sim-note").textContent =
+          n.toLocaleString() +
+          " simulated visits → split " +
+          counts[0].toLocaleString() +
+          " / " +
+          counts[1].toLocaleString() +
+          " (gap of " +
+          spread.toLocaleString() +
+          "). " +
+          (spread / total < 0.05
+            ? "Within ~5% — converging nicely."
+            : "Notice the gap: short windows skew. That's expected variance, not bias — it shrinks as volume grows.");
+      }
+
+      // ---- wire up ----
+      document.getElementById("reroll").addEventListener("click", () => {
+        applyCode(pickRandom());
+      });
+      document.querySelectorAll("[data-sim]").forEach((btn) => {
+        btn.addEventListener("click", () => simulate(parseInt(btn.dataset.sim, 10)));
+      });
+
+      // first "visit" on page load = one random flip, fed to all placements
+      applyCode(pickRandom());
+    </script>
+  </body>
+</html>
