@@ -221,8 +221,6 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 .hero-ref .ref-link:hover{border-bottom-color:var(--ink)}
 /* footer: a deliberate second row so the referral sits under "Getting Started" */
 .foot-links-col{display:flex;flex-direction:column;gap:12px}
-.foot-links a.ref{color:var(--paper)}
-.foot-ref-note{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#B9BEC4}
 /* dev-only readout chip */
 .ref-dev{
   position:fixed;left:16px;bottom:16px;z-index:300;display:flex;align-items:center;gap:10px;
@@ -325,8 +323,7 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
         <a href="#" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div class="foot-links">
-        <a class="ref" data-ref-link href="#">Get a Comma 4</a>
-        <span class="foot-ref-note">referral</span>
+        <a data-ref-link href="#" title="Referral link — supports AdventurePilot's development">Get a Comma 4<span aria-hidden="true"> ♥&#xFE0E;</span></a>
       </div>
     </div>
     <span class="copy">© 2026 · AdventurePilot</span>
