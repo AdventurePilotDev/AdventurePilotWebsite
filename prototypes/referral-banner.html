@@ -17,9 +17,11 @@
       clock slot). Side benefit: reload to see both codes, no clock-watching.
     - disclosure: small "referral link" tag near the CTA (wording TBD)
 
+  SEEDED (2026-12-24): the two real comma 4 referral links —
+  refer.comma.ai/VUCSS6J and refer.comma.ai/9ET9VC8 (the second arrived as
+  a t.co shortlink; both expand to comma.ai/shop/comma-four?ref=<code>).
+
   PLACEHOLDERS (do not ship as-is):
-    - codes DEV-A / DEV-B and their URLs are fake — swap for the real comma 4
-      referral links (lib/referrals.ts config array; a 3rd dev = one entry)
     - card copy is a flagged placeholder line — owner-approved copy replaces it
     - "Get a Comma 4" button label is the owner's own phrasing, kept as-is
 -->
@@ -185,9 +187,9 @@
         simulator.
       </p>
       <div class="note">
-        <strong>Placeholders:</strong> codes <code>DEV-A</code>/<code>DEV-B</code>
-        and their URLs are fake — swap for the real comma 4 referral links.
-        Card copy is a flagged placeholder. Disclosure wording is TBD.
+        <strong>Seeded:</strong> the two real referral links —
+        <code>VUCSS6J</code> / <code>9ET9VC8</code>. Card copy and disclosure
+        wording are still placeholders pending owner approval.
       </div>
 
       <!-- ============ A: GETTING STARTED CARD ============ -->
@@ -272,12 +274,12 @@
         </div>
         <div class="sim-bars">
           <div class="sim-row">
-            <span class="code-chip gold" id="sim-chip-a">DEV-A</span>
+            <span class="code-chip gold" id="sim-chip-a">VUCSS6J</span>
             <div class="bar-track"><div class="bar-fill gold" id="bar-a"></div></div>
             <span class="sim-count" id="count-a">0 (0%)</span>
           </div>
           <div class="sim-row">
-            <span class="code-chip outline" id="sim-chip-b">DEV-B</span>
+            <span class="code-chip outline" id="sim-chip-b">9ET9VC8</span>
             <div class="bar-track"><div class="bar-fill ink" id="bar-b"></div></div>
             <span class="sim-count" id="count-b">0 (0%)</span>
           </div>
@@ -295,11 +297,11 @@
     </div>
 
     <script>
-      // ---- placeholder referral codes (swap for real comma 4 links) ----
+      // ---- seeded comma 4 referral links ----
       // Plain array on purpose: adding a developer = one entry.
       const CODES = [
-        { id: "DEV-A", url: "https://comma.ai/?ref=DEV-A" },
-        { id: "DEV-B", url: "https://comma.ai/?ref=DEV-B" },
+        { id: "VUCSS6J", url: "https://refer.comma.ai/VUCSS6J" },
+        { id: "9ET9VC8", url: "https://refer.comma.ai/9ET9VC8" },
       ];
 
       const flipLog = [];
@@ -309,8 +311,8 @@
       }
 
       function chipClass(code) {
-        // DEV-A = gold, others = outline (review-legibility only; users
-        // never see the code)
+        // first entry = gold, others = outline (review-legibility only;
+        // users never see the code)
         return CODES.indexOf(code) === 0 ? "gold" : "outline";
       }
 
@@ -335,7 +337,7 @@
           .map(
             (id, i) =>
               '<span class="log-chip ' +
-              (id === "DEV-A" ? "gold" : "outline") +
+              (id === CODES[0].id ? "gold" : "outline") +
               '">' +
               id +
               "</span>"

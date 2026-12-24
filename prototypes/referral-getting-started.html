@@ -2,9 +2,10 @@
 <!--
   PROTOTYPE (proposal): the referral share placement shown in context on the
   Getting Started page. This is a COPY of concept-2-getting-started.html with
-  the referral card + footer link injected — the approved concept file is
+  the referral hero line + footer link injected — the approved concept file is
   untouched. Standalone design, dev readout, and fairness simulator live in
-  referral-banner.html. Codes and copy are placeholders.
+  referral-banner.html. Referral URLs are the real seeded links (2026-12-24);
+  the hero copy is still a draft pending owner approval.
 -->
 <html lang="en">
 <head>
@@ -446,12 +447,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpModal.hidden)closeHelp(
 </div>
 <script>
 // Referral proposal: one random code per page load, wired to every
-// [data-ref-link] (GS card button + footer link). Reload or re-roll for a
-// new visit. Codes are placeholders — swap for the real comma 4 referral URLs.
+// [data-ref-link] (GS hero link + footer link). Reload or re-roll for a
+// new visit. Seeded 2026-12-24 with the two real comma 4 referral links;
+// both expand to comma.ai/shop/comma-four?ref=<code>.
 (function () {
   var CODES = [
-    { id: "DEV-A", url: "https://comma.ai/?ref=DEV-A" },
-    { id: "DEV-B", url: "https://comma.ai/?ref=DEV-B" },
+    { id: "VUCSS6J", url: "https://refer.comma.ai/VUCSS6J" },
+    { id: "9ET9VC8", url: "https://refer.comma.ai/9ET9VC8" },
   ];
   function pick() { return CODES[Math.floor(Math.random() * CODES.length)]; }
   function apply(code) {
