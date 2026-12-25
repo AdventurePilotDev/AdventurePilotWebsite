@@ -393,6 +393,17 @@
       "keysNote": "not in Sunnylink schema; tag maintained by hand"
     },
     {
+      "n": "Longitudinal Control (Alpha)",
+      "c": "vehicle",
+      "t": "",
+      "h": "any",
+      "keys": [
+        "AlphaLongitudinalEnabled"
+      ],
+      "b": "Sunnypilot's alpha longitudinal control. Not an AdventurePilot-specific setting, but recommended on every harness: it's what lets the car follow speed and distance, and several speed settings need it.",
+      "how": "Off by default. Enable it in the Developer menu, or in Sunnylink."
+    },
+    {
       "n": "MADS",
       "c": "vehicle",
       "t": "",
@@ -501,5 +512,30 @@
       ],
       "b": "Brings back cruise resume: after a stop, pick up where you left off without re-dialing the speed."
     }
-  ]
+  ],
+  "recs": {
+    "base": [
+      "Lane Centering",
+      "Longitudinal Control (Alpha)",
+      "MADS",
+      "Speed Badge",
+      "OSM Maps: Around Me"
+    ],
+    "long": [
+      "Lane Centering",
+      "Longitudinal Control (Alpha)",
+      "MADS",
+      "Model Speed Boost",
+      "Curve Speed Control",
+      "Following Distance Offset"
+    ],
+    "angle": [
+      "Lane Centering",
+      "Longitudinal Control (Alpha)",
+      "MADS",
+      "Model Speed Boost",
+      "Curve Speed Control",
+      "Following Distance Offset"
+    ]
+  }
 }

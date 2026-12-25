@@ -659,14 +659,10 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
   var DOCS = "https://github.com/AdventurePilotDev/AdventurePilot/blob/instructions/";
   var CATS = { speed: "Speed control", lane: "Lane, models & display", vehicle: "Vehicle-specific" };
   var TAGS = { dev: "dev today", "stg+dev": "stg + dev today" };
-  // Curated "most useful for this harness" set: beginner-friendly, no tuning
-  // knowledge needed, genuine experience wins. Experimental or pure-tuning
-  // features stay out. Draft curation pending owner review.
-  var RECS = {
-    base: ["Lane Centering", "MADS", "Speed Badge", "OSM Maps: Around Me"],
-    long: ["Lane Centering", "MADS", "Model Speed Boost", "Curve Speed Control", "Following Distance Offset"],
-    angle: ["Lane Centering", "MADS", "Model Speed Boost", "Curve Speed Control", "Following Distance Offset"],
-  };
+  // Curated "most useful for this harness" set lives in content/settings.json
+  // (recs): beginner-friendly, no tuning knowledge needed, genuine experience
+  // wins. Experimental or pure-tuning features stay out.
+  var RECS = {};
   var FEATURES = []; // single source of truth: content/settings.json, fetched at load
 
   function applies(f, harness) {
@@ -685,7 +681,7 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
       '<td class="fq">' + dot + "</td>" +
       '<td class="fbranch">' + tag + "</td>" +
       '<td class="fblurb">' + f.b + how + "</td>" +
-      '<td class="fdocs"><a href="' + DOCS + f.d + '" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>';
+      '<td class="fdocs">' + (f.d ? '<a href="' + DOCS + f.d + '" target="_blank" rel="noopener noreferrer">docs ↗</a>' : "") + "</td></tr>";
   }
   // draft empty-state copy pending owner approval
   function emptyMsg() {
@@ -768,6 +764,7 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
 
   fetch("../content/settings.json").then(function (r) { return r.json(); }).then(function (data) {
     FEATURES = data.settings;
+    RECS = data.recs;
     init();
   }).catch(function (e) {
     document.getElementById("feat-list").innerHTML = '<p class="path-src">Settings data failed to load.</p>';
