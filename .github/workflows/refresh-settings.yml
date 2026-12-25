@@ -24,8 +24,11 @@ jobs:
       - name: Recompute branch tags
         run: node scripts/gen-settings-branches.mjs --write
       - name: Open PR when tags changed
+        # built-in token, granted contents+PRs write by the permissions block
+        # above: enough to push the branch and open the PR on this repo.
+        # A repo secret PAT would only be needed for a dedicated bot identity.
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$(git status --porcelain content/settings.json)" ]; then
             echo "no tag changes"
