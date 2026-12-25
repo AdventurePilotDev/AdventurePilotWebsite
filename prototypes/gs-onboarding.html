@@ -274,10 +274,13 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 .path-src{margin:18px 0 0;font-size:11.5px;color:var(--ink-soft)}
 /* comma 4 (mici) settings UI is a horizontal scroller of big buttons, not a list:
    structure per openpilot selfdrive/ui/mici (NavScroller of BigButtons) */
-.scroll-strip{display:flex;gap:2cqw;align-items:stretch}
-.scroll-card{flex:0 0 30cqw;display:flex;flex-direction:column;align-items:center;gap:1.5cqw;border:2px solid transparent;border-radius:2.5cqw;padding:1.5cqw 1cqw}
+/* strip fills the space below the pinned menu name; cards center in it */
+.scroll-strip{display:flex;gap:2cqw;align-items:center;flex:1}
+/* one consistent card size for both menu levels, room for the tallest
+   content inside (3-line label or stacked pills) */
+.scroll-card{flex:0 0 32cqw;height:28cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;border:2px solid transparent;border-radius:2.5cqw;padding:1.5cqw 1cqw}
 /* sub-menu cards: label vertically centered, control pill to its right */
-.scroll-card.sub{flex:0 0 32cqw;flex-direction:row;align-items:center;gap:1.5cqw;padding:1.5cqw 2cqw}
+.scroll-card.sub{flex-direction:row;align-items:center;gap:1.5cqw;padding:1.5cqw 2cqw}
 .scroll-card.sub .clabel{flex:1 1 auto;text-align:left}
 .scroll-card.sub .card-ctrl{flex:0 0 auto;align-self:center}
 .scroll-card .tile{display:flex;align-items:center;justify-content:center;width:14cqw;height:14cqw;border:2px solid var(--ink);border-radius:2.5cqw;background:#fff}
