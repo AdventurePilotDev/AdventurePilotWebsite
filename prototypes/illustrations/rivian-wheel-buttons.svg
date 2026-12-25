@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" fill="none" role="img" aria-label="Rivian steering wheel controls: set-speed buttons flanking a knurled scroll wheel">
+  <!-- Rivian right-spoke wheel controls — 1D schematic in the AdventurePilot
+       line-art language (ink #101013 / paper #FCFCFB). Reference:
+       /home/lrossignol/Downloads/rivian-wheel-buttons.png (owner photo).
+       The photo shows the wheel pod only (panel, recessed tray, knurled
+       scroll wheel); the left/right set-speed buttons are separate elements
+       described by the owner: tap left -1mph, tap right +1mph, hold steps
+       +/-5mph; the RIGHT button's right side tapers in at the top
+       (asymmetrical with the left button). v1: shapes pass. -->
+
+  <!-- wheel pod: outer panel (housing); groove seam = gap to the pad edge.
+       Proportions scaled from the reference photo (panel ~2.6:1). -->
+  <rect x="200" y="60" width="360" height="142" rx="26" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
+
+  <!-- One-piece rocker pad: press left of the wheel = left button, press
+       right = right button; the pad pivots at the center wheel and reads as
+       a single unit (no seam between the zones). The unit's right edge
+       tapers in at the top (asymmetrical, per owner). -->
+  <path d="M246 80 L506 80 Q520 81 522 93 L536 168 Q538 182 524 182 L246 182 Q224 182 224 166 L224 94 Q224 80 246 80 Z"
+        fill="#FCFCFB" stroke="#101013" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- scroll wheel: seam ring + rounded square + diamond knurl -->
+  <rect x="317" y="82" width="126" height="99" rx="30" fill="none" stroke="#565B61" stroke-width="2"/>
+  <rect x="323" y="87" width="114" height="87" rx="26" fill="#FCFCFB"/>
+  <defs>
+    <pattern id="knurl" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0 H9 M0 0 V9" stroke="#101013" stroke-width="1.1" opacity="0.75"/>
+    </pattern>
+  </defs>
+  <rect x="323" y="87" width="114" height="87" rx="26" fill="url(#knurl)" stroke="none"/>
+  <rect x="323" y="87" width="114" height="87" rx="26" fill="none" stroke="#101013" stroke-width="3"/>
+</svg>
