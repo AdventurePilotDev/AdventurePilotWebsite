@@ -227,8 +227,9 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 .wizard .q{font-family:var(--font-display);font-weight:800;font-size:17px;margin-bottom:14px}
 .wizard .opts{display:flex;gap:14px;flex-wrap:wrap}
 .harness-btn{flex:1 1 240px;display:flex;align-items:stretch;border:2px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden;transition:transform .15s,box-shadow .15s}
-.harness-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--gold)}
 .harness-opt{flex:1 1 auto;text-align:left;background:transparent;border:0;padding:16px;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+/* region-scoped hovers: each half of the button lights only itself */
+.harness-opt:hover{background:var(--gold-deep)}
 .harness-btn.on{background:var(--gold);box-shadow:3px 3px 0 var(--ink)}
 /* gold partition: separate tap region for the harness "?" — never selects */
 .harness-why{flex:0 0 52px;background:var(--gold);border:0;border-left:2px solid var(--ink);font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
