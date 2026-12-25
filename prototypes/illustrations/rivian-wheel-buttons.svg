@@ -19,11 +19,12 @@
   <path d="M240 80 L514 80 Q538 81 546 100 L560 166 Q562 182 540 182 L240 182 Q210 182 210 152 L210 110 Q210 80 240 80 Z"
         fill="#FCFCFB" stroke="#101013" stroke-width="6" stroke-linejoin="round"/>
 
-  <!-- scroll wheel: seam ring + rounded square + diamond knurl. Per owner +
-       reference photo: the knurling stops short of the left and right edges,
-       leaving a smooth raised border on either side (marked by boundary
-       lines). Corner rounding dialed back rx 26 -> 16 per owner. -->
-  <rect x="317" y="82" width="126" height="99" rx="20" fill="none" stroke="#565B61" stroke-width="2"/>
+  <!-- scroll wheel: rounded square + diamond knurl. Per owner + reference
+       photo: the knurling stops short of the left and right edges, leaving a
+       smooth raised border on either side (marked by boundary lines). The
+       extra seam ring around the roller was removed per owner; the roller's
+       own outline is now a thick 6u line matching the button assembly
+       border. Corner rounding rx 16 per owner. -->
   <rect x="323" y="87" width="114" height="87" rx="16" fill="#FCFCFB"/>
   <defs>
     <pattern id="knurl" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -40,7 +41,9 @@
     <rect x="424" y="87" width="13" height="87"/>
   </g>
   <!-- knurl boundary lines: inner edge of each raised border. Bold per
-       owner; ends stop just short of the face top/bottom (no touching). -->
-  <path d="M336 94 L336 167 M424 94 L424 167" stroke="#101013" stroke-width="3.5" stroke-linecap="round"/>
-  <rect x="323" y="87" width="114" height="87" rx="16" fill="none" stroke="#101013" stroke-width="3"/>
+       owner; clipped to the face so the ends touch the top/bottom outline. -->
+  <g clip-path="url(#face-clip)">
+    <path d="M336 80 L336 181 M424 80 L424 181" stroke="#101013" stroke-width="3.5"/>
+  </g>
+  <rect x="323" y="87" width="114" height="87" rx="16" fill="none" stroke="#101013" stroke-width="6"/>
 </svg>
