@@ -40,7 +40,13 @@ export default function ReferralLink({
   }, []);
 
   return (
-    <a className={className} href={href ?? "#"} title={title}>
+    <a
+      className={className}
+      href={href ?? "#"}
+      title={title}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {children}
     </a>
   );
