@@ -4,6 +4,8 @@ import InstallPath from "../components/InstallPath";
 import InstallHelpModal from "../components/InstallHelpModal";
 import InteractSection from "../components/InteractSection";
 import InfoModal from "../components/InfoModal";
+import SettingsGuide from "../components/SettingsGuide";
+import SettingsPathModal from "../components/SettingsPathModal";
 
 export const metadata: Metadata = {
   title: "Getting Started",
@@ -56,6 +58,7 @@ export default function GettingStarted() {
             </article>
           </div>
           <InteractSection />
+          <SettingsGuide />
           <div className="disclaimer-block reveal">
             <p>{COPY.DISCLAIMER_FULL}</p>
           </div>
@@ -63,6 +66,7 @@ export default function GettingStarted() {
       </section>
       <InstallHelpModal />
       <InfoModal />
+      <SettingsPathModal />
     </main>
   );
 }
