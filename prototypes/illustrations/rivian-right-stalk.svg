@@ -51,8 +51,8 @@
   <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <!-- cluster compressed and right-aligned in the tray per owner -->
     <!-- 1. down double chevron (close to the wheel cluster) -->
-    <path d="M376 284 l7 6 l7 -6"/>
-    <path d="M376 293 l7 6 l7 -6"/>
+    <path d="M383 286 l3.5 3 l3.5 -3" stroke-width="1.8"/>
+    <path d="M383 292 l3.5 3 l3.5 -3" stroke-width="1.8"/>
     <!-- 2. autosteer glyph: tapered bars + steering wheel (spokes at 9, 3, 6) + hub -->
     <path d="M402 278 L396 306"/>
     <circle cx="418" cy="292" r="9"/>
