@@ -19,14 +19,27 @@
   <path d="M240 80 L514 80 Q538 81 546 100 L560 166 Q562 182 540 182 L240 182 Q210 182 210 152 L210 110 Q210 80 240 80 Z"
         fill="#FCFCFB" stroke="#101013" stroke-width="6" stroke-linejoin="round"/>
 
-  <!-- scroll wheel: seam ring + rounded square + diamond knurl -->
-  <rect x="317" y="82" width="126" height="99" rx="30" fill="none" stroke="#565B61" stroke-width="2"/>
-  <rect x="323" y="87" width="114" height="87" rx="26" fill="#FCFCFB"/>
+  <!-- scroll wheel: seam ring + rounded square + diamond knurl. Per owner +
+       reference photo: the knurling stops short of the left and right edges,
+       leaving a smooth raised border on either side (marked by boundary
+       lines). Corner rounding dialed back rx 26 -> 16 per owner. -->
+  <rect x="317" y="82" width="126" height="99" rx="20" fill="none" stroke="#565B61" stroke-width="2"/>
+  <rect x="323" y="87" width="114" height="87" rx="16" fill="#FCFCFB"/>
   <defs>
     <pattern id="knurl" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <path d="M0 0 H9 M0 0 V9" stroke="#101013" stroke-width="1.1" opacity="0.75"/>
     </pattern>
+    <clipPath id="face-clip">
+      <rect x="323" y="87" width="114" height="87" rx="16"/>
+    </clipPath>
   </defs>
-  <rect x="323" y="87" width="114" height="87" rx="26" fill="url(#knurl)" stroke="none"/>
-  <rect x="323" y="87" width="114" height="87" rx="26" fill="none" stroke="#101013" stroke-width="3"/>
+  <rect x="323" y="87" width="114" height="87" rx="16" fill="url(#knurl)" stroke="none"/>
+  <!-- raised side borders: paper margins where the knurling stops -->
+  <g clip-path="url(#face-clip)" fill="#FCFCFB">
+    <rect x="323" y="87" width="13" height="87"/>
+    <rect x="424" y="87" width="13" height="87"/>
+  </g>
+  <!-- knurl boundary lines: inner edge of each raised border -->
+  <path d="M336 93 L336 168 M424 93 L424 168" stroke="#101013" stroke-width="2" stroke-linecap="round"/>
+  <rect x="323" y="87" width="114" height="87" rx="16" fill="none" stroke="#101013" stroke-width="3"/>
 </svg>
