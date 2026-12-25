@@ -35,6 +35,9 @@
   <text x="34" y="452" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" letter-spacing="1" fill="#565B61">* when engaged</text>
 
   <!-- ============ stalk (ink line art, tilted up to the right) ============ -->
+  <!-- stalk-anim: rotation wrapper for the GIF/animation frames; pivot is the
+       ball-joint midpoint (left edge of the dome). rotate(0) = neutral. -->
+  <g id="stalk-anim" transform="rotate(0 166 368)">
   <g transform="rotate(-8 410 292)">
     <!-- tip cap first: the body overlaps it, so the cap reads as inset behind -->
     <rect x="560" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
@@ -73,5 +76,6 @@
       <text x="509" y="298">P</text>
     </g>
     <path d="M521 289 l-6 5 l6 5"/>
+  </g>
   </g>
 </svg>
