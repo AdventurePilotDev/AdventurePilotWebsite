@@ -13,8 +13,8 @@
   <!-- ============ stalk (ink line art, tilted up to the right) ============ -->
   <!-- stalk-anim: rotation wrapper for the GIF/animation frames; pivot is the
        ball-joint midpoint (left edge of the dome). rotate(0) = neutral. -->
-  <g id="stalk-anim" transform="rotate(0 166 368)">
-  <g transform="rotate(-8 410 292)">
+  <g id="stalk-anim" transform="rotate(0 161 350)">
+  <g transform="rotate(-4 410 292)">
     <!-- tip cap first: the body overlaps it, so the cap reads as inset behind -->
     <rect x="560" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
     <!-- one continuous body: ball-joint dome (left) -> neck flare -> paddle -> round right end -->
@@ -27,7 +27,7 @@
   </g>
 
   <!-- ============ faceplate markings (paper on ink, inside the same tilt) ============ -->
-  <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-4 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <!-- cluster compressed and right-aligned in the tray per owner -->
     <!-- 1. down double chevron (close to the wheel cluster) -->
     <path d="M383 286 l3.5 3 l3.5 -3" stroke-width="1.8"/>
