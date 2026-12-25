@@ -923,6 +923,9 @@ main.detail .back-link-row { margin-top: 42px; }
 .gs-section h2 {
   font-family: var(--font-display); font-weight: 800; font-size: 27px;
   letter-spacing: -.01em; margin-bottom: 6px;
+  /* the site-wide h2 rule uppercases; the guide's section titles are
+     sentence case in the approved design */
+  text-transform: none;
 }
 .gs-section .sec-kicker {
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;

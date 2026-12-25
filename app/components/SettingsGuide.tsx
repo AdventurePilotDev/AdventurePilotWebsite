@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { COPY } from "@/lib/copy";
 import { SETTINGS, type SettingEntry } from "@/lib/settings";
-import WhyDot from "./WhyDot";
+
 
 /**
  * Recommended-settings guide (getting-started page): harness wizard +
@@ -172,7 +172,20 @@ export default function SettingsGuide() {
               >
                 {COPY.GS_HARNESS_NAMES[h]}
               </button>
-              <WhyButton harness={h} />
+              {/* gold partition: separate tap region for the harness "?" —
+                  never selects a harness */}
+              <button
+                type="button"
+                className="harness-why"
+                aria-label={
+                  COPY.GS_HARNESS_WHYS[h as keyof typeof COPY.GS_HARNESS_WHYS]
+                }
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent("ap-why", { detail: h }))
+                }
+              >
+                ?
+              </button>
             </div>
           ))}
         </div>
@@ -230,7 +243,7 @@ export default function SettingsGuide() {
       ) : null}
 
       <p className="sec-foot">
-        {COPY.GS_SETTINGS_FOOT}{" "}
+        {COPY.GS_SETTINGS_FOOT}{" · "}
         <a
           href={COPY.GS_SETTINGS_FOOT_LINK_URL}
           target="_blank"
@@ -243,14 +256,3 @@ export default function SettingsGuide() {
   );
 }
 
-/* the harness "?" lives in its own gold partition (never selects a harness) */
-function WhyButton({ harness }: { harness: "base" | "long" | "angle" }) {
-  return (
-    <WhyDot
-      why={harness}
-      label={
-        COPY.GS_HARNESS_WHYS[harness as keyof typeof COPY.GS_HARNESS_WHYS]
-      }
-    />
-  );
-}
