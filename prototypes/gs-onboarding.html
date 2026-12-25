@@ -899,10 +899,7 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
     var f = FEATURES.filter(function (x) { return x.n === dot.getAttribute("data-path"); })[0];
     if (!f || !f.path) return;
     var html = "";
-    if (f.path.x3x) {
-      html += '<section class="device-block"><div class="device-head"><span class="device-chip">comma 3X</span></div>' +
-        '<div class="steps">' + pathSteps(f.path.x3x) + "</div></section>";
-    }
+    // comma 4 first, 3X below: same order as the branch install modal
     if (f.path.c4) {
       html += '<section class="device-block c4"><div class="device-head"><span class="device-chip">comma 4</span></div>';
       if (f.path.c4.steps) html += '<div class="steps">' + pathScrollSteps(f.path.c4.steps) + "</div>";
@@ -912,6 +909,10 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
           f.path.c4.web + " ↗</a></p>";
       }
       html += "</section>";
+    }
+    if (f.path.x3x) {
+      html += '<section class="device-block"><div class="device-head"><span class="device-chip">comma 3X</span></div>' +
+        '<div class="steps">' + pathSteps(f.path.x3x) + "</div></section>";
     }
     html += '<p class="path-src">Paths adapted from the AdventurePilot instructions docs. Screens are schematic; blurred items are neighbors, not literal placements.</p>';
     document.getElementById("pathTitle").textContent = "How to adjust " + f.n;
