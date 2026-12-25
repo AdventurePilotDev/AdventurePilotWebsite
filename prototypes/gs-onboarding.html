@@ -275,6 +275,7 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 .scroll-strip{display:flex;gap:2cqw;align-items:stretch}
 .scroll-card{flex:0 0 26cqw;display:flex;flex-direction:column;align-items:center;gap:1.5cqw;border:2px solid transparent;border-radius:2.5cqw;padding:1.5cqw 1cqw}
 .scroll-card .tile{width:12cqw;height:12cqw;border:2px solid var(--ink);border-radius:2.5cqw;background:#fff}
+.tile-ic{width:6.5cqw;height:6.5cqw;color:var(--ink);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .scroll-card .clabel{font-size:3cqw;font-weight:600;color:var(--ink);text-align:center;line-height:1.25}
 .scroll-card.hi{border-color:var(--ink);background:var(--gold)}
 .reassure{margin:14px 0 0;font-size:13.5px;color:var(--ink-soft)}
@@ -603,13 +604,26 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
   </div>
 </div>
 
+<!-- settings-path icon sprite: own ink-line glyphs (comma UI assets are LFS
+     brand assets; we draw our own so the set stays on-style and ours) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 9V3M9.4 13.5 4.2 16.5M14.6 13.5l5.2 3"/></symbol>
+  <symbol id="ic-models" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M17 10h3M17 14h3"/></symbol>
+  <symbol id="ic-network" viewBox="0 0 24 24"><path d="M5 9.5a10 10 0 0 1 14 0M8 13a6 6 0 0 1 8 0M12 17v.01"/></symbol>
+  <symbol id="ic-device" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M12 12v.01"/></symbol>
+  <symbol id="ic-curve" viewBox="0 0 24 24"><path d="M5 20c0-7 6-8 8-13M13 7l-3.5.5M13 7l-.5 3.5"/></symbol>
+  <symbol id="ic-boost" viewBox="0 0 24 24"><path d="M5 19 19 5M12 5h7v7"/></symbol>
+  <symbol id="ic-min" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+  <symbol id="ic-cruise" viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0M12 16l4.5-5.5"/><circle cx="12" cy="16" r="1"/></symbol>
+</svg>
+
 <!-- proposal: settings-path modal (prototype, data-driven; screens schematic) -->
 <div class="help-modal" id="pathModal" hidden>
   <div class="help-overlay" data-path-close></div>
   <div class="help-panel info">
     <button class="help-close" type="button" aria-label="Close" data-path-close>×</button>
     <h3 id="pathTitle"></h3>
-    <div class="body" id="pathBody"></div>
+    <div id="pathBody"></div>
   </div>
 </div>
 <script>
@@ -856,10 +870,22 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
         '<div class="screen"><span class="screen-title">' + step.screen + "</span>" + rows + "</div></div>";
     }).join("");
   }
+  var ICONS = {
+    "driving": "ic-wheel",
+    "models": "ic-models",
+    "network": "ic-network",
+    "device": "ic-device",
+    "curve speed control": "ic-curve",
+    "model speed boost": "ic-boost",
+    "boost min speed": "ic-min",
+    "use legacy (chill) speed control": "ic-cruise",
+    "initial cruise speed": "ic-cruise",
+  };
   function pathScrollSteps(steps) {
     return steps.map(function (step, i) {
       var cards = step.rows.map(function (name, r) {
-        return '<div class="scroll-card' + (r === step.hi ? " hi" : "") + '"><span class="tile" aria-hidden="true"></span><span class="clabel">' + name + "</span></div>";
+        var ic = ICONS[name] ? '<svg class="tile-ic" aria-hidden="true"><use href="#' + ICONS[name] + '"></use></svg>' : "";
+        return '<div class="scroll-card' + (r === step.hi ? " hi" : "") + '"><span class="tile">' + ic + '</span><span class="clabel">' + name + "</span></div>";
       }).join("");
       return '<div class="step"><div class="step-top"><span class="step-num">' + (i + 1) + "</span></div>" +
         '<div class="screen slim"><span class="screen-sub">' + step.screen + '</span><div class="scroll-strip">' + cards + "</div></div></div>";
