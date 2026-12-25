@@ -916,7 +916,10 @@ main.detail .back-link-row { margin-top: 42px; }
    =================================================================== */
 
 /* ---------- sections: kicker / title / sub ---------- */
-.gs-section { margin-top: 72px; }
+/* the prototype's global section{} padding (19.2/92) is not part of the
+   app stylesheet, so the ported sections carry it themselves: the bottom
+   padding is what separates consecutive gs-sections and the disclaimer */
+.gs-section { margin-top: 72px; padding: 19.2px 0 92px; }
 /* the section above already carries bottom padding — the extra top
    margin would be double-spacing */
 #recommended-settings { margin-top: 0; }
