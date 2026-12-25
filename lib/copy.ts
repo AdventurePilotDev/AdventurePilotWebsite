@@ -46,7 +46,7 @@ export const COPY = {
   GS_INTERACT_SUB:
     "The basics of engaging, disengaging, and adjusting your speed and driving personality. Note that pressing the brake pedal, by default, will always disengage AdventurePilot (unless you have changed this behavior yourself).",
   GS_INTERACT_GEAR: "Gear stalk",
-  GS_INTERACT_WHEEL: "Wheel controls",
+  GS_INTERACT_WHEEL: "Wheel controls (not available on the base harness)",
   GS_INTERACT_TABS: {
     STALK: "Engage and Disengage AdventurePilot",
     STALK_MADS: "Engage and Disengage MADS",
