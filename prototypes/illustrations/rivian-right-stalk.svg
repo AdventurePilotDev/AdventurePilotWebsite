@@ -36,26 +36,20 @@
 
   <!-- ============ stalk (ink line art, tilted up to the right) ============ -->
   <g transform="rotate(-8 410 292)">
-    <!-- column mount / connector block -->
-    <g stroke="#101013" stroke-width="3.5" stroke-linejoin="round">
-      <rect x="34" y="300" width="92" height="72" rx="10" fill="#FCFCFB"/>
-      <circle cx="62" cy="324" r="9"/>
-      <circle cx="62" cy="350" r="9"/>
-      <!-- tapered boot: smooth curves from column into the paddle -->
-      <path d="M126 316 C152 314 164 306 180 298 C188 294 194 292 204 292 L204 340 C194 340 188 342 180 346 C164 352 152 350 126 346 Z" fill="#FCFCFB"/>
-    </g>
-    <!-- paddle body -->
-    <rect x="200" y="250" width="424" height="84" rx="28" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
-    <!-- recessed bezel groove around the faceplate tray (as in the photo) -->
-    <rect x="214" y="258" width="396" height="68" rx="20" fill="none" stroke="#101013" stroke-width="2"/>
+    <!-- tip cap first: the body overlaps it, so the cap reads as inset behind -->
+    <rect x="560" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
+    <!-- one continuous body: ball-joint dome (left) -> neck flare -> paddle -> round right end -->
+    <path d="M240 250 L540 250 A28 28 0 0 1 540 334 L310 334 C284 336 262 344 242 352 C222 360 204 364 190 364 C170 364 158 351 158 333 C158 315 170 304 190 304 C204 304 214 298 224 288 C232 278 236 264 240 250 Z"
+          fill="#FCFCFB" stroke="#101013" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- recessed bezel groove around the faceplate tray -->
+    <rect x="236" y="258" width="320" height="68" rx="20" fill="none" stroke="#101013" stroke-width="2"/>
     <!-- faceplate: ink tray, paper markings (mirrors the photo's value structure) -->
-    <rect x="224" y="266" width="376" height="52" rx="16" fill="#101013"/>
-    <!-- tip cap (chrome end) -->
-    <rect x="616" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
+    <rect x="246" y="266" width="300" height="52" rx="16" fill="#101013"/>
   </g>
 
   <!-- ============ faceplate markings (paper on ink, inside the same tilt) ============ -->
   <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+   <g transform="translate(26 0)">
     <!-- 1. down double chevron -->
     <path d="M244 278 l10 9 l10 -9"/>
     <path d="M244 292 l10 9 l10 -9"/>
@@ -81,5 +75,6 @@
       <text x="470" y="298">P</text>
     </g>
     <path d="M486 285 l-9 7 l9 7"/>
+   </g>
   </g>
 </svg>
