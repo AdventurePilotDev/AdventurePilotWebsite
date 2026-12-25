@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" fill="none" role="img" aria-label="Rivian steering wheel controls: set-speed buttons flanking a knurled scroll wheel">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="194 58 364 146" fill="none" role="img" aria-label="Rivian steering wheel controls: set-speed buttons flanking a knurled scroll wheel">
   <!-- Rivian right-spoke wheel controls — 1D schematic in the AdventurePilot
        line-art language (ink #101013 / paper #FCFCFB). Reference:
        /home/lrossignol/Downloads/rivian-wheel-buttons.png (owner photo).
@@ -8,16 +8,16 @@
        +/-5mph; the RIGHT button's right side tapers in at the top
        (asymmetrical with the left button). v1: shapes pass. -->
 
-  <!-- wheel pod: outer panel (housing); groove seam = gap to the pad edge.
-       Proportions scaled from the reference photo (panel ~2.6:1). -->
-  <rect x="200" y="60" width="360" height="142" rx="26" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
-
-  <!-- One-piece rocker pad: press left of the wheel = left button, press
-       right = right button; the pad pivots at the center wheel and reads as
-       a single unit (no seam between the zones). The unit's right edge
-       tapers in at the top (asymmetrical, per owner). -->
+  <!-- One-piece rocker pad (the button unit): press left of the wheel = left
+       button, press right = right button; the pad pivots at the center wheel
+       and reads as a single unit (no seam between the zones). The unit's
+       right edge tapers in at the top (asymmetrical, per owner). The outer
+       panel housing was removed per owner (2026-12-24). Silhouette stroke
+       6 = the stalk gif's on-screen border weight (3.5u at 2x = 7px) when
+       this canvas is viewed at natural size; the stalk's own canvas is
+       502u wide vs this one's 364u, so a raw 3.5 here reads thinner. -->
   <path d="M246 80 L506 80 Q520 81 522 93 L536 168 Q538 182 524 182 L246 182 Q224 182 224 166 L224 94 Q224 80 246 80 Z"
-        fill="#FCFCFB" stroke="#101013" stroke-width="3" stroke-linejoin="round"/>
+        fill="#FCFCFB" stroke="#101013" stroke-width="6" stroke-linejoin="round"/>
 
   <!-- scroll wheel: seam ring + rounded square + diamond knurl -->
   <rect x="317" y="82" width="126" height="99" rx="30" fill="none" stroke="#565B61" stroke-width="2"/>
