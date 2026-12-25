@@ -39,7 +39,8 @@
     <rect x="323" y="87" width="13" height="87"/>
     <rect x="424" y="87" width="13" height="87"/>
   </g>
-  <!-- knurl boundary lines: inner edge of each raised border -->
-  <path d="M336 93 L336 168 M424 93 L424 168" stroke="#101013" stroke-width="2" stroke-linecap="round"/>
+  <!-- knurl boundary lines: inner edge of each raised border. Bold per
+       owner; ends stop just short of the face top/bottom (no touching). -->
+  <path d="M336 94 L336 167 M424 94 L424 167" stroke="#101013" stroke-width="3.5" stroke-linecap="round"/>
   <rect x="323" y="87" width="114" height="87" rx="16" fill="none" stroke="#101013" stroke-width="3"/>
 </svg>
