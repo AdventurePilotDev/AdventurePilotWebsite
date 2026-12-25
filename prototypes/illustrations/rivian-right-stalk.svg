@@ -54,11 +54,11 @@
     <path d="M364 278 l10 9 l10 -9"/>
     <path d="M364 292 l10 9 l10 -9"/>
     <!-- 2. autosteer glyph: tapered bars + steering wheel (spokes at 9, 3, 6) + hub -->
-    <path d="M396 278 L402 306"/>
+    <path d="M402 278 L396 306"/>
     <circle cx="418" cy="292" r="9"/>
     <path d="M418 292 H409 M418 292 H427 M418 292 V301"/>
     <circle cx="418" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
-    <path d="M440 278 L434 306"/>
+    <path d="M434 278 L440 306"/>
     <!-- 3. up-down double chevron (close to the R N D) -->
     <path d="M452 290 l10 -9 l10 9"/>
     <path d="M452 296 l10 9 l10 -9"/>
