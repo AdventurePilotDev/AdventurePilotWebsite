@@ -51,17 +51,17 @@
   <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <!-- cluster compressed and right-aligned in the tray per owner -->
     <!-- 1. down double chevron (close to the wheel cluster) -->
-    <path d="M376 278 l7 6 l7 -6"/>
-    <path d="M376 292 l7 6 l7 -6"/>
+    <path d="M376 284 l7 6 l7 -6"/>
+    <path d="M376 293 l7 6 l7 -6"/>
     <!-- 2. autosteer glyph: tapered bars + steering wheel (spokes at 9, 3, 6) + hub -->
     <path d="M402 278 L396 306"/>
     <circle cx="418" cy="292" r="9"/>
     <path d="M418 292 H409 M418 292 H427 M418 292 V301"/>
     <circle cx="418" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
     <path d="M434 278 L440 306"/>
-    <!-- 3. up-down double chevron (close to the R N D) -->
-    <path d="M458 289 l7 -6 l7 6"/>
-    <path d="M458 296 l7 6 l7 -6"/>
+    <!-- 3. up-down double chevron (close to the R N D); 60% smaller, lighter stroke -->
+    <path d="M466 290 l3 -2.5 l3 2.5" stroke-width="1.8"/>
+    <path d="M466 295 l3 2.5 l3 -2.5" stroke-width="1.8"/>
     <!-- 4. R / N / D column -->
     <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
       <text x="486" y="284">R</text>
