@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { COPY } from "@/lib/copy";
 import InstallPath from "../components/InstallPath";
 import InstallHelpModal from "../components/InstallHelpModal";
+import InteractSection from "../components/InteractSection";
+import InfoModal from "../components/InfoModal";
 
 export const metadata: Metadata = {
   title: "Getting Started",
@@ -53,12 +55,14 @@ export default function GettingStarted() {
               <span className="meta">{COPY.BRANCH_REL.meta}</span>
             </article>
           </div>
+          <InteractSection />
           <div className="disclaimer-block reveal">
             <p>{COPY.DISCLAIMER_FULL}</p>
           </div>
         </div>
       </section>
       <InstallHelpModal />
+      <InfoModal />
     </main>
   );
 }
