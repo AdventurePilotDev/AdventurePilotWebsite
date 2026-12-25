@@ -1,0 +1,505 @@
+{
+  "meta": {
+    "note": "Single source of truth for the Getting Started settings guide. Branch tags (t) of entries with keys are derived by scripts/gen-settings-branches.mjs from the fork's Sunnylink schema yaml on dev/stg/rel; entries with empty keys keep a manual tag.",
+    "branches": [
+      "dev",
+      "dev-a",
+      "stg",
+      "stg-a",
+      "rel",
+      "rel-a"
+    ],
+    "tagSemantics": {
+      "dev": "dev today",
+      "stg+dev": "stg + dev today",
+      "stg": "stg today",
+      "": "on rel (stable)"
+    }
+  },
+  "settings": [
+    {
+      "n": "Curve Speed Control",
+      "c": "speed",
+      "t": "",
+      "h": "long",
+      "d": "curve-speed-control.md",
+      "keys": [
+        "CurveSpeedControl"
+      ],
+      "b": "Slows for tight curves ahead, holds a comfortable steady speed through the bend, then powers smoothly back out.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Cruise",
+              "Steering",
+              "Models"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Cruise",
+            "rows": [
+              "Curve Speed Control"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "steps": [
+            {
+              "screen": "settings",
+              "rows": [
+                {
+                  "name": "driving",
+                  "ic": "ic-wheel"
+                },
+                {
+                  "name": "models",
+                  "ic": "ic-models"
+                },
+                {
+                  "name": "network",
+                  "ic": "ic-network"
+                },
+                {
+                  "name": "device",
+                  "ic": "ic-device"
+                }
+              ],
+              "hi": 0
+            },
+            {
+              "screen": "driving",
+              "rows": [
+                {
+                  "name": "driving personality",
+                  "ctrl": "multi",
+                  "n": 3,
+                  "at": 1
+                },
+                {
+                  "name": "curve speed control",
+                  "ctrl": "toggle"
+                },
+                {
+                  "name": "use legacy (chill) speed control",
+                  "ctrl": "toggle"
+                }
+              ],
+              "hi": 1
+            }
+          ],
+          "web": "https://www.sunnylink.ai/dashboard/settings/cruise"
+        }
+      }
+    },
+    {
+      "n": "Custom Lead Sensitivity",
+      "c": "speed",
+      "t": "dev",
+      "h": "long",
+      "d": "custom-lead-sensitivity.md",
+      "keys": [
+        "CustomLeadSensitivity"
+      ],
+      "b": "Tunes how soon the car starts following a vehicle ahead and how steadily it tracks, and helps avoid phantom braking on parked cars and poles."
+    },
+    {
+      "n": "Following Distance Offset",
+      "c": "speed",
+      "t": "dev",
+      "h": "long",
+      "d": "following-distance-offset.md",
+      "keys": [
+        "SPFollowingTimeOffset"
+      ],
+      "b": "Nudges the gap you keep behind a moving car closer or further, without changing the following personality.",
+      "how": "Set the usual distance (Aggressive, Standard or Relaxed), then move the gap a little to taste.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Cruise",
+              "Steering",
+              "Models"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Cruise",
+            "rows": [
+              "Following Distance Offset"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "note": "On a comma 4, use Sunnylink: the setting is not in the comma 4's own menus.",
+          "web": "https://www.sunnylink.ai/dashboard/settings/cruise"
+        }
+      }
+    },
+    {
+      "n": "Use Legacy (Chill) Speed Control",
+      "c": "speed",
+      "t": "dev",
+      "h": "long",
+      "d": "legacy-chill-speed-control.md",
+      "keys": [
+        "LegacySpeedControl"
+      ],
+      "b": "Cruise holds your set speed instead of the model's choice. The old way, on request."
+    },
+    {
+      "n": "Live Learning Speed Correction",
+      "c": "speed",
+      "t": "dev",
+      "h": "long",
+      "d": "live-speed-correction.md",
+      "keys": [
+        "SPLiveSpeedCorrectionEnabled"
+      ],
+      "b": "Learns how far your wheel speed drifts from GPS, then aims the set speed at the GPS figure, so 70 really is 70."
+    },
+    {
+      "n": "Minimum Stop Distance",
+      "c": "speed",
+      "t": "dev",
+      "h": "long",
+      "d": "minimum-stop-distance.md",
+      "keys": [
+        "SPStopDistance"
+      ],
+      "b": "Stops closer behind a stopped car in slow traffic, from about 20 ft down to about 15 ft, to your setting."
+    },
+    {
+      "n": "Model Speed Boost",
+      "c": "speed",
+      "t": "dev",
+      "h": "long",
+      "d": "model-speed-boost.md",
+      "keys": [
+        "ModelSpeedBoost"
+      ],
+      "b": "Cruises a few percent above the model's own steady speed on open road; your set speed stays the maximum.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Cruise",
+              "Steering",
+              "Models"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Cruise",
+            "rows": [
+              "Model Speed Boost",
+              "Use Legacy (Chill) Speed Control"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "steps": [
+            {
+              "screen": "settings",
+              "rows": [
+                {
+                  "name": "driving",
+                  "ic": "ic-wheel"
+                },
+                {
+                  "name": "models",
+                  "ic": "ic-models"
+                },
+                {
+                  "name": "network",
+                  "ic": "ic-network"
+                },
+                {
+                  "name": "device",
+                  "ic": "ic-device"
+                }
+              ],
+              "hi": 0
+            },
+            {
+              "screen": "driving",
+              "rows": [
+                {
+                  "name": "use legacy (chill) speed control",
+                  "ctrl": "toggle"
+                },
+                {
+                  "name": "model speed boost",
+                  "ctrl": "step",
+                  "val": "off"
+                },
+                {
+                  "name": "boost min speed",
+                  "ctrl": "step",
+                  "val": "20 mph"
+                }
+              ],
+              "hi": 1
+            }
+          ],
+          "web": "https://www.sunnylink.ai/dashboard/settings/cruise"
+        }
+      }
+    },
+    {
+      "n": "Lane Centering",
+      "c": "lane",
+      "t": "stg+dev",
+      "h": "any",
+      "d": "lane-centering.md",
+      "keys": [
+        "LaneCenteringEnabled"
+      ],
+      "b": "Keeps the car in the middle of the painted lines instead of wherever the model settles.",
+      "how": "Off by default; turn it on in settings and the car trims itself straighter in the lane.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Steering",
+              "Models",
+              "Software"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Steering",
+            "rows": [
+              "Lane Centering"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "note": "On a comma 4 these settings are not in the device's own menus.",
+          "web": "https://www.sunnylink.ai/dashboard/settings/steering"
+        }
+      }
+    },
+    {
+      "n": "Jetlink",
+      "c": "lane",
+      "t": "dev",
+      "h": "any",
+      "d": "jetlink.md",
+      "keys": [
+        "JetlinkLink"
+      ],
+      "b": "Runs the big driving model on a computer or phone instead of the device. Experimental, early."
+    },
+    {
+      "n": "OSM Maps: Around Me",
+      "c": "lane",
+      "t": "dev",
+      "h": "any",
+      "d": "osm-map-area.md",
+      "keys": [],
+      "b": "Downloads offline maps only within a distance you choose of where the car last had GPS: megabytes, not gigabytes.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "OSM",
+              "Steering",
+              "Models"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "OSM",
+            "rows": [
+              "Map Area"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "note": "Map Area is not in the comma 4's menus or in Sunnylink, so it cannot be set there yet."
+        }
+      },
+      "keysNote": "not in Sunnylink schema; tag maintained by hand"
+    },
+    {
+      "n": "Speed Badge",
+      "c": "lane",
+      "t": "dev",
+      "h": "any",
+      "d": "speed-badge.md",
+      "keys": [
+        "GpsBadgeEnabled"
+      ],
+      "b": "A small badge beside the speed tells you whether it is confirmed by GPS or still coming from the wheel.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Visuals",
+              "Steering",
+              "Models"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Visuals",
+            "rows": [
+              "Speed Badge Tuning",
+              "Speedometer: Always Display True Speed"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "note": "The speed badge is not shown on a comma 4, which always displays the dash cluster's speed."
+        }
+      }
+    },
+    {
+      "n": "Screen Saver",
+      "c": "lane",
+      "t": "stg+dev",
+      "h": "any",
+      "d": "screen-saver.md",
+      "keys": [
+        "ScreenSaverText",
+        "ScreenSaverLogo"
+      ],
+      "b": "Parked and untouched, the screen shows a drifting saver: the word AdventurePilot, your own text, or a picture from your phone.",
+      "keysNote": "discriminating keys: rel carries only the basic switch, not the text/logo feature"
+    },
+    {
+      "n": "OPRivView",
+      "c": "lane",
+      "t": "dev",
+      "h": "any",
+      "d": "oprivview.md",
+      "keys": [],
+      "b": "Mirrors the device's driving screen live to a phone, tablet or head unit, overlay and all.",
+      "keysNote": "not in Sunnylink schema; tag maintained by hand"
+    },
+    {
+      "n": "MADS",
+      "c": "vehicle",
+      "t": "",
+      "h": "any",
+      "d": "rivian-mads.md",
+      "keys": [
+        "Mads"
+      ],
+      "b": "Lane centering on its own: engaged from the stalk, independent of cruise, with three brake-pedal modes.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Steering",
+              "Models",
+              "Software"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Steering",
+            "rows": [
+              "MADS"
+            ],
+            "hi": 0
+          }
+        ],
+        "c4": {
+          "note": "On a comma 4, MADS options are set in Sunnylink's Steering page.",
+          "web": "https://www.sunnylink.ai/dashboard/settings/steering"
+        }
+      }
+    },
+    {
+      "n": "Angle / Torque Steering",
+      "c": "vehicle",
+      "t": "",
+      "h": "angle",
+      "d": "rivian-angle-torque-steering.md",
+      "keys": [
+        "RivianEnableAngleSteering"
+      ],
+      "b": "One branch for every harness: the car checks at the start of each drive whether the angle harness is fitted and sets itself up to match."
+    },
+    {
+      "n": "Steering Tune",
+      "c": "vehicle",
+      "t": "dev",
+      "h": "torque",
+      "d": "rivian-steering-tune.md",
+      "keys": [
+        "RivianSteerTune"
+      ],
+      "b": "Fine-tunes steering feel on trucks with torque steering, with custom settings underneath."
+    },
+    {
+      "n": "Wheelbase & Off-Tracking",
+      "c": "vehicle",
+      "t": "dev",
+      "h": "any",
+      "d": "rivian-wheelbase-offtracking.md",
+      "keys": [
+        "RivianOfftrackCompensationEnabled"
+      ],
+      "b": "The truck steers with its own wheelbase and corrects rear-axle off-tracking. Automatic, nothing to set."
+    },
+    {
+      "n": "Speed Limit Assist",
+      "c": "vehicle",
+      "t": "dev",
+      "h": "long",
+      "d": "rivian-speed-limit-assist.md",
+      "keys": [],
+      "b": "Reads speed limits and can hold one as your cruising speed: Assist mode, with a 5 km hold.",
+      "keysNote": "not derivable: the SpeedLimit* yaml family predates the Assist feature on rel; tag maintained by hand"
+    },
+    {
+      "n": "Cruise Speed Buttons",
+      "c": "vehicle",
+      "t": "dev",
+      "h": "long",
+      "d": "rivian-cruise-buttons.md",
+      "keys": [],
+      "b": "The steering-wheel speed buttons step the set speed: right click faster, left click slower.",
+      "keysNote": "not in Sunnylink schema; tag maintained by hand"
+    },
+    {
+      "n": "Set-Speed Snap",
+      "c": "vehicle",
+      "t": "dev",
+      "h": "long",
+      "d": "rivian-set-speed-snap.md",
+      "keys": [],
+      "b": "The stalk sets the speed shown on screen, so the number you dial in is the number you get.",
+      "keysNote": "not in Sunnylink schema; tag maintained by hand"
+    },
+    {
+      "n": "Resume",
+      "c": "vehicle",
+      "t": "",
+      "h": "long",
+      "d": "rivian-resume.md",
+      "keys": [
+        "RivianResumeEnabled"
+      ],
+      "b": "Brings back cruise resume: after a stop, pick up where you left off without re-dialing the speed."
+    }
+  ]
+}

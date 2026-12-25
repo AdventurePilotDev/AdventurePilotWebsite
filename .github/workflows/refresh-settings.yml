@@ -1,0 +1,49 @@
+name: Refresh settings branch tags
+
+# Fires on repository_dispatch from the fork (see docs/fork-settings-refresh-hook.yml)
+# or manually. Recomputes the branch tags in content/settings.json from the fork's
+# Sunnylink schema yaml and opens a review PR when anything changed.
+
+on:
+  repository_dispatch:
+    types: [settings-yaml-changed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recompute branch tags
+        run: node scripts/gen-settings-branches.mjs --write
+      - name: Open PR when tags changed
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain content/settings.json)" ]; then
+            echo "no tag changes"
+            exit 0
+          fi
+          BR="settings/branch-tags-$(date +%Y%m%d%H%M%S)"
+          git config user.name "adventurepilot-settings-bot"
+          git config user.email "settings-bot@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add content/settings.json
+          git commit -m "chore: refresh settings branch tags from fork branch lines"
+          git push origin "$BR"
+          {
+            echo "## Settings branch tag refresh"
+            echo
+            echo "Recomputed from the fork's Sunnylink schema yaml on"
+            echo "dev / dev-a / stg / stg-a / rel / rel-a."
+            echo
+            echo "Review the tag changes; merging publishes them."
+          } > pr-body.md
+          gh pr create --base main --head "$BR" --title "Refresh settings branch tags" --body-file pr-body.md

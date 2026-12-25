@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Settings branch tag drift check (warn only)
+        run: node scripts/gen-settings-branches.mjs --check || echo "::warning::content/settings.json branch tags drifted from the fork branches; run scripts/gen-settings-branches.mjs --write and open a PR"
       - name: Deploy to Cloudflare Workers
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx wrangler deploy
