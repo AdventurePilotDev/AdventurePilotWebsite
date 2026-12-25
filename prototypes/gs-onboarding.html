@@ -275,9 +275,13 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 /* comma 4 (mici) settings UI is a horizontal scroller of big buttons, not a list:
    structure per openpilot selfdrive/ui/mici (NavScroller of BigButtons) */
 .scroll-strip{display:flex;gap:2cqw;align-items:stretch}
-.scroll-card{flex:0 0 26cqw;display:flex;flex-direction:column;align-items:center;gap:1.5cqw;border:2px solid transparent;border-radius:2.5cqw;padding:1.5cqw 1cqw}
-.scroll-card .tile{display:flex;align-items:center;justify-content:center;width:12cqw;height:12cqw;border:2px solid var(--ink);border-radius:2.5cqw;background:#fff}
-.tile-ic{width:8cqw;height:8cqw;color:var(--ink);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scroll-card{flex:0 0 30cqw;display:flex;flex-direction:column;align-items:center;gap:1.5cqw;border:2px solid transparent;border-radius:2.5cqw;padding:1.5cqw 1cqw}
+/* sub-menu cards: label vertically centered, control pill to its right */
+.scroll-card.sub{flex:0 0 32cqw;flex-direction:row;align-items:center;gap:1.5cqw;padding:1.5cqw 2cqw}
+.scroll-card.sub .clabel{flex:1 1 auto;text-align:left}
+.scroll-card.sub .card-ctrl{flex:0 0 auto;align-self:center}
+.scroll-card .tile{display:flex;align-items:center;justify-content:center;width:14cqw;height:14cqw;border:2px solid var(--ink);border-radius:2.5cqw;background:#fff}
+.tile-ic{width:9.5cqw;height:9.5cqw;color:var(--ink);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* comma 4 sub-menu controls, per selfdrive/ui/mici/widgets/button.py:
    BigToggle = one pill top-right (grey -> green when on, BigMultiToggle =
    a pill per option with the selected one lit, ParamStepButton = grey value
@@ -286,9 +290,9 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
    labels can never push it around (.screen's centering would re-center it) */
 .help-panel .screen.path-screen{justify-content:flex-start}
 .card-ctrl{align-self:flex-end;display:flex;justify-content:flex-end}
-.pill{width:8cqw;height:5cqw;border-radius:2.5cqw;background:#AAA}
+.pill{width:5cqw;height:3.2cqw;border-radius:1.6cqw;background:#AAA}
 .pill.on{background:#1AF242}
-.leds{flex-direction:column;gap:1.2cqw}
+.leds{flex-direction:column;gap:1cqw}
 .valtext{font-size:3cqw;font-weight:700;color:#666;line-height:1.2;text-align:right}
 .scroll-card .clabel{font-size:3cqw;font-weight:600;color:var(--ink);text-align:center;line-height:1.25}
 .scroll-card.hi{border-color:var(--ink);background:var(--gold)}
@@ -915,7 +919,10 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
         } else if (row.ctrl === "step") {
           zone = '<span class="card-ctrl valtext">' + row.val + "</span>";
         }
-        return '<div class="scroll-card' + (r === step.hi ? " hi" : "") + '">' + zone + '<span class="clabel">' + row.name + "</span></div>";
+        var inner = row.ic
+          ? zone + '<span class="clabel">' + row.name + "</span>"
+          : '<span class="clabel">' + row.name + "</span>" + zone;
+        return '<div class="scroll-card' + (row.ic ? "" : " sub") + (r === step.hi ? " hi" : "") + '">' + inner + "</div>";
       }).join("");
       return '<div class="step"><div class="step-top"><span class="step-num">' + (i + 1) + "</span></div>" +
         '<div class="screen slim path-screen"><span class="screen-sub">' + step.screen + '</span><div class="scroll-strip">' + cards + "</div></div></div>";
