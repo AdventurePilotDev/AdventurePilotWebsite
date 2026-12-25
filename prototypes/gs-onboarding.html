@@ -219,6 +219,8 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 }
 /* ---------- recommended-settings section (proposal — not part of the approved concept) ---------- */
 .gs-section{margin-top:72px}
+/* the section above already carries bottom padding — the extra top margin was double-spacing */
+#recommended-settings{margin-top:0}
 .gs-section h2{font-family:var(--font-display);font-weight:800;font-size:27px;letter-spacing:-.01em;margin-bottom:6px}
 .gs-section .sec-kicker{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:10px}
 .gs-section .sec-sub{color:var(--ink-soft);font-size:14.5px;max-width:660px;margin:0 0 24px}
@@ -240,20 +242,52 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 .fchip{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
 .fchip:hover{box-shadow:2px 2px 0 var(--gold)}
 .fchip[aria-pressed="true"]{background:var(--gold);box-shadow:2px 2px 0 var(--ink)}
-.feat-list{border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
-.feat-group{padding:12px 20px 6px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper);border-top:1px solid var(--ink)}
-.feat-group:first-child{border-top:0}
-.feat{display:flex;align-items:baseline;gap:12px;padding:11px 20px;border-top:1px dashed #C9CDD2;flex-wrap:wrap}
-.feat-group + .feat{border-top:0}
-.feat .fname{font-weight:700;font-size:14px;color:var(--ink);min-width:190px}
-.feat .fblurb{color:var(--ink-soft);font-size:13px;line-height:1.5;flex:1 1 280px}
-.feat .ftag{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:4px;padding:2px 7px;background:var(--gold);color:var(--ink);white-space:nowrap}
-.feat a.fdocs{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--gold);white-space:nowrap}
-.feat a.fdocs:hover{border-bottom-color:var(--ink)}
+.feat-list{border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:5px 5px 0 var(--ink);overflow-x:auto}
+/* settings table: fixed columns so a long blurb can't misalign the row */
+.feat-table{width:100%;border-collapse:collapse;min-width:680px}
+.feat-table thead th{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper);text-align:left;padding:10px 20px;border-bottom:2px solid var(--ink)}
+.feat-group th{padding:12px 20px 6px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper);text-align:left;border-top:1px solid var(--ink)}
+.feat-table tbody:first-child .feat-group th{border-top:0}
+.feat-table td{padding:11px 20px;border-top:1px dashed #C9CDD2;vertical-align:top;font-size:13px;line-height:1.5;color:var(--ink-soft)}
+.feat-group + tr.feat td{border-top:0}
+.feat-table td.fname{font-weight:700;font-size:14px;color:var(--ink);width:200px}
+.feat-table td.fbranch{width:118px;white-space:nowrap}
+.feat-table td.fdocs{width:78px}
+.feat-table td.fdocs a{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--gold);white-space:nowrap}
+.feat-table td.fdocs a:hover{border-bottom-color:var(--ink)}
+.ftag{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:4px;padding:2px 7px;background:var(--gold);color:var(--ink);white-space:nowrap}
+.fnone{color:var(--ink-soft)}
+.fhow{display:block;margin-top:4px}
+.feat-empty td{border-top:0;padding:16px 20px}
+/* settings-path modal (prototype): schematic menu rows inside the device screens */
+.menu-row{display:flex;align-items:center;justify-content:space-between;gap:2cqw;border:2px solid transparent;border-radius:1.5cqw;padding:1.2cqw 2cqw;font-size:3.2cqw;font-weight:600;color:var(--ink)}
+.menu-row.hi{border-color:var(--ink);background:var(--gold)}
+.menu-row .chev{font-family:var(--font-mono);font-weight:700}
+.path-note{font-size:13px;color:var(--ink-soft);margin:0 0 12px;line-height:1.5}
+.path-url{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--gold);word-break:break-all}
+.path-url:hover{border-bottom-color:var(--ink)}
+.path-src{margin:18px 0 0;font-size:11.5px;color:var(--ink-soft)}
 .reassure{margin:14px 0 0;font-size:13.5px;color:var(--ink-soft)}
 .sec-foot{margin:14px 0 0;font-size:12.5px;color:var(--ink-soft)}
 .sec-foot a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:2px solid var(--gold)}
 .sec-foot a:hover{border-bottom-color:var(--ink)}
+/* ---------- how to interact: illustration figures ---------- */
+.interact-group{margin-top:36px}
+.interact-title{font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:-.01em;margin-bottom:16px}
+.interact-figs{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.interact-fig{border:2px solid var(--ink);border-radius:10px;background:var(--paper);overflow:hidden;box-shadow:6px 6px 0 var(--ink)}
+.interact-fig img{display:block;width:100%;height:auto}
+/* gold tab integrated into the top of the figure box (rounded top corners come from the box's radius) */
+.interact-tab{display:flex;align-items:center;background:var(--gold);border-bottom:2px solid var(--ink);padding:9px 14px;font-family:var(--font-display);font-weight:800;font-size:14px;letter-spacing:-.005em;color:var(--ink)}
+/* reusable illustration player: media sits paused at frame 0 (poster) until play is pressed */
+.gif-player{position:relative}
+.gif-media{display:block;width:100%;height:auto}
+.gif-play{position:absolute;right:10px;bottom:10px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
+.gif-play:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink);background:var(--gold)}
+.gif-play .ic-pause{display:none}
+.gif-player.playing .ic-play{display:none}
+.gif-player.playing .ic-pause{display:block}
+@media (max-width:760px){.interact-figs{grid-template-columns:1fr}}
 /* info modal (harness clarifications) — reuses the install modal's shell */
 .help-panel.info{max-width:620px}
 .help-panel.info h3{font-family:var(--font-display);font-weight:800;font-size:20px;margin:0 0 12px}
@@ -334,21 +368,42 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
         <h3>Up-to-date and stable</h3>
         <p>Reasonably current for those sensitive to change.</p>
         <div class="install"><code>adventurepilotdev/stg</code><button type="button" class="help-dot" data-branch="adventurepilotdev/stg" aria-label="Show install illustrations">?</button></div>
-        <p class="install-note">Angle devices: adventurepilotdev/stg-a — going away early 2027</p>
+        <p class="install-note">Angle devices: adventurepilotdev/stg-a, going away early 2027</p>
         <span class="meta">BRANCH · STG</span>
       </article>
       <article class="card reveal">
         <span class="chip-lg">REL</span>
         <h3>The most stable line</h3>
-        <p>Updated less often — and misses out on a lot of the latest work.</p>
+        <p>Updated less often, and misses out on a lot of the latest work.</p>
         <div class="install"><code>adventurepilotdev/rel</code><button type="button" class="help-dot" data-branch="adventurepilotdev/rel" aria-label="Show install illustrations">?</button></div>
         <span class="meta">BRANCH · REL</span>
       </article>
     </div>
+    <section class="gs-section reveal" id="how-to-interact">
+      <span class="sec-kicker">Controls</span>
+      <h2>How to interact with AdventurePilot</h2>
+      <p class="sec-sub">The gear stalk and wheel controls, shown in motion.</p>
+
+      <div class="interact-group">
+        <h3 class="interact-title">Gear stalk</h3>
+        <div class="interact-figs">
+          <figure class="interact-fig"><figcaption class="interact-tab">Engage and Disengage AdventurePilot</figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-right-stalk.mp4" poster="illustrations/rivian-right-stalk-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Rivian gear stalk: tap down once to engage, hold up to disengage"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+          <figure class="interact-fig"><figcaption class="interact-tab">Engage and Disengage MADS<button class="help-dot" type="button" data-why="mads" aria-label="About MADS">?</button></figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-right-stalk-mads.mp4" poster="illustrations/rivian-right-stalk-mads-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Rivian gear stalk: MADS activation"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+        </div>
+      </div>
+
+      <div class="interact-group">
+        <h3 class="interact-title">Wheel controls</h3>
+        <div class="interact-figs">
+          <figure class="interact-fig"><figcaption class="interact-tab">Adjust the Set Speed</figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-wheel-buttons.mp4" poster="illustrations/rivian-wheel-buttons-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Steering wheel controls: tap or hold the left and right buttons to adjust set speed"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+          <figure class="interact-fig"><figcaption class="interact-tab">Cycle the Driving Personality</figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-wheel-scroll.mp4" poster="illustrations/rivian-wheel-scroll-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Knurled scroll wheel: scroll up or down to cycle driving personality"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+        </div>
+      </div>
+    </section>
     <section class="gs-section reveal" id="recommended-settings">
-      <span class="sec-kicker">Start here</span>
+      <span class="sec-kicker">Settings Guide</span>
       <h2>Recommended settings</h2>
-      <p class="sec-sub">Tell us what's in your car and we'll show what applies — recommended first, everything else below.</p>
+      <p class="sec-sub">Tell us what's in your car and we'll show what applies: recommended first, everything else below.</p>
 
       <div class="wizard">
         <p class="q">What harness is in your car?</p>
@@ -370,14 +425,15 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
       </div>
 
       <div class="filter-row" id="feat-filters">
-        <button class="fchip" type="button" data-cat="all" aria-pressed="true">All</button>
+        <button class="fchip" type="button" data-cat="rec" aria-pressed="true">Recommended</button>
+        <button class="fchip" type="button" data-cat="all" aria-pressed="false">All</button>
         <button class="fchip" type="button" data-cat="speed" aria-pressed="false">Speed control</button>
         <button class="fchip" type="button" data-cat="lane" aria-pressed="false">Lane, models &amp; display</button>
         <button class="fchip" type="button" data-cat="vehicle" aria-pressed="false">Vehicle-specific</button>
       </div>
       <div class="feat-list" id="feat-list"></div>
       <p class="reassure" id="base-note" hidden>Gen 1 trucks on the dev branch with sunnypilot Longitudinal Control (Alpha) turned on also get the speed-control settings.</p>
-      <p class="sec-foot">Features land on the dev branches first, then move to stg and rel once they've stabilized — a tag shows where each one lives today. · <a href="https://github.com/AdventurePilotDev/AdventurePilot/blob/instructions/notice-dev-update-2026-12-20.md" target="_blank" rel="noopener noreferrer">What's new in dev →</a></p>
+      <p class="sec-foot">Features land on the dev branches first, then move to stg and rel once they've stabilized. A tag shows where each one lives today. · <a href="https://github.com/AdventurePilotDev/AdventurePilot/blob/instructions/notice-dev-update-2026-12-20.md" target="_blank" rel="noopener noreferrer">What's new in dev →</a></p>
     </section>
     <div class="disclaimer-block reveal">
       <p>AdventurePilot is an independent fork of sunnypilot, which is itself a fork of openpilot by comma.ai. It is alpha software: provided as-is, with no warranty, for research purposes, and is not a product. You are responsible for complying with local laws and for the safe operation of your vehicle. AdventurePilot is not affiliated with or endorsed by comma.ai, sunnypilot, or any automaker; vehicle names appear only as compatibility facts.</p>
@@ -398,7 +454,7 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
         <a href="#" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div class="foot-links">
-        <a data-ref-link href="#" title="Referral link — supports AdventurePilot's development">Get a Comma 4<span aria-hidden="true"> ♥&#xFE0E;</span></a>
+        <a data-ref-link href="#" title="Referral link: supports AdventurePilot's development">Get a Comma 4<span aria-hidden="true"> ♥&#xFE0E;</span></a>
       </div>
     </div>
     <span class="copy">© 2026 · AdventurePilot</span>
@@ -509,9 +565,23 @@ function openHelp(branch){
   document.body.style.overflow='hidden';
 }
 function closeHelp(){helpModal.hidden=true;document.body.style.overflow='';}
-document.querySelectorAll('.help-dot').forEach(b=>b.addEventListener('click',()=>openHelp(b.dataset.branch)));
+// scope to dots that declare a branch — ? buttons wired to other modals (data-why) must not trigger this
+document.querySelectorAll('.help-dot[data-branch]').forEach(b=>b.addEventListener('click',()=>openHelp(b.dataset.branch)));
 helpModal.querySelectorAll('[data-help-close]').forEach(el=>el.addEventListener('click',closeHelp));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpModal.hidden)closeHelp();});
+
+// ---- illustration player controls (one handler per play button) ----
+document.querySelectorAll('.gif-play').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var player=btn.closest('.gif-player');
+    var video=player.querySelector('video');
+    var playing=!video.paused;
+    if(playing){video.pause();}else{video.play();}
+    player.classList.toggle('playing',!playing);
+    btn.setAttribute('aria-pressed',String(!playing));
+    btn.setAttribute('aria-label',playing?'Play animation':'Pause animation');
+  });
+});
 </script>
 <!-- proposal: info modal for harness clarifications (reuses the install modal's shell) -->
 <div class="help-modal" id="infoModal" hidden>
@@ -520,6 +590,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpModal.hidden)closeHelp(
     <button class="help-close" type="button" aria-label="Close" data-info-close>×</button>
     <h3 id="infoTitle"></h3>
     <div class="body" id="infoBody"></div>
+  </div>
+</div>
+
+<!-- proposal: settings-path modal (prototype, data-driven; screens schematic) -->
+<div class="help-modal" id="pathModal" hidden>
+  <div class="help-overlay" data-path-close></div>
+  <div class="help-panel info">
+    <button class="help-close" type="button" aria-label="Close" data-path-close>×</button>
+    <h3 id="pathTitle"></h3>
+    <div class="body" id="pathBody"></div>
   </div>
 </div>
 <script>
@@ -533,58 +613,128 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpModal.hidden)closeHelp(
   var DOCS = "https://github.com/AdventurePilotDev/AdventurePilot/blob/instructions/";
   var CATS = { speed: "Speed control", lane: "Lane, models & display", vehicle: "Vehicle-specific" };
   var TAGS = { dev: "dev today", "stg+dev": "stg + dev today" };
+  // Curated "most useful for this harness" set: beginner-friendly, no tuning
+  // knowledge needed, genuine experience wins. Experimental or pure-tuning
+  // features stay out. Draft curation pending owner review.
   var RECS = {
-    base: ["Lane Centering", "Speed Badge", "OSM Maps: Around Me"],
-    long: ["Following Distance Offset", "Curve Speed Control", "Lane Centering"],
-    angle: ["Following Distance Offset", "Curve Speed Control", "Lane Centering"],
+    base: ["Lane Centering", "MADS", "Speed Badge", "OSM Maps: Around Me"],
+    long: ["Lane Centering", "MADS", "Model Speed Boost", "Curve Speed Control", "Following Distance Offset"],
+    angle: ["Lane Centering", "MADS", "Model Speed Boost", "Curve Speed Control", "Following Distance Offset"],
   };
   var FEATURES = [
     { n: "Curve Speed Control", c: "speed", t: "", h: "long", d: "curve-speed-control.md",
-      b: "Slows for tight curves ahead, holds a comfortable steady speed through the bend, then powers smoothly back out." },
+      b: "Slows for tight curves ahead, holds a comfortable steady speed through the bend, then powers smoothly back out.",
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["Cruise", "Steering", "Models"], hi: 0 },
+          { screen: "Cruise", rows: ["Curve Speed Control"], hi: 0 },
+        ],
+        c4: {
+          steps: [
+            { screen: "Settings", rows: ["Driving", "Steering", "Models"], hi: 0 },
+            { screen: "Driving", rows: ["Curve Speed Control"], hi: 0 },
+          ],
+          web: "https://www.sunnylink.ai/dashboard/settings/cruise",
+        },
+      } },
     { n: "Custom Lead Sensitivity", c: "speed", t: "dev", h: "long", d: "custom-lead-sensitivity.md",
-      b: "Tunes how soon the car starts following a vehicle ahead and how steadily it tracks — and helps avoid phantom braking on parked cars and poles." },
+      b: "Tunes how soon the car starts following a vehicle ahead and how steadily it tracks, and helps avoid phantom braking on parked cars and poles." },
     { n: "Following Distance Offset", c: "speed", t: "dev", h: "long", d: "following-distance-offset.md",
       how: "Set the usual distance (Aggressive, Standard or Relaxed), then move the gap a little to taste.",
-      b: "Nudges the gap you keep behind a moving car closer or further, without changing the following personality." },
+      b: "Nudges the gap you keep behind a moving car closer or further, without changing the following personality.",
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["Cruise", "Steering", "Models"], hi: 0 },
+          { screen: "Cruise", rows: ["Following Distance Offset"], hi: 0 },
+        ],
+        c4: { note: "On a comma 4, use Sunnylink: the setting is not in the comma 4's own menus.",
+              web: "https://www.sunnylink.ai/dashboard/settings/cruise" },
+      } },
     { n: "Use Legacy (Chill) Speed Control", c: "speed", t: "dev", h: "long", d: "legacy-chill-speed-control.md",
-      b: "Cruise holds your set speed instead of the model's choice — the old way, on request." },
+      b: "Cruise holds your set speed instead of the model's choice. The old way, on request." },
     { n: "Live Learning Speed Correction", c: "speed", t: "dev", h: "long", d: "live-speed-correction.md",
-      b: "Learns how far your wheel speed drifts from GPS, then aims the set speed at the GPS figure — so 70 really is 70." },
+      b: "Learns how far your wheel speed drifts from GPS, then aims the set speed at the GPS figure, so 70 really is 70." },
     { n: "Minimum Stop Distance", c: "speed", t: "dev", h: "long", d: "minimum-stop-distance.md",
-      b: "Stops closer behind a stopped car in slow traffic — from about 20 ft down to about 15 ft, to your setting." },
+      b: "Stops closer behind a stopped car in slow traffic, from about 20 ft down to about 15 ft, to your setting." },
     { n: "Model Speed Boost", c: "speed", t: "dev", h: "long", d: "model-speed-boost.md",
-      b: "Cruises a few percent above the model's own steady speed on open road; your set speed stays the maximum." },
+      b: "Cruises a few percent above the model's own steady speed on open road; your set speed stays the maximum.",
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["Cruise", "Steering", "Models"], hi: 0 },
+          { screen: "Cruise", rows: ["Model Speed Boost", "Use Legacy (Chill) Speed Control"], hi: 0 },
+        ],
+        c4: {
+          steps: [
+            { screen: "Settings", rows: ["Driving", "Steering", "Models"], hi: 0 },
+            { screen: "Driving", rows: ["Model Speed Boost"], hi: 0 },
+          ],
+          web: "https://www.sunnylink.ai/dashboard/settings/cruise",
+        },
+      } },
     { n: "Lane Centering", c: "lane", t: "stg+dev", h: "any", d: "lane-centering.md",
       how: "Off by default; turn it on in settings and the car trims itself straighter in the lane.",
-      b: "Keeps the car in the middle of the painted lines instead of wherever the model settles — off by default." },
+      b: "Keeps the car in the middle of the painted lines instead of wherever the model settles.",
+      // path prose adapted from instructions/lane-centering.md; screens schematic
+      // pending faithful device refs. Prototype: wired for this setting only.
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["Steering", "Models", "Software"], hi: 0 },
+          { screen: "Steering", rows: ["Lane Centering"], hi: 0 },
+        ],
+        c4: { note: "On a comma 4 these settings are not in the device's own menus.",
+              web: "https://www.sunnylink.ai/dashboard/settings/steering" },
+      } },
     { n: "Jetlink", c: "lane", t: "dev", h: "any", d: "jetlink.md",
-      b: "Runs the big driving model on a computer or phone instead of the device — experimental, early." },
+      b: "Runs the big driving model on a computer or phone instead of the device. Experimental, early." },
     { n: "OSM Maps: Around Me", c: "lane", t: "dev", h: "any", d: "osm-map-area.md",
-      b: "Downloads offline maps only within a distance you choose of where the car last had GPS — megabytes, not gigabytes." },
+      b: "Downloads offline maps only within a distance you choose of where the car last had GPS: megabytes, not gigabytes.",
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["OSM", "Steering", "Models"], hi: 0 },
+          { screen: "OSM", rows: ["Map Area"], hi: 0 },
+        ],
+        c4: { note: "Map Area is not in the comma 4's menus or in Sunnylink, so it cannot be set there yet." },
+      } },
     { n: "Speed Badge", c: "lane", t: "dev", h: "any", d: "speed-badge.md",
-      b: "A small badge beside the speed tells you whether it is confirmed by GPS or still coming from the wheel." },
+      b: "A small badge beside the speed tells you whether it is confirmed by GPS or still coming from the wheel.",
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["Visuals", "Steering", "Models"], hi: 0 },
+          { screen: "Visuals", rows: ["Speed Badge Tuning", "Speedometer: Always Display True Speed"], hi: 0 },
+        ],
+        c4: { note: "The speed badge is not shown on a comma 4, which always displays the dash cluster's speed." },
+      } },
     { n: "Screen Saver", c: "lane", t: "stg+dev", h: "any", d: "screen-saver.md",
-      b: "Parked and untouched, the screen shows a drifting saver — the word AdventurePilot, your own text, or a picture from your phone." },
+      b: "Parked and untouched, the screen shows a drifting saver: the word AdventurePilot, your own text, or a picture from your phone." },
     { n: "OPRivView", c: "lane", t: "dev", h: "any", d: "oprivview.md",
       b: "Mirrors the device's driving screen live to a phone, tablet or head unit, overlay and all." },
     { n: "MADS", c: "vehicle", t: "", h: "any", d: "rivian-mads.md",
-      b: "Lane centering on its own, engaged from the stalk, independent of cruise — with three brake-pedal modes." },
+      b: "Lane centering on its own: engaged from the stalk, independent of cruise, with three brake-pedal modes.",
+      // path data adapted from instructions docs; screens schematic;
+      // sunnylink slugs unconfirmed pending owner
+      path: {
+        x3x: [
+          { screen: "Settings", rows: ["Steering", "Models", "Software"], hi: 0 },
+          { screen: "Steering", rows: ["MADS"], hi: 0 },
+        ],
+        c4: { note: "On a comma 4, MADS options are set in Sunnylink's Steering page.",
+              web: "https://www.sunnylink.ai/dashboard/settings/steering" },
+      } },
     { n: "Angle / Torque Steering", c: "vehicle", t: "", h: "angle", d: "rivian-angle-torque-steering.md",
       b: "One branch for every harness: the car checks at the start of each drive whether the angle harness is fitted and sets itself up to match." },
     { n: "Steering Tune", c: "vehicle", t: "dev", h: "torque", d: "rivian-steering-tune.md",
       b: "Fine-tunes steering feel on trucks with torque steering, with custom settings underneath." },
     { n: "Wheelbase & Off-Tracking", c: "vehicle", t: "dev", h: "any", d: "rivian-wheelbase-offtracking.md",
-      b: "The truck steers with its own wheelbase and corrects rear-axle off-tracking — automatic, nothing to set." },
-    { n: "LKAS Fault Fix", c: "vehicle", t: "", h: "any", d: "lkas-fault-fix-double-stalk-up.md",
-      b: "Recovers steering after a double stalk-up fault — included in every build published since." },
+      b: "The truck steers with its own wheelbase and corrects rear-axle off-tracking. Automatic, nothing to set." },
+
     { n: "Speed Limit Assist", c: "vehicle", t: "dev", h: "long", d: "rivian-speed-limit-assist.md",
-      b: "Reads speed limits and can hold one as your cruising speed — Assist mode, with a 5 km hold." },
+      b: "Reads speed limits and can hold one as your cruising speed: Assist mode, with a 5 km hold." },
     { n: "Cruise Speed Buttons", c: "vehicle", t: "dev", h: "long", d: "rivian-cruise-buttons.md",
       b: "The steering-wheel speed buttons step the set speed: right click faster, left click slower." },
     { n: "Set-Speed Snap", c: "vehicle", t: "dev", h: "long", d: "rivian-set-speed-snap.md",
       b: "The stalk sets the speed shown on screen, so the number you dial in is the number you get." },
     { n: "Resume", c: "vehicle", t: "", h: "long", d: "rivian-resume.md",
-      b: "Brings back cruise resume — after a stop, pick up where you left off without re-dialing the speed." },
+      b: "Brings back cruise resume: after a stop, pick up where you left off without re-dialing the speed." },
   ];
 
   function applies(f, harness) {
@@ -594,32 +744,60 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpModal.hidden)closeHelp(
     return f.h === "any";
   }
 
+  var HNAMES = { base: "Comma Base (Gen 1)", long: "Longitudinal (xnor)", angle: "Angle (xnor)" };
   function row(f, withHow) {
-    var tag = f.t ? ' <span class="ftag">' + TAGS[f.t] + "</span>" : "";
-    var how = withHow && f.how ? ' <span class="fblurb">' + f.how + "</span>" : "";
-    return '<div class="feat"><span class="fname">' + f.n + tag + "</span>" +
-      '<span class="fblurb">' + f.b + "</span>" + how +
-      '<a class="fdocs" href="' + DOCS + f.d + '" target="_blank" rel="noopener noreferrer">docs ↗</a></div>';
+    var tag = f.t ? '<span class="ftag">' + TAGS[f.t] + "</span>" : '<span class="fnone">—</span>';
+    var how = withHow && f.how ? '<span class="fhow">' + f.how + "</span>" : "";
+    var dot = f.path ? '<button class="help-dot" type="button" data-path="' + f.n + '" aria-label="How to adjust ' + f.n + '">?</button>' : "";
+    return '<tr class="feat"><td class="fname">' + f.n + dot + "</td>" +
+      '<td class="fbranch">' + tag + "</td>" +
+      '<td class="fblurb">' + f.b + how + "</td>" +
+      '<td class="fdocs"><a href="' + DOCS + f.d + '" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>';
+  }
+  // draft empty-state copy pending owner approval
+  function emptyMsg() {
+    if (!harness) return filter === "rec"
+      ? "Recommended settings depend on your harness. Pick one above."
+      : "These settings depend on your harness. Pick one above.";
+    var cat = filter !== "all" ? CATS[filter].toLowerCase() : null;
+    return cat
+      ? "No " + cat + " settings apply to the " + HNAMES[harness] + " harness."
+      : "Nothing to show for this filter.";
   }
 
-  var filter = "all";
+  var filter = "rec"; // Recommended is the default view; All is one click away
   var harness = null;
   function render() {
     var rows = FEATURES.filter(function (f) { return applies(f, harness); });
-    if (filter !== "all") rows = rows.filter(function (f) { return f.c === filter; });
     var recNames = harness ? RECS[harness] : [];
-    var html = "";
-    var recs = rows.filter(function (f) { return recNames.indexOf(f.n) !== -1; });
-    if (recs.length) {
-      html += '<div class="feat-group">Start with these</div>';
-      html += recs.map(function (f) { return row(f, true); }).join("");
-    }
+    // recs ordered by curation, not by feature-array order
+    var recs = recNames.map(function (n) {
+      return rows.filter(function (f) { return f.n === n; })[0];
+    }).filter(Boolean);
+    if (filter !== "all" && filter !== "rec") rows = rows.filter(function (f) { return f.c === filter; });
+    var groups = [];
+    if (recs.length) groups.push(["Start with these", recs, true]);
     Object.keys(CATS).forEach(function (cat) {
       var group = rows.filter(function (f) { return f.c === cat && recNames.indexOf(f.n) === -1; });
-      if (!group.length) return;
-      html += '<div class="feat-group">' + CATS[cat] + "</div>";
-      html += group.map(function (f) { return row(f, false); }).join("");
+      if (group.length) groups.push([CATS[cat], group, false]);
     });
+    var html = '<table class="feat-table"><thead><tr><th>Setting</th><th>Branch</th><th>What it does</th><th>Docs</th></tr></thead>';
+    if (filter === "rec") {
+      // the chip already says "Recommended": flat list, no group header
+      if (recs.length) {
+        html += "<tbody>" + recs.map(function (f) { return row(f, true); }).join("") + "</tbody>";
+      } else {
+        html += '<tbody><tr class="feat-empty"><td colspan="4">' + emptyMsg() + "</td></tr></tbody>";
+      }
+    } else if (!groups.length) {
+      html += '<tbody><tr class="feat-empty"><td colspan="4">' + emptyMsg() + "</td></tr></tbody>";
+    } else {
+      groups.forEach(function (g) {
+        html += '<tbody><tr class="feat-group"><th colspan="4">' + g[0] + "</th></tr>" +
+          g[1].map(function (f) { return row(f, g[2]); }).join("") + "</tbody>";
+      });
+    }
+    html += "</table>";
     document.getElementById("feat-list").innerHTML = html;
     document.getElementById("base-note").hidden = harness !== "base";
   }
@@ -652,11 +830,61 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpModal.hidden)closeHelp(
   try { saved = localStorage.getItem("ap-gs-harness"); } catch (e) {}
   setHarness(saved || null);
 
+  // ---- settings-path modal (prototype: data-driven device blocks) ----
+  // Per-setting `path` data: device-menu steps (schematic screens) and/or a
+  // Sunnylink dashboard URL for settings not in the device menus.
+  var pmodal = document.getElementById("pathModal");
+  function closePath() { pmodal.hidden = true; document.body.style.overflow = ""; }
+  function pathSteps(steps) {
+    return steps.map(function (step, i) {
+      var rows = step.rows.map(function (name, r) {
+        return '<div class="menu-row' + (r === step.hi ? " hi" : "") + '"><span>' + name + "</span>" +
+          (r === step.hi ? '<span class="chev" aria-hidden="true">›</span>' : "") + "</div>";
+      }).join("");
+      return '<div class="step"><div class="step-top"><span class="step-num">' + (i + 1) + "</span></div>" +
+        '<div class="screen"><span class="screen-title">' + step.screen + "</span>" + rows + "</div></div>";
+    }).join("");
+  }
+  document.addEventListener("click", function (e) {
+    var dot = e.target.closest ? e.target.closest("[data-path]") : null;
+    if (!dot) return;
+    var f = FEATURES.filter(function (x) { return x.n === dot.getAttribute("data-path"); })[0];
+    if (!f || !f.path) return;
+    var html = "";
+    if (f.path.x3x) {
+      html += '<section class="device-block"><div class="device-head"><span class="device-chip">comma 3X</span></div>' +
+        '<div class="steps">' + pathSteps(f.path.x3x) + "</div></section>";
+    }
+    if (f.path.c4) {
+      html += '<section class="device-block"><div class="device-head"><span class="device-chip">comma 4</span></div>';
+      if (f.path.c4.steps) html += '<div class="steps">' + pathSteps(f.path.c4.steps) + "</div>";
+      if (f.path.c4.note) html += '<p class="path-note">' + f.path.c4.note + "</p>";
+      if (f.path.c4.web) {
+        html += '<p><a class="path-url" href="' + f.path.c4.web + '" target="_blank" rel="noopener noreferrer">' +
+          f.path.c4.web + " ↗</a></p>";
+      }
+      html += "</section>";
+    }
+    html += '<p class="path-src">Paths adapted from the AdventurePilot instructions docs. Screens are schematic.</p>';
+    document.getElementById("pathTitle").textContent = "How to adjust " + f.n;
+    document.getElementById("pathBody").innerHTML = html;
+    pmodal.hidden = false;
+    document.body.style.overflow = "hidden";
+  });
+  pmodal.querySelectorAll("[data-path-close]").forEach(function (el) {
+    el.addEventListener("click", closePath);
+  });
+  addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !pmodal.hidden) closePath();
+  });
+
   // ---- harness clarification modals ----
   var WHYS = {
     base: { title: "Comma Base (Gen 1)", body: "If you purchased your Comma 3x/4 from shop.comma.ai directly and purchased your harness from Comma by selecting Rivian A, this is considered the \"base\" setup. With Openpilot 1.0, you can experience end-to-end driving, though this harness lacks blind spot awareness and steering wheel button controls." },
-    long: { title: "Longitudinal (xnor)", body: "The xnor longitudinal harness — superseded by the xnor angle harness. It brings radar, set-speed adjustment via the right directional buttons, and personality adjustment via the right scroll wheel." },
-    angle: { title: "Angle (xnor)", body: "The xnor angle harness. Everything the longitudinal harness did, plus angle steering instead of torque — which means the car is more capable through turns." },
+    long: { title: "Longitudinal (xnor)", body: "The xnor longitudinal harness, superseded by the xnor angle harness. It brings radar, set-speed adjustment via the right directional buttons, and personality adjustment via the right scroll wheel." },
+    angle: { title: "Angle (xnor)", body: "The xnor angle harness. Everything the longitudinal harness did, plus angle steering instead of torque, which means the car is more capable through turns." },
+    // draft copy pending owner approval — MADS modal for the how-to-interact tab
+    mads: { title: "MADS (Modular Assistive Driving System)", body: "MADS is lane centering on its own. Engage it from the gear stalk and the car keeps you centered in your lane, independent of cruise control: steering help without driving speed and distance." },
   };
   var modal = document.getElementById("infoModal");
   function closeInfo() { modal.hidden = true; document.body.style.overflow = ""; }
