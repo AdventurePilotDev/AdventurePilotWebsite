@@ -250,6 +250,10 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 .feat-table tbody:first-child .feat-group th{border-top:0}
 .feat-table td{padding:11px 20px;border-top:1px dashed #C9CDD2;vertical-align:top;font-size:13px;line-height:1.5;color:var(--ink-soft)}
 .feat-group + tr.feat td{border-top:0}
+/* headerless column for the row's ? control */
+.feat-table th.fq-h{width:44px;padding:10px 0}
+.feat-table td.fq{width:44px;text-align:center}
+.feat-table td.fq .help-dot{margin-left:0}
 .feat-table td.fname{font-weight:700;font-size:14px;color:var(--ink);width:200px}
 .feat-table td.fbranch{width:118px;white-space:nowrap}
 .feat-table td.fdocs{width:78px}
@@ -811,7 +815,8 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
     var tag = f.t ? '<span class="ftag">' + TAGS[f.t] + "</span>" : '<span class="fnone">—</span>';
     var how = withHow && f.how ? '<span class="fhow">' + f.how + "</span>" : "";
     var dot = f.path ? '<button class="help-dot" type="button" data-path="' + f.n + '" aria-label="How to adjust ' + f.n + '">?</button>' : "";
-    return '<tr class="feat"><td class="fname">' + f.n + dot + "</td>" +
+    return '<tr class="feat"><td class="fname">' + f.n + "</td>" +
+      '<td class="fq">' + dot + "</td>" +
       '<td class="fbranch">' + tag + "</td>" +
       '<td class="fblurb">' + f.b + how + "</td>" +
       '<td class="fdocs"><a href="' + DOCS + f.d + '" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>';
@@ -832,30 +837,31 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
   function render() {
     var rows = FEATURES.filter(function (f) { return applies(f, harness); });
     var recNames = harness ? RECS[harness] : [];
+    // category filter first: recs and groups both narrow from the same rows
+    if (filter !== "all" && filter !== "rec") rows = rows.filter(function (f) { return f.c === filter; });
     // recs ordered by curation, not by feature-array order
     var recs = recNames.map(function (n) {
       return rows.filter(function (f) { return f.n === n; })[0];
     }).filter(Boolean);
-    if (filter !== "all" && filter !== "rec") rows = rows.filter(function (f) { return f.c === filter; });
     var groups = [];
     if (recs.length) groups.push(["Start with these", recs, true]);
     Object.keys(CATS).forEach(function (cat) {
       var group = rows.filter(function (f) { return f.c === cat && recNames.indexOf(f.n) === -1; });
       if (group.length) groups.push([CATS[cat], group, false]);
     });
-    var html = '<table class="feat-table"><thead><tr><th>Setting</th><th>Branch</th><th>What it does</th><th>Docs</th></tr></thead>';
+    var html = '<table class="feat-table"><thead><tr><th>Setting</th><th class="fq-h"></th><th>Branch</th><th>What it does</th><th>Docs</th></tr></thead>';
     if (filter === "rec") {
       // the chip already says "Recommended": flat list, no group header
       if (recs.length) {
         html += "<tbody>" + recs.map(function (f) { return row(f, true); }).join("") + "</tbody>";
       } else {
-        html += '<tbody><tr class="feat-empty"><td colspan="4">' + emptyMsg() + "</td></tr></tbody>";
+        html += '<tbody><tr class="feat-empty"><td colspan="5">' + emptyMsg() + "</td></tr></tbody>";
       }
     } else if (!groups.length) {
-      html += '<tbody><tr class="feat-empty"><td colspan="4">' + emptyMsg() + "</td></tr></tbody>";
+      html += '<tbody><tr class="feat-empty"><td colspan="5">' + emptyMsg() + "</td></tr></tbody>";
     } else {
       groups.forEach(function (g) {
-        html += '<tbody><tr class="feat-group"><th colspan="4">' + g[0] + "</th></tr>" +
+        html += '<tbody><tr class="feat-group"><th colspan="5">' + g[0] + "</th></tr>" +
           g[1].map(function (f) { return row(f, g[2]); }).join("") + "</tbody>";
       });
     }
