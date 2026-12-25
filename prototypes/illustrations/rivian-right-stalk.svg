@@ -39,7 +39,7 @@
     <!-- tip cap first: the body overlaps it, so the cap reads as inset behind -->
     <rect x="560" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
     <!-- one continuous body: ball-joint dome (left) -> neck flare -> paddle -> round right end -->
-    <path d="M240 250 L540 250 A28 28 0 0 1 540 334 L310 334 C284 336 262 344 242 352 C222 360 204 364 190 364 C170 364 158 351 158 333 C158 315 170 304 190 304 C204 304 214 298 224 288 C232 278 236 264 240 250 Z"
+    <path d="M250 250 L548 250 A18 18 0 0 1 566 268 L566 316 A18 18 0 0 1 548 334 L310 334 C284 336 262 344 242 352 C222 360 204 364 190 364 C170 364 158 351 158 333 C158 315 170 304 190 304 C204 304 214 298 224 288 C232 278 236 262 244 255 C247 251 248 250 250 250 Z"
           fill="#FCFCFB" stroke="#101013" stroke-width="3.5" stroke-linejoin="round"/>
     <!-- recessed bezel groove around the faceplate tray -->
     <rect x="236" y="258" width="320" height="68" rx="20" fill="none" stroke="#101013" stroke-width="2"/>
