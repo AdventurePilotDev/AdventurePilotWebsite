@@ -49,23 +49,24 @@
 
   <!-- ============ faceplate markings (paper on ink, inside the same tilt) ============ -->
   <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <!-- cluster compressed (20u gaps) and right-aligned in the tray per owner -->
-    <!-- 1. down double chevron -->
-    <path d="M330 278 l10 9 l10 -9"/>
-    <path d="M330 292 l10 9 l10 -9"/>
-    <!-- 2. assist glyph, simplified per owner: bar + wheel circle + hub dot + bar -->
-    <path d="M370 278 V306"/>
-    <circle cx="394" cy="292" r="9"/>
-    <circle cx="394" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
-    <path d="M416 278 V306"/>
-    <!-- 3. up-down double chevron -->
-    <path d="M436 290 l10 -9 l10 9"/>
-    <path d="M436 296 l10 9 l10 -9"/>
+    <!-- cluster compressed and right-aligned in the tray per owner -->
+    <!-- 1. down double chevron (close to the wheel cluster) -->
+    <path d="M364 278 l10 9 l10 -9"/>
+    <path d="M364 292 l10 9 l10 -9"/>
+    <!-- 2. autosteer glyph: tapered bars + steering wheel (spokes at 9, 3, 6) + hub -->
+    <path d="M396 278 L402 306"/>
+    <circle cx="418" cy="292" r="9"/>
+    <path d="M418 292 H409 M418 292 H427 M418 292 V301"/>
+    <circle cx="418" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
+    <path d="M440 278 L434 306"/>
+    <!-- 3. up-down double chevron (close to the R N D) -->
+    <path d="M452 290 l10 -9 l10 9"/>
+    <path d="M452 296 l10 9 l10 -9"/>
     <!-- 4. R / N / D column -->
     <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
-      <text x="480" y="284">R</text>
-      <text x="480" y="298">N</text>
-      <text x="480" y="312">D</text>
+      <text x="486" y="284">R</text>
+      <text x="486" y="298">N</text>
+      <text x="486" y="312">D</text>
     </g>
     <!-- 5. P with left chevron -->
     <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
