@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" fill="none" role="img" aria-label="Rivian R1T/R1S right gear stalk: tap down to engage, hold up to disengage, tap up for MADS when engaged">
+  <!-- Rivian R1T/R1S (Gen 1) right gear stalk — 1D schematic in the AdventurePilot
+       line-art language. Ink #101013 on paper #FCFCFB, gold #FDE01C interactions,
+       muted labels in the site's ink-soft #565B61.
+       Reference: owner photo of the production stalk (2026-12-24). Faceplate
+       markings, left to right: down-double-chevron, assist glyph (lever +
+       rayed wheel circle + bar), up-down double chevron, R/N/D column, P with
+       left chevron. Interactions (owner-specified): one tap down = engage;
+       one long press up = disengage; one tap up = MADS (when engaged). -->
+
+  <!-- ============ interaction arrows (gold) ============ -->
+  <g stroke="#FDE01C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- tap down: engage -->
+    <path d="M298 359 V398"/>
+    <path d="M286 386 L298 400 L310 386"/>
+    <!-- tap up: MADS -->
+    <path d="M408 232 V186"/>
+    <path d="M396 198 L408 184 L420 198"/>
+    <!-- hold up: disengage -->
+    <path d="M540 218 V150"/>
+    <path d="M528 162 L540 148 L552 162"/>
+  </g>
+
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">
+    <!-- tap up / MADS (labels clear of the arrowhead at y184-198) -->
+    <text x="408" y="148" font-size="11" font-weight="700" letter-spacing="1.5" fill="#565B61">TAP UP</text>
+    <text x="408" y="168" font-size="14" font-weight="700" fill="#101013">MADS*</text>
+    <!-- hold up / disengage (clear of arrowhead at y148-162) -->
+    <text x="540" y="112" font-size="11" font-weight="700" letter-spacing="1.5" fill="#565B61">HOLD UP</text>
+    <text x="540" y="132" font-size="14" font-weight="700" fill="#101013">disengage</text>
+    <!-- tap down / engage -->
+    <text x="298" y="424" font-size="11" font-weight="700" letter-spacing="1.5" fill="#565B61">TAP DOWN</text>
+    <text x="298" y="444" font-size="14" font-weight="700" fill="#101013">engage</text>
+  </g>
+  <text x="34" y="452" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" letter-spacing="1" fill="#565B61">* when engaged</text>
+
+  <!-- ============ stalk (ink line art, tilted up to the right) ============ -->
+  <g transform="rotate(-8 410 292)">
+    <!-- column mount / connector block -->
+    <g stroke="#101013" stroke-width="3.5" stroke-linejoin="round">
+      <rect x="34" y="300" width="92" height="72" rx="10" fill="#FCFCFB"/>
+      <circle cx="62" cy="324" r="9"/>
+      <circle cx="62" cy="350" r="9"/>
+      <!-- tapered boot: smooth curves from column into the paddle -->
+      <path d="M126 316 C152 314 164 306 180 298 C188 294 194 292 204 292 L204 340 C194 340 188 342 180 346 C164 352 152 350 126 346 Z" fill="#FCFCFB"/>
+    </g>
+    <!-- paddle body -->
+    <rect x="200" y="250" width="424" height="84" rx="28" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
+    <!-- recessed bezel groove around the faceplate tray (as in the photo) -->
+    <rect x="214" y="258" width="396" height="68" rx="20" fill="none" stroke="#101013" stroke-width="2"/>
+    <!-- faceplate: ink tray, paper markings (mirrors the photo's value structure) -->
+    <rect x="224" y="266" width="376" height="52" rx="16" fill="#101013"/>
+    <!-- tip cap (chrome end) -->
+    <rect x="616" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
+  </g>
+
+  <!-- ============ faceplate markings (paper on ink, inside the same tilt) ============ -->
+  <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 1. down double chevron -->
+    <path d="M244 278 l10 9 l10 -9"/>
+    <path d="M244 292 l10 9 l10 -9"/>
+    <!-- 2. assist glyph: lever + rayed wheel circle + bar -->
+    <path d="M300 278 V306"/>
+    <circle cx="324" cy="292" r="9"/>
+    <!-- dome cap over the wheel circle (present in the photo's glyph) -->
+    <path d="M316.5 284 q7.5 -9.5 15 0 z" fill="#FCFCFB" stroke="none"/>
+    <path d="M324 283 v-3 M324 301 v3 M315 292 h-3 M333 292 h3 M318 286 l-2 -2 M330 298 l2 2 M330 286 l2 -2 M318 298 l-2 2"/>
+    <circle cx="324" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
+    <path d="M346 278 V306"/>
+    <!-- 3. up-down double chevron -->
+    <path d="M372 290 l10 -9 l10 9"/>
+    <path d="M372 296 l10 9 l10 -9"/>
+    <!-- 4. R / N / D column -->
+    <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
+      <text x="424" y="284">R</text>
+      <text x="424" y="298">N</text>
+      <text x="424" y="312">D</text>
+    </g>
+    <!-- 5. P with left chevron -->
+    <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
+      <text x="470" y="298">P</text>
+    </g>
+    <path d="M486 285 l-9 7 l9 7"/>
+  </g>
+</svg>
