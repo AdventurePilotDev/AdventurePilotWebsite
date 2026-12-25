@@ -40,18 +40,19 @@ for base, files in sorted(stems.items()):
             continue
         kb = os.path.getsize(path) // 1024
         extra = ""
+        key = ext[1:]
         if ext == ".gif":
             im = Image.open(path)
             durs = []
             for i in range(im.n_frames):
                 im.seek(i)
                 durs.append(im.info.get("duration"))
-            dims["gif"] = im.size
+            dims[key] = im.size
             extra = "frames=%d durs=%s... total=%dms" % (im.n_frames, durs[:4], sum(x or 0 for x in durs))
         elif ext == ".poster":
             im = Image.open(path)
-            dims["poster"] = im.size
-        print("   %-7s %-10s %6dB %s" % (ext, dims.get(ext, "-"), kb, extra))
+            dims[key] = im.size
+        print("   %-7s %-10s %6dKB %s" % (ext, dims.get(key, "-"), kb, extra))
     if ".gif" in files and ".mp4" not in files:
         print("   PROBLEM: gif without mp4 companion (player needs mp4)")
         bad += 1
