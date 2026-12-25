@@ -7,10 +7,12 @@ description: Build, revise, and QA the instructional illustrations for the Adven
 
 Instructional illustrations show users how to operate the product: interaction
 gifs (gear stalk, wheel controls) and schematic device-UI mocks ("how to reach
-this setting"). They live in `prototypes/illustrations/` (masters + assets),
-are referenced from `prototypes/gs-onboarding.html`, and will move into the
-live app on port. This skill encodes the design contract, the pipeline, the
-approved animation paradigms, and the mistakes already paid for once.
+this setting"). They live in `public/illustrations/` (masters + served assets,
+moved there when the prototype ported into the live app), are referenced from
+`app/getting-started` via `/illustrations/...`, and the superseded prototype
+page reaches them as `../public/illustrations/...`. This skill encodes the
+design contract, the pipeline, the approved animation paradigms, and the
+mistakes already paid for once.
 
 ## When to use
 
@@ -149,5 +151,7 @@ approved animation paradigms, and the mistakes already paid for once.
 - `rivian-right-stalk-mads.gif` (15f/6.65s) + `.mp4`/`-poster` (path A only)
 - `rivian-wheel-buttons.svg` + `.gif` (25f/9.29s, 812x416) + `.mp4`/`-poster`
 - `rivian-wheel-scroll.gif` (14f/3.41s, 812x416) + `.mp4`/`-poster`
-- Player component + sprite: in `prototypes/gs-onboarding.html`
-  (`.gif-player`, `.interact-tab`, `#pathModal`, icon sprite `ic-*`).
+- Player component + sprite: live app as `app/components/GifPlayer.tsx` and
+  the `ic-*` sprite in `app/components/InteractSection.tsx`; the superseded
+  prototype keeps its own inline copies (`.gif-player`, `.interact-tab`,
+  `#pathModal`, sprite).
