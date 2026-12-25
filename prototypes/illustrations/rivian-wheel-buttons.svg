@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="194 58 364 146" fill="none" role="img" aria-label="Rivian steering wheel controls: set-speed buttons flanking a knurled scroll wheel">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="182 52 406 158" fill="none" role="img" aria-label="Rivian steering wheel controls: set-speed buttons flanking a knurled scroll wheel">
   <!-- Rivian right-spoke wheel controls — 1D schematic in the AdventurePilot
        line-art language (ink #101013 / paper #FCFCFB). Reference:
        /home/lrossignol/Downloads/rivian-wheel-buttons.png (owner photo).
@@ -16,7 +16,7 @@
        6 = the stalk gif's on-screen border weight (3.5u at 2x = 7px) when
        this canvas is viewed at natural size; the stalk's own canvas is
        502u wide vs this one's 364u, so a raw 3.5 here reads thinner. -->
-  <path d="M246 80 L506 80 Q520 81 522 93 L536 168 Q538 182 524 182 L246 182 Q224 182 224 166 L224 94 Q224 80 246 80 Z"
+  <path d="M240 80 L514 80 Q538 81 546 100 L560 166 Q562 182 540 182 L240 182 Q210 182 210 152 L210 110 Q210 80 240 80 Z"
         fill="#FCFCFB" stroke="#101013" stroke-width="6" stroke-linejoin="round"/>
 
   <!-- scroll wheel: seam ring + rounded square + diamond knurl -->
