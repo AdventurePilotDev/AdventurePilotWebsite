@@ -42,39 +42,35 @@
     <path d="M250 250 L548 250 A18 18 0 0 1 566 268 L566 316 A18 18 0 0 1 548 334 L310 334 C284 336 262 344 242 352 C222 360 204 364 190 364 C170 364 158 351 158 333 C158 315 170 304 190 304 C204 304 214 298 224 288 C232 278 236 262 244 255 C247 251 248 250 250 250 Z"
           fill="#FCFCFB" stroke="#101013" stroke-width="3.5" stroke-linejoin="round"/>
     <!-- recessed bezel groove around the faceplate tray -->
-    <rect x="236" y="258" width="320" height="68" rx="20" fill="none" stroke="#101013" stroke-width="2"/>
+    <rect x="252" y="258" width="304" height="68" rx="20" fill="none" stroke="#101013" stroke-width="2"/>
     <!-- faceplate: ink tray, paper markings (mirrors the photo's value structure) -->
-    <rect x="246" y="266" width="300" height="52" rx="16" fill="#101013"/>
+    <rect x="262" y="266" width="284" height="52" rx="16" fill="#101013"/>
   </g>
 
   <!-- ============ faceplate markings (paper on ink, inside the same tilt) ============ -->
   <g transform="rotate(-8 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-   <g transform="translate(26 0)">
+    <!-- cluster compressed (20u gaps) and right-aligned in the tray per owner -->
     <!-- 1. down double chevron -->
-    <path d="M244 278 l10 9 l10 -9"/>
-    <path d="M244 292 l10 9 l10 -9"/>
-    <!-- 2. assist glyph: lever + rayed wheel circle + bar -->
-    <path d="M300 278 V306"/>
-    <circle cx="324" cy="292" r="9"/>
-    <!-- dome cap over the wheel circle (present in the photo's glyph) -->
-    <path d="M316.5 284 q7.5 -9.5 15 0 z" fill="#FCFCFB" stroke="none"/>
-    <path d="M324 283 v-3 M324 301 v3 M315 292 h-3 M333 292 h3 M318 286 l-2 -2 M330 298 l2 2 M330 286 l2 -2 M318 298 l-2 2"/>
-    <circle cx="324" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
-    <path d="M346 278 V306"/>
+    <path d="M330 278 l10 9 l10 -9"/>
+    <path d="M330 292 l10 9 l10 -9"/>
+    <!-- 2. assist glyph, simplified per owner: bar + wheel circle + hub dot + bar -->
+    <path d="M370 278 V306"/>
+    <circle cx="394" cy="292" r="9"/>
+    <circle cx="394" cy="292" r="1.6" fill="#FCFCFB" stroke="none"/>
+    <path d="M416 278 V306"/>
     <!-- 3. up-down double chevron -->
-    <path d="M372 290 l10 -9 l10 9"/>
-    <path d="M372 296 l10 9 l10 -9"/>
+    <path d="M436 290 l10 -9 l10 9"/>
+    <path d="M436 296 l10 9 l10 -9"/>
     <!-- 4. R / N / D column -->
     <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
-      <text x="424" y="284">R</text>
-      <text x="424" y="298">N</text>
-      <text x="424" y="312">D</text>
+      <text x="480" y="284">R</text>
+      <text x="480" y="298">N</text>
+      <text x="480" y="312">D</text>
     </g>
     <!-- 5. P with left chevron -->
     <g fill="#FCFCFB" stroke="none" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
-      <text x="470" y="298">P</text>
+      <text x="509" y="298">P</text>
     </g>
-    <path d="M486 285 l-9 7 l9 7"/>
-   </g>
+    <path d="M524 285 l-9 7 l9 7"/>
   </g>
 </svg>
