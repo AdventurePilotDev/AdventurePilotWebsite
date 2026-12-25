@@ -1,13 +1,13 @@
 <!doctype html>
 <!--
-  PROTOTYPE (proposal): the cumulative Getting Started page — referral hero
-  line + footer row, plus the "Recommended settings" section (harness wizard +
-  filtered feature index). A COPY of concept-2-getting-started.html with the
-  referral deltas and this section injected; the approved concept file is
-  untouched. v2 (2026-12-24): experience-tier wizard replaced by a harness
-  wizard; "New to openpilot?" section removed per owner. Blurbs / menu paths /
-  availability / harness applicability adapted from the AdventurePilot
-  instructions branch; all copy draft pending owner approval.
+  SUPERSEDED REFERENCE (2026-12-25): this page's design is now live at
+  /getting-started. Kept in the repo as the design reference for the port;
+  live copy lives in lib/copy.ts, live settings data in
+  content/settings.json, illustration assets in public/illustrations/.
+  Drift between this file and the live page is accepted — edit the live
+  page, not this one. (Original proposal note: cumulative Getting Started
+  page — referral hero line + footer row, plus the "Recommended settings"
+  section; v2 replaced the experience-tier wizard with a harness wizard.)
 -->
 <html lang="en">
 <head>
@@ -347,7 +347,7 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
 </style>
 </head>
 <body>
-<div class="badge">GS proposal · recommended settings + referral</div>
+<div class="badge">Superseded · live at /getting-started · reference only</div>
 
 <nav>
   <div class="nav-inner">
@@ -423,16 +423,16 @@ footer{background:var(--ink);color:var(--paper);padding:52px 0;border-top:6px so
       <div class="interact-group">
         <h3 class="interact-title">Gear stalk</h3>
         <div class="interact-figs">
-          <figure class="interact-fig"><figcaption class="interact-tab">Engage and Disengage AdventurePilot</figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-right-stalk.mp4" poster="illustrations/rivian-right-stalk-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Rivian gear stalk: tap down once to engage, hold up to disengage"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
-          <figure class="interact-fig"><figcaption class="interact-tab">Engage and Disengage MADS<button class="help-dot" type="button" data-why="mads" aria-label="About MADS">?</button></figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-right-stalk-mads.mp4" poster="illustrations/rivian-right-stalk-mads-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Rivian gear stalk: MADS activation"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+          <figure class="interact-fig"><figcaption class="interact-tab">Engage and Disengage AdventurePilot</figcaption><div class="gif-player"><video class="gif-media" src="../public/illustrations/rivian-right-stalk.mp4" poster="../public/illustrations/rivian-right-stalk-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Rivian gear stalk: tap down once to engage, hold up to disengage"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+          <figure class="interact-fig"><figcaption class="interact-tab">Engage and Disengage MADS<button class="help-dot" type="button" data-why="mads" aria-label="About MADS">?</button></figcaption><div class="gif-player"><video class="gif-media" src="../public/illustrations/rivian-right-stalk-mads.mp4" poster="../public/illustrations/rivian-right-stalk-mads-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Rivian gear stalk: MADS activation"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
         </div>
       </div>
 
       <div class="interact-group">
-        <h3 class="interact-title">Wheel controls</h3>
+        <h3 class="interact-title">Wheel controls (not available on the base harness)</h3>
         <div class="interact-figs">
-          <figure class="interact-fig"><figcaption class="interact-tab">Adjust the Set Speed</figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-wheel-buttons.mp4" poster="illustrations/rivian-wheel-buttons-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Steering wheel controls: tap or hold the left and right buttons to adjust set speed"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
-          <figure class="interact-fig"><figcaption class="interact-tab">Cycle the Driving Personality</figcaption><div class="gif-player"><video class="gif-media" src="illustrations/rivian-wheel-scroll.mp4" poster="illustrations/rivian-wheel-scroll-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Knurled scroll wheel: scroll up or down to cycle driving personality"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+          <figure class="interact-fig"><figcaption class="interact-tab">Adjust the Set Speed</figcaption><div class="gif-player"><video class="gif-media" src="../public/illustrations/rivian-wheel-buttons.mp4" poster="../public/illustrations/rivian-wheel-buttons-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Steering wheel controls: tap or hold the left and right buttons to adjust set speed"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
+          <figure class="interact-fig"><figcaption class="interact-tab">Cycle the Driving Personality</figcaption><div class="gif-player"><video class="gif-media" src="../public/illustrations/rivian-wheel-scroll.mp4" poster="../public/illustrations/rivian-wheel-scroll-poster.png" muted loop playsinline preload="metadata" role="img" aria-label="Knurled scroll wheel: scroll up or down to cycle driving personality"></video><button class="gif-play" type="button" aria-pressed="false" aria-label="Play animation"><svg class="ic-play" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.2 11 6 2.5 10.8z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z" fill="currentColor"/></svg></button></div></figure>
         </div>
       </div>
     </section>

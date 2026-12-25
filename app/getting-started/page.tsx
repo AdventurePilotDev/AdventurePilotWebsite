@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { COPY } from "@/lib/copy";
 import InstallPath from "../components/InstallPath";
 import InstallHelpModal from "../components/InstallHelpModal";
+import InteractSection from "../components/InteractSection";
+import InfoModal from "../components/InfoModal";
+import SettingsGuide from "../components/SettingsGuide";
+import SettingsPathModal from "../components/SettingsPathModal";
+import ReferralLink from "../components/ReferralLink";
 
 export const metadata: Metadata = {
   title: "Getting Started",
@@ -20,6 +25,13 @@ export default function GettingStarted() {
             <span className="swipe">new adventure?</span>
           </h1>
           <p className="hero-sub">{COPY.GS_INTRO}</p>
+          <p className="hero-ref">
+            {COPY.REFERRAL_HERO_PRE}
+            <ReferralLink className="ref-link">
+              {COPY.REFERRAL_HERO_LINK}
+            </ReferralLink>
+            {COPY.REFERRAL_HERO_POST}
+          </p>
         </div>
       </header>
 
@@ -53,12 +65,16 @@ export default function GettingStarted() {
               <span className="meta">{COPY.BRANCH_REL.meta}</span>
             </article>
           </div>
+          <InteractSection />
+          <SettingsGuide />
           <div className="disclaimer-block reveal">
             <p>{COPY.DISCLAIMER_FULL}</p>
           </div>
         </div>
       </section>
       <InstallHelpModal />
+      <InfoModal />
+      <SettingsPathModal />
     </main>
   );
 }

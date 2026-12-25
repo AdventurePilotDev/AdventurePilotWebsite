@@ -13,7 +13,7 @@ import sys
 
 from PIL import Image
 
-d = sys.argv[1] if len(sys.argv) > 1 else "prototypes/illustrations"
+d = sys.argv[1] if len(sys.argv) > 1 else "public/illustrations"
 if not os.path.isdir(d):
     print("no such directory:", d)
     sys.exit(2)

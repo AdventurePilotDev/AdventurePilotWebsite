@@ -40,6 +40,117 @@ export const COPY = {
     install: "adventurepilotdev/rel",
     meta: "BRANCH · REL",
   },
+  // ---- getting started: how to interact ----
+  GS_INTERACT_KICKER: "Controls",
+  GS_INTERACT_TITLE: "How to interact with AdventurePilot",
+  GS_INTERACT_SUB:
+    "The basics of engaging, disengaging, and adjusting your speed and driving personality. Note that pressing the brake pedal, by default, will always disengage AdventurePilot (unless you have changed this behavior yourself).",
+  GS_INTERACT_GEAR: "Gear stalk",
+  GS_INTERACT_WHEEL: "Wheel controls (not available on the base harness)",
+  GS_INTERACT_TABS: {
+    STALK: "Engage and Disengage AdventurePilot",
+    STALK_MADS: "Engage and Disengage MADS",
+    WHEEL_BUTTONS: "Adjust the Set Speed",
+    WHEEL_SCROLL: "Cycle the Driving Personality",
+  },
+  GS_INTERACT_ALTS: {
+    STALK:
+      "Rivian gear stalk: tap down once to engage, hold up to disengage",
+    STALK_MADS: "Rivian gear stalk: MADS activation",
+    WHEEL_BUTTONS:
+      "Steering wheel controls: tap or hold the left and right buttons to adjust set speed",
+    WHEEL_SCROLL:
+      "Knurled scroll wheel: scroll up or down to cycle driving personality",
+  },
+
+  // ---- getting started: recommended settings guide ----
+  GS_SETTINGS_KICKER: "Settings Guide",
+  GS_SETTINGS_TITLE: "Recommended settings",
+  GS_SETTINGS_SUB:
+    "Tell us what's in your car and we'll show what applies: recommended first, everything else below.",
+  GS_SETTINGS_WIZARD_Q: "What harness is in your car?",
+  GS_SETTINGS_WIZARD_HINT:
+    "Pick your harness and the list narrows to what applies to it. You can change it any time.",
+  GS_HARNESS_NAMES: {
+    base: "Comma Base (Gen 1)",
+    long: "Longitudinal (xnor)",
+    angle: "Angle (xnor)",
+  },
+  GS_HARNESS_WHYS: {
+    base: "About the Comma Base harness",
+    long: "About the xnor longitudinal harness",
+    angle: "About the xnor angle harness",
+  },
+  GS_SETTINGS_FILTERS: {
+    rec: "Recommended",
+    all: "All",
+    speed: "Speed control",
+    lane: "Lane, models & display",
+    vehicle: "Vehicle-specific",
+  },
+  GS_SETTINGS_COLS: {
+    setting: "Setting",
+    branch: "Branch",
+    does: "What it does",
+    docs: "Docs",
+  },
+  GS_BRANCH_TAGS: {
+    dev: "dev today",
+    "stg+dev": "stg + dev today",
+  },
+  GS_SETTINGS_EMPTY: {
+    REC_NO_HARNESS: "Recommended settings depend on your harness. Pick one above.",
+    NO_HARNESS: "These settings depend on your harness. Pick one above.",
+    CAT_NO_MATCH: "No {cat} settings apply to the {harness} harness.",
+    NOTHING: "Nothing to show for this filter.",
+  },
+  GS_SETTINGS_BASE_NOTE:
+    "Gen 1 trucks on the dev branch with sunnypilot Longitudinal Control (Alpha) turned on also get the speed-control settings.",
+  GS_SETTINGS_FOOT:
+    "Features land on the dev branches first, then move to stg and rel once they've stabilized. A tag shows where each one lives today.",
+  GS_SETTINGS_FOOT_LINK: "What's new in dev →",
+  GS_SETTINGS_FOOT_LINK_URL:
+    "https://github.com/AdventurePilotDev/AdventurePilot/blob/instructions/notice-dev-update-2026-12-20.md",
+  GS_DOCS_BASE:
+    "https://github.com/AdventurePilotDev/AdventurePilot/blob/instructions/",
+  GS_PATH_TITLE: "How to adjust",
+  GS_PATH_SRC:
+    "Paths adapted from the AdventurePilot instructions docs. Screens are schematic; blurred items are neighbors, not literal placements.",
+
+  // harness + MADS clarification modals (the "?" dots)
+  GS_WHY: {
+    base: {
+      title: "Comma Base (Gen 1)",
+      body:
+        'If you purchased your Comma 3x/4 from shop.comma.ai directly and purchased your harness from Comma by selecting Rivian A, this is considered the "base" setup. With Openpilot 1.0, you can experience end-to-end driving, though this harness lacks blind spot awareness and steering wheel button controls.',
+    },
+    long: {
+      title: "Longitudinal (xnor)",
+      body:
+        "The xnor longitudinal harness, superseded by the xnor angle harness. It brings blind spot awareness, set-speed adjustment via the right directional buttons, and personality adjustment via the right scroll wheel.",
+    },
+    angle: {
+      title: "Angle (xnor)",
+      body:
+        "The xnor angle harness. Everything the longitudinal harness did, plus angle steering instead of torque, which means the car is more capable through turns.",
+    },
+    mads: {
+      title: "MADS (Modular Assistive Driving System)",
+      body:
+        "MADS is lane centering on its own. Engage it from the gear stalk and the car keeps you centered in your lane, independent of cruise control: steering help without driving speed and distance.",
+    },
+  },
+
+  // ---- referral placement (GS hero line + global footer link) ----
+  REFERRAL_HERO_PRE:
+    "Don't have a comma yet? Support AdventurePilot's development by ",
+  REFERRAL_HERO_LINK: "using our referral",
+  REFERRAL_HERO_POST:
+    ", and get $50 off your purchase of a new Comma 4.",
+  REFERRAL_FOOTER_LINK: "Get a Comma 4",
+  REFERRAL_FOOTER_TITLE:
+    "Referral link: supports AdventurePilot's development",
+
   COMMENTS: {
     HEADING: "Comments",
     NOTE: "note",

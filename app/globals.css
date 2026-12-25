@@ -908,3 +908,219 @@ main.detail .back-link-row { margin-top: 42px; }
 .card-ratings {
   display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
 }
+
+/* ===================================================================
+   Getting-started sections ported from prototypes/gs-onboarding.html
+   (superseded reference). Class names kept identical to the prototype
+   for parity; install-modal rules above are not repeated here.
+   =================================================================== */
+
+/* ---------- sections: kicker / title / sub ---------- */
+.gs-section { margin-top: 72px; }
+/* the section above already carries bottom padding — the extra top
+   margin would be double-spacing */
+#recommended-settings { margin-top: 0; }
+.gs-section h2 {
+  font-family: var(--font-display); font-weight: 800; font-size: 27px;
+  letter-spacing: -.01em; margin-bottom: 6px;
+}
+.gs-section .sec-kicker {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+  display: block; margin-bottom: 10px;
+}
+.gs-section .sec-sub {
+  color: var(--ink-soft); font-size: 14.5px; max-width: 660px; margin: 0 0 24px;
+}
+
+/* ---------- harness wizard ---------- */
+.wizard {
+  background: #fff; border: 2px solid var(--ink); border-radius: 10px;
+  box-shadow: 6px 6px 0 var(--ink); padding: 22px 26px; margin-bottom: 24px;
+}
+.wizard .q { font-family: var(--font-display); font-weight: 800; font-size: 17px; margin-bottom: 14px; }
+.wizard .opts { display: flex; gap: 14px; flex-wrap: wrap; }
+.harness-btn {
+  flex: 1 1 240px; display: flex; align-items: stretch; border: 2px solid var(--ink);
+  border-radius: 8px; background: var(--paper); overflow: hidden;
+  transition: transform .15s, box-shadow .15s;
+}
+.harness-opt {
+  flex: 1 1 auto; text-align: left; background: transparent; border: 0; padding: 16px;
+  font-family: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+/* region-scoped hovers: each half of the button lights only itself */
+.harness-opt:hover { background: var(--gold-deep); }
+.harness-btn.on { background: var(--gold); box-shadow: 3px 3px 0 var(--ink); }
+/* gold partition: separate tap region for the harness "?" — never selects */
+.harness-why {
+  flex: 0 0 52px; background: var(--gold); border: 0; border-left: 2px solid var(--ink);
+  font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.harness-why:hover { background: var(--gold-deep); }
+.wizard .hint { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+/* ---------- filter chips + feature table ---------- */
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.fchip {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: 5px 12px; border: 2px solid var(--ink);
+  border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer;
+}
+.fchip:hover { box-shadow: 2px 2px 0 var(--gold); }
+.fchip[aria-pressed="true"] { background: var(--gold); box-shadow: 2px 2px 0 var(--ink); }
+.feat-list {
+  border: 2px solid var(--ink); border-radius: 10px; background: #fff;
+  box-shadow: 5px 5px 0 var(--ink); overflow-x: auto;
+}
+/* fixed columns so a long blurb can't misalign the row */
+.feat-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+.feat-table thead th {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-soft); background: var(--paper);
+  text-align: left; padding: 10px 20px; border-bottom: 2px solid var(--ink);
+}
+.feat-group th {
+  padding: 12px 20px 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+  background: var(--paper); text-align: left; border-top: 1px solid var(--ink);
+}
+.feat-table tbody:first-child .feat-group th { border-top: 0; }
+.feat-table td {
+  padding: 11px 20px; border-top: 1px dashed #C9CDD2; vertical-align: top;
+  font-size: 13px; line-height: 1.5; color: var(--ink-soft);
+}
+.feat-group + tr.feat td { border-top: 0; }
+/* headerless column for the row's ? control */
+.feat-table th.fq-h { width: 44px; padding: 10px 0; }
+.feat-table td.fq { width: 44px; text-align: center; }
+.feat-table td.fq .help-dot { margin-left: 0; }
+.feat-table td.fname { font-weight: 700; font-size: 14px; color: var(--ink); width: 200px; }
+.feat-table td.fbranch { width: 118px; white-space: nowrap; }
+.feat-table td.fdocs { width: 78px; }
+.feat-table td.fdocs a {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink);
+  text-decoration: none; border-bottom: 2px solid var(--gold); white-space: nowrap;
+}
+.feat-table td.fdocs a:hover { border-bottom-color: var(--ink); }
+.ftag {
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; border: 1.5px solid var(--ink); border-radius: 4px;
+  padding: 2px 7px; background: var(--gold); color: var(--ink); white-space: nowrap;
+}
+.fnone { color: var(--ink-soft); }
+.fhow { display: block; margin-top: 4px; }
+.feat-empty td { border-top: 0; padding: 16px 20px; }
+
+/* ---------- settings-path modal: schematic device screens ---------- */
+.menu-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+  border: 2px solid transparent; border-radius: 1.5cqw; padding: 1.2cqw 2cqw;
+  font-size: 3.2cqw; font-weight: 600; color: var(--ink);
+}
+.menu-row.hi { border-color: var(--ink); background: var(--gold); }
+/* neighbors are blurred: placement inside sub-menus shifts between builds,
+   so the mock shows the target sharply and everything else as "somewhere near" */
+.menu-row:not(.hi), .scroll-card:not(.hi) { filter: blur(1.1px); opacity: .6; }
+.menu-row .chev { font-family: var(--font-mono); font-weight: 700; }
+.path-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
+/* breathing room between the device steps and the Sunnylink link line */
+.help-panel .steps + p { margin: 16px 0 0; }
+.path-url {
+  display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--gold); word-break: break-all;
+}
+.path-url:hover { border-bottom-color: var(--ink); }
+.path-src { margin: 18px 0 0; font-size: 11.5px; color: var(--ink-soft); }
+/* comma 4 (mici) settings UI is a horizontal scroller of big buttons, not a
+   list: structure per openpilot selfdrive/ui/mici (NavScroller of BigButtons) */
+/* strip fills the space below the pinned menu name; cards center in it */
+.scroll-strip { display: flex; gap: 2cqw; align-items: center; flex: 1; }
+/* one consistent card size for both menu levels, room for the tallest
+   content inside (3-line label or stacked pills) */
+.scroll-card {
+  flex: 0 0 32cqw; height: 28cqw; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5cqw;
+  border: 2px solid transparent; border-radius: 2.5cqw; padding: 1.5cqw 1cqw;
+}
+/* sub-menu cards: label vertically centered, control pill to its right */
+.scroll-card.sub { flex-direction: row; align-items: center; gap: 1.5cqw; padding: 1.5cqw 2cqw; }
+.scroll-card.sub .clabel { flex: 1 1 auto; text-align: left; }
+.scroll-card.sub .card-ctrl { flex: 0 0 auto; align-self: center; }
+.scroll-card .tile {
+  display: flex; align-items: center; justify-content: center; width: 14cqw; height: 14cqw;
+  border: 2px solid var(--ink); border-radius: 2.5cqw; background: #fff;
+}
+.tile-ic {
+  width: 9.5cqw; height: 9.5cqw; color: var(--ink); fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+/* comma 4 sub-menu controls, per selfdrive/ui/mici/widgets/button.py:
+   BigToggle = one pill top-right (grey -> green when on, BigMultiToggle =
+   a pill per option with the selected one lit, ParamStepButton = grey value
+   text). Off grey = COMPLICATION_GREY #AAAAAA; on green = engaged color. */
+/* path-modal screens: menu name stays pinned near the top so wrapped card
+   labels can never push it around (.screen's centering would re-center it) */
+.help-panel .screen.path-screen { justify-content: flex-start; }
+.card-ctrl { align-self: flex-end; display: flex; justify-content: flex-end; }
+.pill { width: 5cqw; height: 3.2cqw; border-radius: 1.6cqw; background: #AAA; }
+.pill.on { background: #1AF242; }
+.leds { flex-direction: column; gap: 1cqw; }
+.valtext { font-size: 3cqw; font-weight: 700; color: #666; line-height: 1.2; text-align: right; }
+.scroll-card .clabel {
+  font-size: 3cqw; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.25;
+}
+.scroll-card.hi { border-color: var(--ink); background: var(--gold); }
+
+/* ---------- section foot matter ---------- */
+.reassure { margin: 14px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+.sec-foot { margin: 14px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+.sec-foot a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--gold); }
+.sec-foot a:hover { border-bottom-color: var(--ink); }
+
+/* ---------- how to interact: illustration figures ---------- */
+.interact-group { margin-top: 36px; }
+.interact-title {
+  font-family: var(--font-display); font-weight: 800; font-size: 19px;
+  letter-spacing: -.01em; margin-bottom: 16px;
+}
+.interact-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+.interact-fig {
+  border: 2px solid var(--ink); border-radius: 10px; background: var(--paper);
+  overflow: hidden; box-shadow: 6px 6px 0 var(--ink);
+}
+.interact-fig img { display: block; width: 100%; height: auto; }
+/* gold tab integrated into the top of the figure box (rounded top corners
+   come from the box's radius) */
+.interact-tab {
+  display: flex; align-items: center; background: var(--gold); border-bottom: 2px solid var(--ink);
+  padding: 9px 14px; font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  letter-spacing: -.005em; color: var(--ink);
+}
+/* reusable illustration player: media sits paused at frame 0 (poster) until
+   play is pressed */
+.gif-player { position: relative; }
+.gif-media { display: block; width: 100%; height: auto; }
+.gif-play {
+  position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--ink); border-radius: 6px; background: var(--paper);
+  color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.gif-play:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); background: var(--gold); }
+.gif-play .ic-pause { display: none; }
+.gif-player.playing .ic-play { display: none; }
+.gif-player.playing .ic-pause { display: block; }
+@media (max-width: 760px) { .interact-figs { grid-template-columns: 1fr; } }
+
+/* ---------- info modal (harness clarifications) — install modal's shell ---------- */
+.help-panel.info { max-width: 620px; }
+.help-panel.info h3 { font-family: var(--font-display); font-weight: 800; font-size: 20px; margin: 0 0 12px; }
+.help-panel.info .body { color: var(--ink-soft); font-size: 14.5px; line-height: 1.65; }
+
+/* ---------- referral placement ---------- */
+.hero-ref { margin: -14px 0 0; max-width: 560px; font-size: 15px; color: var(--ink-soft); }
+.hero-ref .ref-link { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--gold); }
+.hero-ref .ref-link:hover { border-bottom-color: var(--ink); }
+.foot-links-col { display: flex; flex-direction: column; gap: 12px; }
