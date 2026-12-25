@@ -468,7 +468,6 @@
               "hi": 2
             }
           ],
-          "note": "The toggle is hidden on release builds and on cars where sunnypilot longitudinal control isn't available \u2014 use Sunnylink in those cases.",
           "web": "https://www.sunnylink.ai/dashboard/settings/developer"
         }
       }
