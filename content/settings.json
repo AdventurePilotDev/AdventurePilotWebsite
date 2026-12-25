@@ -400,8 +400,78 @@
       "keys": [
         "AlphaLongitudinalEnabled"
       ],
-      "b": "Sunnypilot's alpha longitudinal control. Not an AdventurePilot-specific setting, but recommended on every harness: it's what lets the car follow speed and distance, and several speed settings need it.",
-      "how": "Off by default. Enable it in the Developer menu, or in Sunnylink."
+      "b": "This setting allows the driving model to also control acceleration and braking.",
+      "how": "Off by default. Enable it in the Developer menu, or in Sunnylink.",
+      "path": {
+        "x3x": [
+          {
+            "screen": "Settings",
+            "rows": [
+              "Developer",
+              "Firehose",
+              "Vehicle"
+            ],
+            "hi": 0
+          },
+          {
+            "screen": "Developer",
+            "rows": [
+              "Joystick Debug Mode",
+              "Longitudinal Maneuver Mode",
+              "Lateral Maneuver Mode",
+              "sunnypilot Longitudinal Control (Alpha)",
+              "UI Debug Mode"
+            ],
+            "hi": 3
+          }
+        ],
+        "c4": {
+          "steps": [
+            {
+              "screen": "settings",
+              "rows": [
+                {
+                  "name": "driving",
+                  "ic": "ic-wheel"
+                },
+                {
+                  "name": "network",
+                  "ic": "ic-network"
+                },
+                {
+                  "name": "developer",
+                  "ic": "ic-developer"
+                }
+              ],
+              "hi": 2
+            },
+            {
+              "screen": "developer",
+              "rows": [
+                {
+                  "name": "longitudinal maneuver mode",
+                  "ctrl": "toggle"
+                },
+                {
+                  "name": "lateral maneuver mode",
+                  "ctrl": "toggle"
+                },
+                {
+                  "name": "alpha longitudinal",
+                  "ctrl": "toggle"
+                },
+                {
+                  "name": "navigation (alpha)",
+                  "ctrl": "toggle"
+                }
+              ],
+              "hi": 2
+            }
+          ],
+          "note": "The toggle is hidden on release builds and on cars where sunnypilot longitudinal control isn't available \u2014 use Sunnylink in those cases.",
+          "web": "https://www.sunnylink.ai/dashboard/settings/developer"
+        }
+      }
     },
     {
       "n": "MADS",

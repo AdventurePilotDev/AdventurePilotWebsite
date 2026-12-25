@@ -637,6 +637,7 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
   <symbol id="ic-models" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M17 10h3M17 14h3"/></symbol>
   <symbol id="ic-network" viewBox="0 0 24 24"><path d="M5 9.5a10 10 0 0 1 14 0M8 13a6 6 0 0 1 8 0M12 17v.01"/></symbol>
   <symbol id="ic-device" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M12 12v.01"/></symbol>
+  <symbol id="ic-developer" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></symbol>
 </svg>
 
 <!-- proposal: settings-path modal (prototype, data-driven; screens schematic) -->
@@ -847,7 +848,7 @@ document.querySelectorAll('.gif-play').forEach(function(btn){
   // ---- harness clarification modals ----
   var WHYS = {
     base: { title: "Comma Base (Gen 1)", body: "If you purchased your Comma 3x/4 from shop.comma.ai directly and purchased your harness from Comma by selecting Rivian A, this is considered the \"base\" setup. With Openpilot 1.0, you can experience end-to-end driving, though this harness lacks blind spot awareness and steering wheel button controls." },
-    long: { title: "Longitudinal (xnor)", body: "The xnor longitudinal harness, superseded by the xnor angle harness. It brings radar, set-speed adjustment via the right directional buttons, and personality adjustment via the right scroll wheel." },
+    long: { title: "Longitudinal (xnor)", body: "The xnor longitudinal harness, superseded by the xnor angle harness. It brings blind spot awareness, set-speed adjustment via the right directional buttons, and personality adjustment via the right scroll wheel." },
     angle: { title: "Angle (xnor)", body: "The xnor angle harness. Everything the longitudinal harness did, plus angle steering instead of torque, which means the car is more capable through turns." },
     // draft copy pending owner approval — MADS modal for the how-to-interact tab
     mads: { title: "MADS (Modular Assistive Driving System)", body: "MADS is lane centering on its own. Engage it from the gear stalk and the car keeps you centered in your lane, independent of cruise control: steering help without driving speed and distance." },
