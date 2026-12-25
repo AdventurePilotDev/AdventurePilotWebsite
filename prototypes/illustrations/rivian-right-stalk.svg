@@ -13,18 +13,18 @@
   <!-- ============ stalk (ink line art, tilted up to the right) ============ -->
   <!-- stalk-anim: rotation wrapper for the GIF/animation frames; pivot is the
        ball-joint midpoint (left edge of the dome). rotate(0) = neutral. -->
-  <g id="stalk-anim" transform="rotate(0 161 350)">
+  <g id="stalk-anim" transform="rotate(0 158 333)">
   <!-- status halo: additional outline BEHIND the stalk (black outline stays
        intact on top); the colored ring peeks out around it. Recolored per
        animation frame to mirror the device border language — gray = not
        engaged (#9AA1A8), green = engaged (#12A550), teal = MADS (#12A5A5,
        reserved for the MADS gif); fade frames blend green toward paper
        (#87D0A8). Stroke 11.5 = black 3.5 + 4u ring each side. -->
-  <g transform="rotate(-4 410 292)" stroke="#9AA1A8" stroke-width="11.5" stroke-linejoin="round" fill="none">
+  <g stroke="#9AA1A8" stroke-width="11.5" stroke-linejoin="round" fill="none">
     <path id="stalk-halo-body" d="M250 250 L548 250 A18 18 0 0 1 566 268 L566 316 A18 18 0 0 1 548 334 L310 334 C284 336 262 344 242 352 C222 360 204 364 190 364 C170 364 158 351 158 333 C158 315 170 304 190 304 C204 304 214 298 224 288 C232 278 236 262 244 255 C247 251 248 250 250 250 Z"/>
     <rect id="stalk-halo-cap" x="560" y="262" width="26" height="60" rx="9"/>
   </g>
-  <g transform="rotate(-4 410 292)">
+  <g>
     <!-- tip cap first: the body overlaps it, so the cap reads as inset behind -->
     <rect x="560" y="262" width="26" height="60" rx="9" fill="#FCFCFB" stroke="#101013" stroke-width="3.5"/>
     <!-- one continuous body: ball-joint dome (left) -> neck flare -> paddle -> round right end -->
@@ -37,7 +37,7 @@
   </g>
 
   <!-- ============ faceplate markings (paper on ink, inside the same tilt) ============ -->
-  <g transform="rotate(-4 410 292)" stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#FCFCFB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <!-- cluster compressed and right-aligned in the tray per owner -->
     <!-- 1. down double chevron (close to the wheel cluster) -->
     <path d="M383 286 l3.5 3 l3.5 -3" stroke-width="1.8"/>
