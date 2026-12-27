@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,6 +42,7 @@ jobs:
           git checkout -b "$BR"
           git add content/settings.json
           git commit -m "chore: refresh settings branch tags from fork branch lines"
+          git config --global credential.helper '!f() { echo username=x-access-token; echo password="$GH_TOKEN"; }; f'
           git push origin "$BR"
           {
             echo "## Settings branch tag refresh"

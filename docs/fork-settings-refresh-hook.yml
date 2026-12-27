@@ -6,10 +6,11 @@
 # tag-refresh bot (refresh-settings.yml) runs promptly instead of waiting
 # for a cron.
 #
-# Requires repo secret WEBSITE_DISPATCH_TOKEN: a classic PAT with the "repo"
-# scope (or a fine-grained token with dispatch access) granted to
-# AdventurePilotDev/AdventurePilotWebsite. Only repository_dispatch is needed;
-# contents access is not.
+# Requires repo secret WEBSITE_DISPATCH_TOKEN. Prefer a fine-grained PAT
+# restricted to AdventurePilotDev/AdventurePilotWebsite with only the required
+# repository-dispatch permission (Contents: write), rather than a classic PAT
+# with the broad "repo" scope. A GitHub App installation token with Contents:
+# write on only that repository is another option.
 
 name: Notify website of settings schema changes
 

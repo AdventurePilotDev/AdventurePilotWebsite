@@ -43,41 +43,36 @@
 
 ## Accepted-risk notes (comments & sessions)
 
-- The `portal_token` cookie is HttpOnly/Secure/SameSite=Lax with a 1h
-  lifetime, but the GitHub token it carries stays valid until revoked —
-  revoking the OAuth grant is the kill switch.
+- The browser receives only an opaque `portal_session` ID in an
+  HttpOnly/Secure/SameSite=Lax cookie. The GitHub token is stored in the
+  `SessionDO` Durable Object for up to one hour and is revalidated with
+  GitHub on every authenticated request. Logout revokes the GitHub token,
+  deletes the server-side session, and clears the browser cookies.
+- Legacy `portal_token` cookies are cleared when encountered and revoked on
+  the rate-limited session/logout endpoints; they are never accepted as
+  sessions by the new implementation.
 - The Durable Object rate limiter fails open on DO errors by design: a
   broken limiter must not take the portal or the note board down.
-- Comment reads are capped per-IP (120/min); the owner `all=1` view would
-  cost a GitHub `/user` call per request, but the token→login cache below
-  reduces that to at most one call per 10 minutes per isolate.
+- Comment reads are capped per-IP (120/min). Authenticated reads revalidate
+  the session with GitHub rather than relying on a cached login.
 
 ## API read caching (2026-12-22)
 
-Two latency layers, both motivated by the "sections load one at a time"
-report: client-side reads (ratings, comments) each waited on a chain of
-sequential Durable Object hops, and every authenticated request paid an
-uncached GitHub `/user` round trip.
+The edge cache is limited to anonymous reads:
 
-- **Token→login cache** (`loginFromRequest`): the GitHub login behind a
-  `portal_token` is cached per isolate for 10 minutes. Only successful
-  lookups are cached (a GitHub blip must not pin a visitor to
-  "logged out"). Isolates are ephemeral and unshared — this is a
-  latency optimization, never a correctness store. A GitHub username
-  change takes up to 10 minutes to propagate per isolate.
-- **Edge cache for anonymous reads**: `GET /api/ratings` (single +
-  batch) and `GET /api/comments` are served from the Cache API for
-  ~60s. Two guards keep personalization out of shared entries: a request
-  carrying `portal_token` never reads or writes the cache (responses
-  carry the caller's `mine` rating), and `?all=1` is excluded (owner-only
-  hidden comments). The `x-ap-cache-ts` response header marks cached
-  hits and doubles as the age check.
+- `GET /api/ratings` (single + batch) and `GET /api/comments` are served
+  from the Cache API for ~60s. Requests carrying either `portal_session` or
+  the legacy `portal_token` never read or write the cache, and `?all=1` is
+  excluded (owner-only hidden comments). The `x-ap-cache-ts` response header
+  marks cached hits and doubles as the age check.
+- The response finalizer marks session, owner, and other non-anonymous API
+  responses `private, no-store`, and applies the common security headers.
 - **Invalidation**: any successful mutation (rate, clear, comment,
   hide, restore) deletes the exact list URL it changed, so the actor
   sees their own write immediately. The batch `?slugs=` URL can't be
-  enumerated (any slug subset could be cached), so list pages converge
-  on the 60s TTL — acceptable for community averages. Cache entries are
-  per-host: the workers.dev twin caches separately and converges on the
+  enumerated for deletion (any slug subset could be cached), so list pages
+  converge on the 60s TTL — acceptable for community averages. Cache entries
+  are per-host: the workers.dev twin caches separately and converges on the
   same TTL.
 
 ## Community ratings paradigm (2026-12-22)

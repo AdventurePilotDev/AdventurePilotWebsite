@@ -15,7 +15,8 @@ Copy source of truth: `docs/copy-deck.md`.
   approved prototypes (tokens in `docs/design.md`).
 - Hosting: Cloudflare — static export served by the Worker (`workers/src/worker.ts`)
   via the ASSETS binding; small dynamic endpoints (`/api/*`) live in the same
-  Worker (OAuth portal, Stripe webhook — phase 2).
+  Worker (OAuth portal, Stripe webhook — phase 2). Portal sessions use the
+  `SessionDO` Durable Object so GitHub tokens remain server-side.
 - Security headers: single source `workers/src/security-headers.json`; the
   Worker applies them to dynamic responses, and `scripts/emit-security-headers.mjs`
   (postbuild) writes `workers/transform-rule.json` for the zone-level Transform
@@ -49,6 +50,7 @@ npm run dev        # local dev
 npm run build      # static export to out/ (+ header emit)
 npx wrangler dev   # local Worker + static assets
 npx wrangler deploy
+npm run test:security
 ```
 
 CI: `.github/workflows/deploy.yml` builds and deploys on push to `main`

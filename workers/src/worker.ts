@@ -9,6 +9,7 @@ type Env = {
   RATE_LIMIT_DO?: DODoBinding;
   COMMENTS_DO?: DODoBinding;
   RATINGS_DO?: DODoBinding;
+  SESSION_DO?: DODoBinding;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   OAUTH_REDIRECT?: string;
@@ -97,43 +98,191 @@ function isOwnerLogin(login: string | null | undefined): boolean {
   return !!login && (OWNER_LOGINS as readonly string[]).includes(login);
 }
 
-/** GitHub login behind the portal_token cookie, or null.
- *
- *  The /user round trip is the slowest link in every authenticated
- *  request (it gates /api/portal/session and both read endpoints), and
- *  the mapping is stable for the token's lifetime — so a short-TTL
- *  per-isolate map removes nearly all of them. Isolates are ephemeral
- *  and never shared; this is a latency optimization, never a
- *  correctness store. Only successful lookups are cached: a GitHub blip
- *  must not pin a visitor to "logged out" for the TTL. */
-const LOGIN_CACHE_TTL_MS = 10 * 60_000;
-const LOGIN_CACHE_MAX = 500;
-const loginCache = new Map<string, { login: string; exp: number }>();
+type StoredSession = { token: string; expiresAt: number };
+type PortalSession = StoredSession & { sessionId: string; login: string };
 
-async function loginFromRequest(request: Request): Promise<string | null> {
-  const token = parseCookies(request.headers.get("cookie")).portal_token;
-  if (!token) return null;
-  const now = Date.now();
-  const hit = loginCache.get(token);
-  if (hit && hit.exp > now) return hit.login;
-  const me = (await (await gh("/user", token)).json()) as { login?: string };
-  if (me.login) {
-    if (loginCache.size >= LOGIN_CACHE_MAX) loginCache.clear();
-    loginCache.set(token, { login: me.login, exp: now + LOGIN_CACHE_TTL_MS });
+const SESSION_COOKIE = "portal_session";
+const LEGACY_SESSION_COOKIE = "portal_token";
+const SESSION_MAX_AGE_SEC = 3600;
+const SESSION_TTL_MS = SESSION_MAX_AGE_SEC * 1000;
+const SESSION_ID_RE = /^[A-Za-z0-9_-]{32,128}$/;
+const CLEAR_SESSION_COOKIE = `${SESSION_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/`;
+const CLEAR_LEGACY_SESSION_COOKIE = `${LEGACY_SESSION_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/`;
+
+function hasPortalSessionCookie(request: Request): boolean {
+  const cookies = parseCookies(request.headers.get("cookie"));
+  return Boolean(cookies[SESSION_COOKIE] || cookies[LEGACY_SESSION_COOKIE]);
+}
+
+function sessionIdFromRequest(request: Request): string | null {
+  const id = parseCookies(request.headers.get("cookie"))[SESSION_COOKIE];
+  return id && SESSION_ID_RE.test(id) ? id : null;
+}
+
+function sessionCookie(sessionId: string): string {
+  return `${SESSION_COOKIE}=${sessionId}; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SEC}; Path=/`;
+}
+
+function sessionStub(env: Env, sessionId: string) {
+  if (!env.SESSION_DO) return null;
+  return env.SESSION_DO.get(env.SESSION_DO.idFromName(sessionId));
+}
+
+async function getStoredSession(
+  env: Env,
+  sessionId: string
+): Promise<StoredSession | null> {
+  const stub = sessionStub(env, sessionId);
+  if (!stub) return null;
+  try {
+    const res = await stub.fetch("http://session/get");
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      token?: unknown;
+      expiresAt?: unknown;
+    };
+    if (
+      typeof data.token !== "string" ||
+      !data.token ||
+      typeof data.expiresAt !== "number" ||
+      !Number.isFinite(data.expiresAt) ||
+      data.expiresAt <= Date.now()
+    ) {
+      return null;
+    }
+    return { token: data.token, expiresAt: data.expiresAt };
+  } catch {
+    return null;
   }
-  return me.login ?? null;
+}
+
+async function createStoredSession(
+  env: Env,
+  token: string
+): Promise<string | null> {
+  if (!env.SESSION_DO) return null;
+  const sessionId = crypto.randomUUID();
+  const stub = sessionStub(env, sessionId);
+  if (!stub) return null;
+  try {
+    const res = await stub.fetch("http://session/put", {
+      method: "POST",
+      body: JSON.stringify({
+        token,
+        expiresAt: Date.now() + SESSION_TTL_MS,
+      }),
+    });
+    return res.ok ? sessionId : null;
+  } catch {
+    return null;
+  }
+}
+
+async function deleteStoredSession(
+  env: Env,
+  sessionId: string
+): Promise<void> {
+  const stub = sessionStub(env, sessionId);
+  if (!stub) return;
+  try {
+    await stub.fetch("http://session/delete", { method: "POST" });
+  } catch {
+    // The browser cookie is still cleared by logout even if storage is down.
+  }
+}
+
+/** Revoke the server-side GitHub credential without exposing it to the client. */
+async function revokeGithubToken(env: Env, token: string): Promise<void> {
+  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return;
+  try {
+    const credentials = b64(
+      new TextEncoder()
+        .encode(`${env.GITHUB_CLIENT_ID}:${env.GITHUB_CLIENT_SECRET}`)
+        .buffer as ArrayBuffer
+    );
+    await fetch(
+      `https://api.github.com/applications/${encodeURIComponent(
+        env.GITHUB_CLIENT_ID
+      )}/token`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+          "User-Agent": "adventurepilot-website",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        body: JSON.stringify({ access_token: token }),
+      }
+    );
+  } catch {
+    // Logging out still invalidates the local session if GitHub is unavailable.
+  }
+}
+
+/**
+ * Resolve the opaque browser session to a server-side GitHub credential and
+ * revalidate it with GitHub on every request. There is intentionally no
+ * token→login cache: revocation must take effect immediately.
+ */
+async function sessionFromRequest(
+  request: Request,
+  env: Env
+): Promise<PortalSession | null> {
+  const sessionId = sessionIdFromRequest(request);
+  if (!sessionId) return null;
+  const stored = await getStoredSession(env, sessionId);
+  if (!stored) return null;
+
+  try {
+    const res = await gh("/user", stored.token);
+    if (res.status === 401) {
+      await deleteStoredSession(env, sessionId);
+      return null;
+    }
+    if (!res.ok) return null;
+    const me = (await res.json()) as { login?: unknown };
+    if (typeof me.login !== "string" || !me.login) return null;
+    return { ...stored, sessionId, login: me.login };
+  } catch {
+    return null;
+  }
+}
+
+async function loginFromRequest(
+  request: Request,
+  env: Env
+): Promise<string | null> {
+  return (await sessionFromRequest(request, env))?.login ?? null;
+}
+
+function clearLegacySessionCookie(
+  request: Request,
+  response: Response
+): Response {
+  if (!parseCookies(request.headers.get("cookie"))[LEGACY_SESSION_COOKIE]) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.append("set-cookie", CLEAR_LEGACY_SESSION_COOKIE);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 /**
  * CSRF guard for state-changing endpoints. SameSite=Lax already blocks
  * cross-site POSTs; this is the server-side belt-and-braces: an Origin
- * header must match the serving host, otherwise require Sec-Fetch-Site.
+ * header must match the request origin, otherwise require Sec-Fetch-Site.
  */
 function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (origin) {
     try {
-      return new URL(origin).host === request.headers.get("host");
+      return new URL(origin).origin === new URL(request.url).origin;
     } catch {
       return false;
     }
@@ -186,12 +335,38 @@ async function respond(response: Response): Promise<Response> {
 
 /* ---------- contributor portal ---------- */
 
-// post-login landing page; strict same-origin path only (kills //evil.com
-// and /\evil.com open-redirect variants)
-const NEXT_RE = /^\/[^\/\\]/;
-function safeNext(raw: string | null): string {
-  if (!raw || raw.length > 200 || !NEXT_RE.test(raw)) return "";
-  return raw;
+// Post-login landing page. Validate repeatedly decoded input as well as the
+// raw value: URL parsers strip ASCII controls, and encoded separators can become
+// // or \\ after the state cookie is decoded.
+export function safeNext(raw: string | null): string {
+  if (
+    !raw ||
+    raw.length > 200 ||
+    !raw.startsWith("/") ||
+    raw.startsWith("//")
+  ) {
+    return "";
+  }
+
+  let candidate = raw;
+  for (let i = 0; i < 2; i++) {
+    if (/[\x00-\x20\x7f\\]/.test(candidate)) return "";
+    try {
+      candidate = decodeURIComponent(candidate);
+    } catch {
+      return "";
+    }
+  }
+  if (candidate.startsWith("//") || /[\x00-\x20\x7f\\]/.test(candidate)) {
+    return "";
+  }
+
+  try {
+    const parsed = new URL(raw, "https://adventurepilot.dev");
+    return parsed.origin === "https://adventurepilot.dev" ? raw : "";
+  } catch {
+    return "";
+  }
 }
 
 async function portalLogin(request: Request, env: Env): Promise<Response> {
@@ -282,16 +457,48 @@ async function portalCallback(request: Request, env: Env): Promise<Response> {
       json({ ok: false, error: "GitHub user lookup failed" }, 400)
     );
 
+  const sessionId = await createStoredSession(env, tok.access_token);
+  if (!sessionId) {
+    // Do not leave an untracked GitHub credential behind if session storage is
+    // unavailable.
+    await revokeGithubToken(env, tok.access_token);
+    return callbackResponse(
+      json({ ok: false, error: "Session unavailable" }, 503)
+    );
+  }
+
   // NOTE: the contributor allowlist is enforced at /api/portal/submit, not
   // here — commenting is open to any GitHub user, submission stays
   // allowlist-only.
-  return callbackResponse({
-    status: 302,
-    headers: {
-      Location: safeNext(cookieNext) || "/contribute",
-      "Set-Cookie": `portal_token=${tok.access_token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/`,
-    },
+  const headers = new Headers({
+    Location: safeNext(cookieNext) || "/contribute",
   });
+  headers.append("set-cookie", sessionCookie(sessionId));
+  // Remove credentials issued by the previous cookie-based implementation.
+  headers.append("set-cookie", CLEAR_LEGACY_SESSION_COOKIE);
+  return callbackResponse({ status: 302, headers });
+}
+
+async function portalLogout(request: Request, env: Env): Promise<Response> {
+  if (!isSameOrigin(request)) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+
+  const sessionId = sessionIdFromRequest(request);
+  if (sessionId) {
+    const stored = await getStoredSession(env, sessionId);
+    if (stored) await revokeGithubToken(env, stored.token);
+    await deleteStoredSession(env, sessionId);
+  }
+
+  const headers = new Headers({
+    "content-type": "application/json",
+    "x-content-type-options": "nosniff",
+    "cache-control": "private, no-store",
+  });
+  headers.append("set-cookie", CLEAR_SESSION_COOKIE);
+  headers.append("set-cookie", CLEAR_LEGACY_SESSION_COOKIE);
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
 }
 
 type SubmitInput = {
@@ -427,8 +634,9 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
   if (!isSameOrigin(request)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
-  const token = parseCookies(request.headers.get("cookie")).portal_token;
-  if (!token) return json({ ok: false, error: "login" }, 401);
+  const session = await sessionFromRequest(request, env);
+  if (!session)
+    return json({ ok: false, error: "Session expired, sign in again" }, 401);
 
   let input: SubmitInput;
   try {
@@ -437,19 +645,16 @@ async function portalSubmit(request: Request, env: Env): Promise<Response> {
     return json({ ok: false, error: "Bad request" }, 400);
   }
 
-  const me = (await (await gh("/user", token)).json()) as { login?: string };
-  if (!me.login)
-    return json({ ok: false, error: "Session expired, sign in again" }, 401);
-  if (!(await isAllowlisted(me.login))) {
+  if (!(await isAllowlisted(session.login))) {
     return json(
-      { ok: false, error: `${me.login} is not on the contributor allowlist` },
+      { ok: false, error: `${session.login} is not on the contributor allowlist` },
       403
     );
   }
 
   return input.edit
-    ? portalEditSubmit(me.login, token, input)
-    : portalCreateSubmit(me.login, token, input);
+    ? portalEditSubmit(session.login, session.token, input)
+    : portalCreateSubmit(session.login, session.token, input);
 }
 
 async function portalCreateSubmit(
@@ -629,11 +834,9 @@ async function portalEdit(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET") {
     return json({ ok: false, error: "method not allowed" }, 405);
   }
-  const token = parseCookies(request.headers.get("cookie")).portal_token;
-  if (!token) return json({ ok: false, error: "login" }, 401);
-  const me = (await (await gh("/user", token)).json()) as { login?: string };
-  if (!me.login) return json({ ok: false, error: "login" }, 401);
-  if (!(await isAllowlisted(me.login))) {
+  const session = await sessionFromRequest(request, env);
+  if (!session) return json({ ok: false, error: "login" }, 401);
+  if (!(await isAllowlisted(session.login))) {
     return json({ ok: false, error: "not allowlisted" }, 403);
   }
   const kind = url.searchParams.get("kind") ?? "";
@@ -643,10 +846,10 @@ async function portalEdit(request: Request, env: Env): Promise<Response> {
   if (kind !== "blog" || !SLUG_RE.test(slug)) {
     return json({ ok: false, error: "bad request" }, 400);
   }
-  const entry = await fetchEntry(kind, slug, token);
+  const entry = await fetchEntry(kind, slug, session.token);
   if (!entry) return json({ ok: false, error: "not found" }, 404);
   const { fm, body } = parseMdx(entry.raw);
-  if (fm.author !== me.login && !isOwnerLogin(me.login)) {
+  if (fm.author !== session.login && !isOwnerLogin(session.login)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
   return json({
@@ -689,6 +892,7 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "GET /api/portal/session": { limit: 60, windowSec: 60 },
   "GET /api/portal/login": { limit: 10, windowSec: 60 },
   "GET /api/portal/callback": { limit: 10, windowSec: 60 },
+  "POST /api/portal/logout": { limit: 10, windowSec: 60 },
   // reads are generous but not unlimited: the all=1 path costs a GitHub
   // /user call per request, so the open read surface stays capped
   "GET /api/comments": { limit: 120, windowSec: 60 },
@@ -721,6 +925,66 @@ type DODoBinding = {
   idFromName(name: string): unknown;
   get(id: unknown): DOStub;
 };
+
+/** Server-side storage for opaque portal sessions. One object per session ID. */
+export class SessionDO {
+  state: DOState;
+  constructor(state: DOState) {
+    this.state = state;
+  }
+  async fetch(req: Request): Promise<Response> {
+    const sql = this.state.storage.sql;
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, token TEXT NOT NULL, expires_at INTEGER NOT NULL)"
+    );
+    const { pathname } = new URL(req.url);
+
+    if (pathname === "/put" && req.method === "POST") {
+      let input: { token?: unknown; expiresAt?: unknown };
+      try {
+        input = await req.json();
+      } catch {
+        return json({ ok: false, error: "bad request" }, 400);
+      }
+      if (
+        typeof input.token !== "string" ||
+        !input.token ||
+        input.token.length > 4096 ||
+        typeof input.expiresAt !== "number" ||
+        !Number.isFinite(input.expiresAt)
+      ) {
+        return json({ ok: false, error: "bad request" }, 400);
+      }
+      sql.exec(
+        "INSERT OR REPLACE INTO sessions (id, token, expires_at) VALUES (1, ?, ?)",
+        input.token,
+        input.expiresAt
+      );
+      return json({ ok: true });
+    }
+
+    if (pathname === "/get" && req.method === "GET") {
+      const row = sql
+        .exec<{ token: string; expires_at: number }>(
+          "SELECT token, expires_at FROM sessions WHERE id = 1"
+        )
+        .toArray()[0];
+      if (!row) return json({ ok: false }, 404);
+      if (row.expires_at <= Date.now()) {
+        sql.exec("DELETE FROM sessions WHERE id = 1");
+        return json({ ok: false }, 401);
+      }
+      return json({ ok: true, token: row.token, expiresAt: row.expires_at });
+    }
+
+    if (pathname === "/delete" && req.method === "POST") {
+      sql.exec("DELETE FROM sessions WHERE id = 1");
+      return json({ ok: true });
+    }
+
+    return json({ ok: false, error: "not found" }, 404);
+  }
+}
 
 export class RateLimitDO {
   state: DOState;
@@ -920,7 +1184,7 @@ async function moderateComment(
   if (!isSameOrigin(request)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
-  const login = await loginFromRequest(request);
+  const login = await loginFromRequest(request, env);
   if (!isOwnerLogin(login)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
@@ -1139,7 +1403,7 @@ async function ratingsList(request: Request, env: Env, url: URL): Promise<Respon
   const slug = url.searchParams.get("slug") ?? "";
   const board = openRatings(env, slug);
   if (board.error) return board.error;
-  const login = await loginFromRequest(request);
+  const login = await loginFromRequest(request, env);
   // audit flag is server-verified, same rule as the comment board
   const all =
     url.searchParams.get("all") === "1" && isOwnerLogin(login);
@@ -1156,7 +1420,7 @@ async function ratingsSet(request: Request, env: Env): Promise<Response> {
   if (!isSameOrigin(request)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
-  const login = await loginFromRequest(request);
+  const login = await loginFromRequest(request, env);
   if (!login) return json({ ok: false, error: "login" }, 401);
   let input: { slug?: string; lateral?: unknown; longitudinal?: unknown; traffic?: unknown };
   try {
@@ -1197,7 +1461,7 @@ async function ratingsClear(request: Request, env: Env): Promise<Response> {
   if (!isSameOrigin(request)) {
     return json({ ok: false, error: "forbidden" }, 403);
   }
-  const login = await loginFromRequest(request);
+  const login = await loginFromRequest(request, env);
   if (!login) return json({ ok: false, error: "login" }, 401);
   let input: { slug?: string };
   try {
@@ -1223,7 +1487,7 @@ async function ratingsClear(request: Request, env: Env): Promise<Response> {
    hottest reads on the site and change a few times a day, so they are
    served from the Cache API for ~60s — zero DO hops on a hit. Two
    guards keep personalization out of shared cache entries: a request
-   carrying the portal_token cookie never reads or writes the cache
+   carrying a portal session cookie never reads or writes the cache
    (those responses carry the caller's own `mine` rating and, for the
    owner with all=1, hidden comments), and ?all=1 is treated the same
    way. Any successful mutation deletes the exact list URL it changed
@@ -1237,7 +1501,7 @@ const API_CACHE_TTL_MS = 60_000;
 const API_CACHE_TS = "x-ap-cache-ts";
 
 function apiCacheEligible(request: Request, url: URL): boolean {
-  if (parseCookies(request.headers.get("cookie")).portal_token) return false;
+  if (hasPortalSessionCookie(request)) return false;
   if (url.searchParams.get("all") === "1") return false;
   return true;
 }
@@ -1257,6 +1521,7 @@ async function apiCacheStore(request: Request, res: Response): Promise<void> {
   if (!res.ok) return;
   const entry = res.clone();
   entry.headers.set(API_CACHE_TS, String(Date.now()));
+  entry.headers.set("cache-control", "public, max-age=60");
   await caches.default.put(request, entry);
 }
 
@@ -1265,17 +1530,15 @@ async function invalidateApiCache(
   request: Request,
   paths: string[]
 ): Promise<void> {
-  const host = request.headers.get("host");
-  if (!host) return;
+  const origin = new URL(request.url).origin;
   await Promise.all(
-    paths.map((p) => caches.default.delete(new Request(`https://${host}${p}`)))
+    paths.map((p) => caches.default.delete(new Request(`${origin}${p}`)))
   );
 }
 
 /* ---------- router ---------- */
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+async function routeRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
     // one canonical host: www 301s to the apex before anything else runs
@@ -1289,12 +1552,33 @@ export default {
         headers: { "content-type": "application/json" },
       });
     }
+
+    if (
+      (url.pathname === "/api/portal/login" ||
+        url.pathname === "/api/portal/callback" ||
+        url.pathname === "/api/portal/session" ||
+        url.pathname === "/api/portal/edit") &&
+      request.method !== "GET"
+    ) {
+      return json({ ok: false, error: "method not allowed" }, 405);
+    }
+    if (
+      (url.pathname === "/api/portal/submit" ||
+        url.pathname === "/api/portal/logout") &&
+      request.method !== "POST"
+    ) {
+      return json({ ok: false, error: "method not allowed" }, 405);
+    }
+
     const limited = await rateLimit(request, env, url.pathname);
     if (limited) return limited;
 
+    if (url.pathname === "/api/portal/logout") {
+      return portalLogout(request, env);
+    }
     if (url.pathname === "/api/portal/login") return portalLogin(request, env);
     if (url.pathname === "/api/portal/session") {
-      const login = await loginFromRequest(request);
+      const login = await loginFromRequest(request, env);
       if (!login) return json({ ok: false });
       return json({
         ok: true,
@@ -1342,7 +1626,7 @@ export default {
         if (url.searchParams.get("all") === "1") {
           // hidden comments are owner-only: verified server-side, the
           // client flag is never trusted on its own
-          all = isOwnerLogin(await loginFromRequest(request));
+          all = isOwnerLogin(await loginFromRequest(request, env));
         }
         const res = await board.stub.fetch(
           `http://do/list?all=${all ? 1 : 0}`
@@ -1362,7 +1646,7 @@ export default {
         if (!isSameOrigin(request)) {
           return json({ ok: false, error: "forbidden" }, 403);
         }
-        const login = await loginFromRequest(request);
+        const login = await loginFromRequest(request, env);
         if (!login) return json({ ok: false, error: "login" }, 401);
         let input: { kind?: string; slug?: string; body?: string };
         try {
@@ -1411,5 +1695,60 @@ export default {
     // Future: POST /api/stripe/webhook (deferred)
 
     return respond(await env.ASSETS.fetch(request));
+}
+
+async function finalizeResponse(
+  request: Request,
+  env: Env,
+  response: Response
+): Promise<Response> {
+  const url = new URL(request.url);
+  const legacyToken = parseCookies(request.headers.get("cookie"))[
+    LEGACY_SESSION_COOKIE
+  ];
+  if (
+    legacyToken &&
+    (url.pathname === "/api/portal/session" ||
+      url.pathname === "/api/portal/logout")
+  ) {
+    // These routes are rate-limited; do not allow static-asset request floods
+    // to trigger outbound GitHub revocation calls.
+    await revokeGithubToken(env, legacyToken);
+  }
+
+  if (!url.pathname.startsWith("/api/")) {
+    return clearLegacySessionCookie(request, response);
+  }
+
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(BASE_HEADERS)) {
+    headers.set(name, value);
+  }
+
+  const hasSession = hasPortalSessionCookie(request);
+  const anonymousRead =
+    request.method === "GET" &&
+    (url.pathname === "/api/comments" || url.pathname === "/api/ratings") &&
+    !hasSession &&
+    url.searchParams.get("all") !== "1";
+  headers.set(
+    "cache-control",
+    anonymousRead ? "public, max-age=60" : "private, no-store"
+  );
+
+  if (parseCookies(request.headers.get("cookie"))[LEGACY_SESSION_COOKIE]) {
+    headers.append("set-cookie", CLEAR_LEGACY_SESSION_COOKIE);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const response = await routeRequest(request, env);
+    return finalizeResponse(request, env, response);
   },
 };

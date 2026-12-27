@@ -191,6 +191,20 @@ export default function PortalForm({ models }: { models: Entry[] }) {
     setCustomTag("");
   }
 
+  async function logout() {
+    if (busy) return;
+    setBusy(true);
+    setMsg(null);
+    const res = await postJson("/api/portal/logout", {});
+    setBusy(false);
+    if (res.ok) {
+      setSession({ ok: false });
+      setMsg("Signed out.");
+    } else {
+      setMsg("Couldn't sign out. Please try again.");
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
@@ -271,12 +285,22 @@ export default function PortalForm({ models }: { models: Entry[] }) {
           {session === null ? (
             <span className="form-msg">Checking session…</span>
           ) : session.ok ? (
-            <span className="form-msg">
-              Signed in as <strong>@{session.login}</strong>
-              {needsAllowlist && session.allowlisted === false
-                ? " — contributor allowlist required to submit."
-                : ""}
-            </span>
+            <div className="row">
+              <span className="form-msg">
+                Signed in as <strong>@{session.login}</strong>
+                {needsAllowlist && session.allowlisted === false
+                  ? " — contributor allowlist required to submit."
+                  : ""}
+              </span>
+              <button
+                type="button"
+                className="btn-chip"
+                onClick={logout}
+                disabled={busy}
+              >
+                Sign out
+              </button>
+            </div>
           ) : (
             <a className="btn-ink" href="/api/portal/login">
               Sign in with GitHub

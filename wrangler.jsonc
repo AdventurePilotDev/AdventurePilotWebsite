@@ -26,6 +26,10 @@
       {
         "name": "RATINGS_DO",
         "class_name": "RatingDO"
+      },
+      {
+        "name": "SESSION_DO",
+        "class_name": "SessionDO"
       }
     ]
   },
@@ -41,6 +45,10 @@
     {
       "tag": "v3-ratings",
       "new_sqlite_classes": ["RatingDO"]
+    },
+    {
+      "tag": "v4-sessions",
+      "new_sqlite_classes": ["SessionDO"]
     }
   ]
 }
