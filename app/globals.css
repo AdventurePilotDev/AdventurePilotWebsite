@@ -257,6 +257,7 @@ a.card { display: block; text-decoration: none; color: inherit; }
 .comment-form .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
 .comments .form-msg { margin-top: 12px; }
 .portal-auth { margin-bottom: 26px; display: flex; align-items: center; gap: 16px; }
+.portal-auth .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* author/owner "edit" chip on entry detail pages; the <p> collapses while
    empty (signed out / not allowed) so no stray gap is reserved */
