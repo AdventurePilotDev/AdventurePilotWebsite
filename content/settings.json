@@ -548,7 +548,7 @@
       "d": "rivian-speed-limit-assist.md",
       "keys": [],
       "b": "Reads speed limits and can hold one as your cruising speed: Assist mode, with a 5 km hold.",
-      "keysNote": "not derivable: the SpeedLimit* yaml family predates the Assist feature on rel; tag maintained by hand"
+      "keysNote": "manual tag maintained by hand; YAML keys are not discriminating"
     },
     {
       "n": "Cruise Speed Buttons",
