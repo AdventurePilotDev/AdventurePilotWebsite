@@ -51,14 +51,15 @@ export default function GettingStarted() {
             </article>
             <article className="card reveal">
               <span className="chip-lg">STG</span>
+              <span className="tag-1">1.0</span>
               <h3>{COPY.BRANCH_STG.heading}</h3>
               <p>{COPY.BRANCH_STG.body}</p>
               <InstallPath path={COPY.BRANCH_STG.install} />
-              <p className="install-note">{COPY.BRANCH_STG.installNote}</p>
               <span className="meta">{COPY.BRANCH_STG.meta}</span>
             </article>
             <article className="card reveal">
               <span className="chip-lg">REL</span>
+              <span className="tag-1">1.0</span>
               <h3>{COPY.BRANCH_REL.heading}</h3>
               <p>{COPY.BRANCH_REL.body}</p>
               <InstallPath path={COPY.BRANCH_REL.install} />

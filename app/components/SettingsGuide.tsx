@@ -117,7 +117,7 @@ export default function SettingsGuide() {
             {COPY.GS_BRANCH_TAGS[f.t as keyof typeof COPY.GS_BRANCH_TAGS]}
           </span>
         ) : (
-          <span className="fnone">—</span>
+          <span className="ftag">{COPY.GS_BRANCH_TAGS.all}</span>
         )}
       </td>
       <td className="fblurb">
