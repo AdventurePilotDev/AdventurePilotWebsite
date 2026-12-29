@@ -98,7 +98,7 @@
     {
       "n": "Custom Lead Sensitivity",
       "c": "speed",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "custom-lead-sensitivity.md",
       "keys": [
@@ -109,7 +109,7 @@
     {
       "n": "Following Distance Offset",
       "c": "speed",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "following-distance-offset.md",
       "keys": [
@@ -145,7 +145,7 @@
     {
       "n": "Use Legacy (Chill) Speed Control",
       "c": "speed",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "legacy-chill-speed-control.md",
       "keys": [
@@ -156,7 +156,7 @@
     {
       "n": "Live Learning Speed Correction",
       "c": "speed",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "live-speed-correction.md",
       "keys": [
@@ -167,7 +167,7 @@
     {
       "n": "Minimum Stop Distance",
       "c": "speed",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "minimum-stop-distance.md",
       "keys": [
@@ -178,7 +178,7 @@
     {
       "n": "Model Speed Boost",
       "c": "speed",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "model-speed-boost.md",
       "keys": [
@@ -257,7 +257,7 @@
     {
       "n": "Lane Centering",
       "c": "lane",
-      "t": "stg+dev",
+      "t": "",
       "h": "any",
       "d": "lane-centering.md",
       "keys": [
@@ -293,7 +293,7 @@
     {
       "n": "Jetlink",
       "c": "lane",
-      "t": "dev",
+      "t": "",
       "h": "any",
       "d": "jetlink.md",
       "keys": [
@@ -337,7 +337,7 @@
     {
       "n": "Speed Badge",
       "c": "lane",
-      "t": "dev",
+      "t": "",
       "h": "any",
       "d": "speed-badge.md",
       "keys": [
@@ -372,7 +372,7 @@
     {
       "n": "Screen Saver",
       "c": "lane",
-      "t": "stg+dev",
+      "t": "",
       "h": "any",
       "d": "screen-saver.md",
       "keys": [
@@ -521,7 +521,7 @@
     {
       "n": "Steering Tune",
       "c": "vehicle",
-      "t": "dev",
+      "t": "",
       "h": "torque",
       "d": "rivian-steering-tune.md",
       "keys": [
@@ -532,7 +532,7 @@
     {
       "n": "Wheelbase & Off-Tracking",
       "c": "vehicle",
-      "t": "dev",
+      "t": "",
       "h": "any",
       "d": "rivian-wheelbase-offtracking.md",
       "keys": [

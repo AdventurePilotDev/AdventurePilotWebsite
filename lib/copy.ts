@@ -31,7 +31,6 @@ export const COPY = {
     heading: "Up-to-date and stable",
     body: "Reasonably current for those sensitive to change.",
     install: "adventurepilotdev/stg",
-    installNote: "Angle devices: adventurepilotdev/stg-a — going away early 2027",
     meta: "BRANCH · STG",
   },
   BRANCH_REL: {

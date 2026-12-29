@@ -116,8 +116,7 @@ PRs (the model-page `edit` chip is gone).
     the latest bug fixes and enhancements. Path: `adventurepilotdev/dev`
     *(drafted from owner notes — review)*
   - **STG:** Up-to-date and stable — reasonably current for those sensitive to
-    change. Path: `adventurepilotdev/stg` (Angle: `adventurepilotdev/stg-a`,
-    going away early 2027) *(drafted — review)*
+    change. Path: `adventurepilotdev/stg` *(drafted — review)*
   - **REL:** The most stable line, updated less often; misses out on a lot of
     the latest work. Path: `adventurepilotdev/rel` *(drafted — review)*
 

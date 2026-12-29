@@ -54,7 +54,6 @@ export default function GettingStarted() {
               <h3>{COPY.BRANCH_STG.heading}</h3>
               <p>{COPY.BRANCH_STG.body}</p>
               <InstallPath path={COPY.BRANCH_STG.install} />
-              <p className="install-note">{COPY.BRANCH_STG.installNote}</p>
               <span className="meta">{COPY.BRANCH_STG.meta}</span>
             </article>
             <article className="card reveal">
