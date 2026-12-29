@@ -1,0 +1,158 @@
+<!doctype html>
+<!--
+  Blog Open Graph image prototype (1200x630).
+  Serve the repo root, then open:
+    /scripts/blog-og-image.html?variant=a&title=Lorem%20ipsum%20dolor%20sit%20amet
+  Variants: a (highlight), b (bottom editorial), c (white title card).
+  Optional emphasis: *phrase* in the title or &emphasis=phrase.
+  With no emphasis, the title stays plain. The default title is lorem ipsum.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@900&family=JetBrains+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        --title-size: 64px;
+        background: #fde01c;
+        color: #101013;
+        font-family: "Overpass", sans-serif;
+        position: relative;
+      }
+      .road {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 560px;
+        height: 630px;
+      }
+      .brand {
+        position: absolute;
+        left: 64px;
+        top: 42px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        font-family: "Overpass", sans-serif;
+        font-size: 17px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .diamond {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        background: #fcfcfb;
+        border: 2px solid #101013;
+        transform: rotate(45deg);
+      }
+      .frame {
+        position: relative;
+        z-index: 1;
+        width: 620px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 100px 0 64px 64px;
+      }
+      h1 {
+        max-width: 550px;
+        font-size: var(--title-size);
+        font-weight: 900;
+        line-height: 0.98;
+        letter-spacing: -0.025em;
+        text-transform: uppercase;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      .emphasis {
+        background: linear-gradient(180deg, transparent 58%, #fcfcfb 58%, #fcfcfb 92%, transparent 92%);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .rule {
+        display: none;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 26px;
+        max-width: 220px;
+      }
+      .rule .line { flex: 1; border-top: 3px dashed #101013; }
+      .rule .diamond { width: 12px; height: 12px; flex-basis: 12px; }
+      body[data-variant="b"] .frame { justify-content: flex-end; padding-bottom: 64px; }
+      body[data-variant="b"] h1 {
+        font-size: calc(var(--title-size) * 0.92);
+        line-height: 1.02;
+        text-transform: none;
+      }
+      body[data-variant="b"] .emphasis { background: none; }
+      body[data-variant="b"] .rule { display: flex; }
+      body[data-variant="c"] h1 {
+        max-width: 570px;
+        padding: 18px 20px;
+        font-size: calc(var(--title-size) * 0.82);
+        background: #fcfcfb;
+        border: 3px solid #101013;
+        box-shadow: 8px 8px 0 #101013;
+      }
+      body[data-variant="c"] .emphasis { background: none; }
+    </style>
+  </head>
+  <body data-variant="a">
+    <svg class="road" viewBox="0 0 640 630" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <polygon points="270,0 370,0 570,630 70,630" fill="#101013" />
+      <polygon points="312,70 328,70 331,150 309,150" fill="#fde01c" />
+      <polygon points="306,230 334,230 338,350 302,350" fill="#fde01c" />
+      <polygon points="299,430 341,430 346,590 294,590" fill="#fde01c" />
+    </svg>
+    <div class="brand">
+      <span>adventurepilot.dev</span>
+    </div>
+    <main class="frame">
+      <div class="rule" aria-hidden="true">
+        <span class="line"></span>
+        <span class="diamond"></span>
+        <span class="line"></span>
+      </div>
+      <h1 id="title"></h1>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const requestedTitle = params.get("title") || "Lorem ipsum dolor sit amet";
+      const inlineEmphasis = requestedTitle.match(/\*([^*]+)\*/);
+      const title = (inlineEmphasis
+        ? requestedTitle.replace(/\*([^*]+)\*/g, "$1")
+        : requestedTitle
+      ).trim() || "Lorem ipsum dolor sit amet";
+      const emphasis = params.get("emphasis") || inlineEmphasis?.[1] || "";
+      const requestedVariant = params.get("variant");
+      const variant = ["a", "b", "c"].includes(requestedVariant) ? requestedVariant : "a";
+      document.body.dataset.variant = variant;
+
+      const titleElement = document.getElementById("title");
+      const emphasisIndex = emphasis ? title.indexOf(emphasis) : -1;
+      if (emphasisIndex >= 0) {
+        const highlight = document.createElement("span");
+        highlight.className = "emphasis";
+        highlight.textContent = emphasis;
+        titleElement.append(
+          document.createTextNode(title.slice(0, emphasisIndex)),
+          highlight,
+          document.createTextNode(title.slice(emphasisIndex + emphasis.length)),
+        );
+      } else {
+        titleElement.textContent = title;
+      }
+
+      const titleSize = title.length > 72 ? 44 : title.length > 48 ? 54 : 64;
+      document.body.style.setProperty("--title-size", `${titleSize}px`);
+    </script>
+  </body>
+</html>
