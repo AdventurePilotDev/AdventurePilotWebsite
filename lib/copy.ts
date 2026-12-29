@@ -94,6 +94,7 @@ export const COPY = {
     docs: "Docs",
   },
   GS_BRANCH_TAGS: {
+    all: "ALL",
     dev: "dev today",
     "stg+dev": "stg + dev today",
   },

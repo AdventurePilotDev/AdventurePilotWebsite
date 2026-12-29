@@ -109,6 +109,8 @@ PRs (the model-page `edit` chip is gone).
 - **Branch presentation:** dev, stg and rel are openpilot 1.0. dev is the
   featured/preferred line (flashy treatment); stg and rel are the conservative
   options.
+- **Settings branch chips:** `ALL` means the feature is present on dev, stg, and rel;
+  partial availability is labeled `dev today` or `stg + dev today`.
 - **Install help:** No instruction line on the page. Each branch path has a
   "?" button that opens the install illustrations (comma 4 + comma 3X device
   screens, verbatim device UI) with that branch's URL pre-filled. *(owner
