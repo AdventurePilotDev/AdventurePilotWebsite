@@ -31,13 +31,13 @@ export const COPY = {
     heading: "Up-to-date and stable",
     body: "Reasonably current for those sensitive to change.",
     install: "adventurepilotdev/stg",
-    meta: "BRANCH · STG",
+    meta: "BRANCH · STG · OPENPILOT 1.0",
   },
   BRANCH_REL: {
     heading: "The most stable line",
     body: "Updated less often — and misses out on a lot of the latest work.",
     install: "adventurepilotdev/rel",
-    meta: "BRANCH · REL",
+    meta: "BRANCH · REL · OPENPILOT 1.0",
   },
   // ---- getting started: how to interact ----
   GS_INTERACT_KICKER: "Controls",

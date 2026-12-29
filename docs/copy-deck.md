@@ -106,8 +106,9 @@ PRs (the model-page `edit` chip is gone).
 - **Page h1:** Ready to start a new adventure?
 - **Page intro:** Getting AdventurePilot onto your Comma 3x or Comma 4 is super
   easy.
-- **Branch presentation:** dev is the featured/preferred line (flashy
-  treatment, "1.0" tag); stg and rel are the conservative options.
+- **Branch presentation:** dev, stg and rel are openpilot 1.0. dev is the
+  featured/preferred line (flashy treatment); stg and rel are the conservative
+  options.
 - **Install help:** No instruction line on the page. Each branch path has a
   "?" button that opens the install illustrations (comma 4 + comma 3X device
   screens, verbatim device UI) with that branch's URL pre-filled. *(owner

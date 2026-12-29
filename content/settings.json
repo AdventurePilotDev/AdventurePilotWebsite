@@ -304,7 +304,7 @@
     {
       "n": "OSM Maps: Around Me",
       "c": "lane",
-      "t": "dev",
+      "t": "",
       "h": "any",
       "d": "osm-map-area.md",
       "keys": [],
@@ -385,7 +385,7 @@
     {
       "n": "OPRivView",
       "c": "lane",
-      "t": "dev",
+      "t": "",
       "h": "any",
       "d": "oprivview.md",
       "keys": [],
@@ -543,7 +543,7 @@
     {
       "n": "Speed Limit Assist",
       "c": "vehicle",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "rivian-speed-limit-assist.md",
       "keys": [],
@@ -553,7 +553,7 @@
     {
       "n": "Cruise Speed Buttons",
       "c": "vehicle",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "rivian-cruise-buttons.md",
       "keys": [],
@@ -563,7 +563,7 @@
     {
       "n": "Set-Speed Snap",
       "c": "vehicle",
-      "t": "dev",
+      "t": "",
       "h": "long",
       "d": "rivian-set-speed-snap.md",
       "keys": [],
