@@ -171,6 +171,20 @@ export const COPY = {
     ERR_RATE: "Slow down — try again in a bit.",
     ERR_AUTH: "Sign in to comment.",
   },
+  BLOG_ENGAGEMENT: {
+    LIKE: "Like",
+    LIKED: "Liked",
+    LIKING: "Liking…",
+    LIKE_ONE: "like",
+    LIKES: "likes",
+    SHARE: "Share this post",
+    COPY_LINK: "Copy link",
+    COPIED: "Link copied.",
+    COPY_ERROR: "Couldn't copy link.",
+    LOAD_ERROR: "Couldn't load likes.",
+    LIKE_ERROR: "Couldn't update like — try again.",
+    RATE_ERROR: "Slow down — try again in a bit.",
+  },
   DISCLAIMER_SHORT:
     "AdventurePilot is alpha software, provided as-is with no warranty. Not affiliated with comma.ai, sunnypilot, or any automaker.",
   DISCLAIMER_FULL:

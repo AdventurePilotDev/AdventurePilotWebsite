@@ -9,6 +9,7 @@ type Env = {
   RATE_LIMIT_DO?: DODoBinding;
   COMMENTS_DO?: DODoBinding;
   RATINGS_DO?: DODoBinding;
+  LIKES_DO?: DODoBinding;
   SESSION_DO?: DODoBinding;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
@@ -905,6 +906,10 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   "GET /api/ratings": { limit: 120, windowSec: 60 },
   "POST /api/ratings": { limit: 10, windowSec: 60 },
   "POST /api/ratings/clear": { limit: 10, windowSec: 60 },
+  // Anonymous likes are public reads but bounded writes, like other community
+  // mutations. The client also guards repeat clicks for the current browser.
+  "GET /api/likes": { limit: 120, windowSec: 60 },
+  "POST /api/likes": { limit: 10, windowSec: 60 },
 };
 
 type DOState = {
@@ -1374,6 +1379,57 @@ function openRatings(env: Env, slug: string): Board {
   };
 }
 
+/* ---------- anonymous blog likes (per-post Durable Object) ---------- */
+
+export class LikeDO {
+  state: DOState;
+  constructor(state: DOState) {
+    this.state = state;
+  }
+  async fetch(req: Request): Promise<Response> {
+    const { pathname } = new URL(req.url);
+    const sql = this.state.storage.sql;
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS blog_likes (id INTEGER PRIMARY KEY, count INTEGER NOT NULL)"
+    );
+    sql.exec("INSERT OR IGNORE INTO blog_likes (id, count) VALUES (1, 0)");
+
+    if (pathname === "/count") {
+      const row = sql
+        .exec<{ count: number }>(
+          "SELECT count FROM blog_likes WHERE id = 1"
+        )
+        .toArray()[0];
+      return json({ ok: true, count: row?.count ?? 0 });
+    }
+
+    if (pathname === "/like" && req.method === "POST") {
+      sql.exec("UPDATE blog_likes SET count = count + 1 WHERE id = 1");
+      const row = sql
+        .exec<{ count: number }>(
+          "SELECT count FROM blog_likes WHERE id = 1"
+        )
+        .toArray()[0];
+      return json({ ok: true, count: row?.count ?? 0 });
+    }
+
+    return json({ ok: false, error: "not found" }, 404);
+  }
+}
+
+/** Open one blog's like counter, or return a ready-made validation error. */
+function openLikes(env: Env, slug: string): Board {
+  if (!SLUG_RE.test(slug)) {
+    return { error: json({ ok: false, error: "bad request" }, 400) };
+  }
+  if (!env.LIKES_DO) {
+    return { error: json({ ok: false, error: "likes unavailable" }, 502) };
+  }
+  return {
+    stub: env.LIKES_DO.get(env.LIKES_DO.idFromName(slug)),
+  };
+}
+
 /** GET /api/ratings — aggregate (single slug), batch (?slugs=), or owner audit (?all=1) */
 async function ratingsList(request: Request, env: Env, url: URL): Promise<Response> {
   const slugsParam = url.searchParams.get("slugs");
@@ -1483,7 +1539,7 @@ async function ratingsClear(request: Request, env: Env): Promise<Response> {
 }
 
 /* ---------- edge cache for anonymous reads ----------
-   GET /api/ratings (single + batch) and GET /api/comments are the
+   GET /api/ratings (single + batch), GET /api/comments, and GET /api/likes are the
    hottest reads on the site and change a few times a day, so they are
    served from the Cache API for ~60s — zero DO hops on a hit. Two
    guards keep personalization out of shared cache entries: a request
@@ -1593,6 +1649,44 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/api/portal/edit") {
       return portalEdit(request, env);
     }
+    if (url.pathname === "/api/likes") {
+      if (request.method === "GET") {
+        const eligible = apiCacheEligible(request, url);
+        if (eligible) {
+          const hit = await apiCacheGet(request);
+          if (hit) return hit;
+        }
+        const board = openLikes(env, url.searchParams.get("slug") ?? "");
+        if (board.error) return board.error;
+        const res = await board.stub.fetch("http://do/count");
+        if (!res.ok) return json({ ok: false, error: "likes unavailable" }, 502);
+        const out = json(await res.json());
+        if (eligible) await apiCacheStore(request, out);
+        return out;
+      }
+      if (request.method === "POST") {
+        if (!isSameOrigin(request)) {
+          return json({ ok: false, error: "forbidden" }, 403);
+        }
+        let input: { slug?: unknown } | null;
+        try {
+          input = (await request.json()) as { slug?: unknown } | null;
+        } catch {
+          return json({ ok: false, error: "bad request" }, 400);
+        }
+        const slug = typeof input?.slug === "string" ? input.slug : "";
+        const board = openLikes(env, slug);
+        if (board.error) return board.error;
+        const res = await board.stub.fetch("http://do/like", { method: "POST" });
+        if (!res.ok) return json({ ok: false, error: "likes unavailable" }, 502);
+        await invalidateApiCache(request, [
+          `/api/likes?slug=${encodeURIComponent(slug)}`,
+        ]);
+        return json(await res.json());
+      }
+      return json({ ok: false, error: "method not allowed" }, 405);
+    }
+
     if (url.pathname === "/api/ratings") {
       if (request.method === "GET") {
         const eligible = apiCacheEligible(request, url);
@@ -1728,7 +1822,9 @@ async function finalizeResponse(
   const hasSession = hasPortalSessionCookie(request);
   const anonymousRead =
     request.method === "GET" &&
-    (url.pathname === "/api/comments" || url.pathname === "/api/ratings") &&
+    (url.pathname === "/api/comments" ||
+      url.pathname === "/api/ratings" ||
+      url.pathname === "/api/likes") &&
     !hasSession &&
     url.searchParams.get("all") !== "1";
   headers.set(

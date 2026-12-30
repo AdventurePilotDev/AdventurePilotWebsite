@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  Blog engagement prototype: anonymous like + compact sharing controls.
+  Open directly or serve the repository root and visit /prototypes/blog-engagement.html.
+  The controls are local UI demonstrations; the production API is separate.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog engagement prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../app/globals.css">
+  <style>
+    .prototype { padding: 48px 0 92px; }
+    .prototype > header { padding-bottom: 12px; }
+    .prototype .article-container { max-width: 760px; }
+    .prototype h1 { max-width: 700px; }
+    .prototype .md-body { margin-top: 28px; }
+    .prototype .comments { margin-top: 64px; }
+    .prototype .comment { max-width: 100%; }
+    .prototype .back-link-row { margin-top: 42px; }
+    @media (max-width: 600px) {
+      .prototype { padding-top: 32px; }
+      .prototype .md-body { margin-top: 22px; }
+      .engagement-row { gap: 10px; }
+      .prototype .comments { margin-top: 44px; }
+      .prototype .back-link-row { margin-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="prototype">
+    <header>
+      <div class="container article-container">
+        <span class="kicker">Blog</span>
+        <h1>This year at AdventurePilot</h1>
+        <div class="post-meta-row">
+          <div class="byline"><span>rawsignal</span><span class="byline-sep">·</span><span>December 29, 2026</span></div>
+        </div>
+        <div class="engagement-row" role="group" aria-label="Post engagement">
+          <div class="like-control-wrap">
+            <div class="like-control">
+              <span class="like-count" aria-live="polite">0 likes</span>
+              <button class="like-button" type="button" aria-pressed="false"><svg class="like-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg><span class="like-label">Like</span></button>
+            </div>
+          </div>
+          <div class="share-control-wrap">
+            <div class="share-control" role="group" aria-label="Share this post">
+              <a class="share-action" href="https://x.com/intent/post?text=This%20year%20at%20AdventurePilot&url=https%3A%2F%2Fadventurepilot.dev%2Fblog%2Fthis-year-at-adventurepilot" target="_blank" rel="noopener noreferrer" aria-label="Share this post on X" title="Share on X"><svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a>
+              <a class="share-action" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fadventurepilot.dev%2Fblog%2Fthis-year-at-adventurepilot" target="_blank" rel="noopener noreferrer" aria-label="Share this post on Facebook" title="Share on Facebook"><svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+              <button class="share-action copy-link" type="button" aria-label="Copy link" title="Copy link"><svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+            </div>
+            <span class="share-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section>
+      <div class="container article-container">
+        <div class="md-body">
+          <p>As we say goodbye to 2026, we reflect back on how much things have changed. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <p>With Openpilot 1.0, available now across all three AdventurePilot branches, drivers get improved lateral and longitudinal performance and a smoother experience.</p>
+          <p><strong>Looking ahead</strong></p>
+          <p>We welcome feedback and ideas as we continue to improve AdventurePilot for everyone.</p>
+        </div>
+
+        <section class="comments" aria-label="Comments">
+          <div class="comments-head">
+            <span class="kicker">Comments</span>
+            <span class="tag-1 comment-count">1 note</span>
+          </div>
+          <article class="comment">
+            <div class="comment-head"><div class="byline"><strong>ridge-runner</strong><span class="byline-sep">·</span><span>December 29, 2026</span></div></div>
+            <div class="comment-body">Looking forward to 2027. Thanks for the updates.</div>
+          </article>
+        </section>
+        <p class="back-link-row"><a class="back-link" href="/blog">← All posts</a></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const likeButton = document.querySelector(".like-button");
+    const likeCount = document.querySelector(".like-count");
+    let liked = false;
+    let count = 0;
+    likeButton.addEventListener("click", () => {
+      if (liked) return;
+      liked = true;
+      count += 1;
+      likeButton.setAttribute("aria-pressed", "true");
+      likeButton.querySelector(".like-label").textContent = "Liked";
+      likeButton.disabled = true;
+      likeCount.textContent = `${count} ${count === 1 ? "like" : "likes"}`;
+    });
+    const copyButton = document.querySelector(".copy-link");
+    const shareStatus = document.querySelector(".share-status");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        shareStatus.textContent = "Link copied.";
+      } catch {
+        shareStatus.textContent = "Copy the link from your browser.";
+      }
+    });
+  </script>
+</body>
+</html>

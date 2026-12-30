@@ -9,6 +9,26 @@ const jsonResponse = (body: unknown, status = 200) =>
     headers: { "content-type": "application/json" },
   });
 
+async function withMockCache(run: () => Promise<void>) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "caches");
+  Object.defineProperty(globalThis, "caches", {
+    configurable: true,
+    value: {
+      default: {
+        match: async () => null,
+        put: async () => undefined,
+        delete: async () => true,
+      },
+    },
+  });
+  try {
+    await run();
+  } finally {
+    if (original) Object.defineProperty(globalThis, "caches", original);
+    else delete (globalThis as any).caches;
+  }
+}
+
 test("OAuth stores the GitHub token server-side and logout revokes it", async () => {
   const originalFetch = globalThis.fetch;
   let storedToken = "";
@@ -150,4 +170,109 @@ test("unsupported OAuth methods are rejected", async () => {
   );
   assert.equal(response.status, 405);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
+});
+
+test("anonymous blog likes validate input and return updated counts", async () => {
+  let count = 0;
+  const env = {
+    ASSETS: { fetch: async () => new Response("not found", { status: 404 }) },
+    LIKES_DO: {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: async (input: string, init?: { method?: string }) => {
+          if (input.endsWith("/count")) return jsonResponse({ ok: true, count });
+          if (input.endsWith("/like") && init?.method === "POST") {
+            count += 1;
+            return jsonResponse({ ok: true, count });
+          }
+          return jsonResponse({ ok: false, error: "not found" }, 404);
+        },
+      }),
+    },
+  } as any;
+
+  await withMockCache(async () => {
+    const slug = "this-year-at-adventurepilot";
+    const get = await worker.fetch(
+      new Request(`https://adventurepilot.dev/api/likes?slug=${slug}`),
+      env
+    );
+    assert.equal(get.status, 200);
+    assert.deepEqual(await get.json(), { ok: true, count: 0 });
+    assert.equal(get.headers.get("cache-control"), "public, max-age=60");
+
+    const post = await worker.fetch(
+      new Request("https://adventurepilot.dev/api/likes", {
+        method: "POST",
+        headers: {
+          origin: "https://adventurepilot.dev",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ slug }),
+      }),
+      env
+    );
+    assert.equal(post.status, 200);
+    assert.deepEqual(await post.json(), { ok: true, count: 1 });
+    assert.equal(post.headers.get("cache-control"), "private, no-store");
+    assert.equal(count, 1);
+
+    const invalid = await worker.fetch(
+      new Request("https://adventurepilot.dev/api/likes?slug=..%2Fsecret"),
+      env
+    );
+    assert.equal(invalid.status, 400);
+
+    const crossOrigin = await worker.fetch(
+      new Request("https://adventurepilot.dev/api/likes", {
+        method: "POST",
+        headers: {
+          origin: "https://evil.example",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ slug }),
+      }),
+      env
+    );
+    assert.equal(crossOrigin.status, 403);
+    assert.equal(count, 1);
+  });
+});
+
+test("like writes honor the per-IP rate limiter", async () => {
+  let likeCalled = false;
+  const env = {
+    ASSETS: { fetch: async () => new Response("not found", { status: 404 }) },
+    RATE_LIMIT_DO: {
+      idFromName: (ip: string) => ip,
+      get: () => ({
+        fetch: async () =>
+          new Response(null, { status: 429, headers: { "retry-after": "60" } }),
+      }),
+    },
+    LIKES_DO: {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: async () => {
+          likeCalled = true;
+          return jsonResponse({ ok: true, count: 1 });
+        },
+      }),
+    },
+  } as any;
+
+  const response = await worker.fetch(
+    new Request("https://adventurepilot.dev/api/likes", {
+      method: "POST",
+      headers: {
+        origin: "https://adventurepilot.dev",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ slug: "this-year-at-adventurepilot" }),
+    }),
+    env
+  );
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
+  assert.equal(likeCalled, false);
 });

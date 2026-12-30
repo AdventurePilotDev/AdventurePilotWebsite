@@ -28,6 +28,10 @@
         "class_name": "RatingDO"
       },
       {
+        "name": "LIKES_DO",
+        "class_name": "LikeDO"
+      },
+      {
         "name": "SESSION_DO",
         "class_name": "SessionDO"
       }
@@ -49,6 +53,10 @@
     {
       "tag": "v4-sessions",
       "new_sqlite_classes": ["SessionDO"]
+    },
+    {
+      "tag": "v5-likes",
+      "new_sqlite_classes": ["LikeDO"]
     }
   ]
 }
