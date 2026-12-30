@@ -2,6 +2,7 @@ export type BlogShareLinks = {
   url: string;
   x: string;
   facebook: string;
+  bluesky: string;
 };
 
 /** Build canonical sharing URLs without carrying tracking/query parameters. */
@@ -19,5 +20,12 @@ export function blogShareLinks(
   x.searchParams.set("url", url);
   const facebook = new URL("https://www.facebook.com/sharer/sharer.php");
   facebook.searchParams.set("u", url);
-  return { url, x: x.toString(), facebook: facebook.toString() };
+  const bluesky = new URL("https://bsky.app/intent/compose");
+  bluesky.searchParams.set("text", `${title}\n${url}`);
+  return {
+    url,
+    x: x.toString(),
+    facebook: facebook.toString(),
+    bluesky: bluesky.toString(),
+  };
 }

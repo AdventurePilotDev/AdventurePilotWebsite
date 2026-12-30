@@ -80,4 +80,13 @@ test("blog sharing uses a canonical post URL and encoded destination", () => {
     "https://www.facebook.com/sharer/sharer.php"
   );
   assert.equal(facebook.searchParams.get("u"), links.url);
+  const bluesky = new URL(links.bluesky);
+  assert.equal(
+    bluesky.origin + bluesky.pathname,
+    "https://bsky.app/intent/compose"
+  );
+  assert.equal(
+    bluesky.searchParams.get("text"),
+    `This year & beyond\n${links.url}`
+  );
 });
