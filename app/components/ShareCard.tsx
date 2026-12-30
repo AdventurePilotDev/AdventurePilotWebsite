@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { COPY } from "@/lib/copy";
 import { blogShareLinks } from "@/lib/share";
-import { CopyLinkIcon, FacebookLogo, XLogo } from "./BrandIcons";
+import { BlueskyLogo, CopyLinkIcon, FacebookLogo, XLogo } from "./BrandIcons";
 
 const C = COPY.BLOG_ENGAGEMENT;
 
@@ -74,6 +74,16 @@ export default function ShareCard({
           title="Share on Facebook"
         >
           <FacebookLogo />
+        </a>
+        <a
+          className="share-action"
+          href={links.bluesky}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${C.SHARE} on Bluesky`}
+          title="Share on Bluesky"
+        >
+          <BlueskyLogo />
         </a>
         <button
           className="share-action copy-link"

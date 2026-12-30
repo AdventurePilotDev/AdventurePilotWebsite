@@ -145,7 +145,7 @@ PRs (the model-page `edit` chip is gone).
 - **Like:** `Like` → `Liked`; count uses `1 like` / `N likes`. Anonymous,
   one-way per browser, with server-side rate limiting. *(prototype labels;
   owner review)*
-- **Share:** `Share this post`; compact X/Facebook logo buttons and a
+- **Share:** `Share this post`; compact X/Facebook/Bluesky logo buttons and a
   copy-link icon, with accessible labels and tooltips.
   Feedback: `Link copied.` / `Couldn't copy link.`
 - **Like errors:** `Couldn't load likes.` / `Couldn't update like — try again.` /
