@@ -8,6 +8,8 @@ import { mdToHtml } from "@/lib/review";
 import Byline from "../../components/Byline";
 import Comments from "../../components/Comments";
 import EditEntryLink from "../../components/EditEntryLink";
+import LikeButton from "../../components/LikeButton";
+import ShareCard from "../../components/ShareCard";
 
 export function generateStaticParams() {
   const slugs = getEntrySlugs("blog");
@@ -48,18 +50,25 @@ export default async function BlogPost({
   if (!fs.existsSync(file)) notFound();
 
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
+  const title = typeof data.title === "string" ? data.title : slug;
 
   return (
     <main className="detail">
       <header>
         <div className="container">
           <span className="kicker">Blog</span>
-          <h1>{data.title}</h1>
-          <Byline
-            author={typeof data.author === "string" ? data.author : undefined}
-            date={data.date}
-            updated={typeof data.updated === "string" ? data.updated : undefined}
-          />
+          <h1>{title}</h1>
+          <div className="post-meta-row">
+            <Byline
+              author={typeof data.author === "string" ? data.author : undefined}
+              date={data.date}
+              updated={typeof data.updated === "string" ? data.updated : undefined}
+            />
+          </div>
+          <div className="engagement-row" role="group" aria-label="Post engagement">
+            <LikeButton slug={slug} />
+            <ShareCard slug={slug} title={title} />
+          </div>
           <p className="edit-row">
             <EditEntryLink
               kind="blog"

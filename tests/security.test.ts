@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { mdToHtml } from "../lib/review";
 import { safeNext } from "../workers/src/worker";
+import { blogShareLinks } from "../lib/share";
 
 test("Markdown removes dangerous link and image protocols", () => {
   for (const input of [
@@ -57,4 +58,26 @@ test("safeNext rejects external, control-character, and encoded redirect variant
   ]) {
     assert.equal(safeNext(input), "", JSON.stringify(input));
   }
+});
+
+test("blog sharing uses a canonical post URL and encoded destination", () => {
+  const links = blogShareLinks(
+    "this-year-at-adventurepilot",
+    "This year & beyond",
+    "https://adventurepilot.dev"
+  );
+  assert.equal(
+    links.url,
+    "https://adventurepilot.dev/blog/this-year-at-adventurepilot"
+  );
+  const x = new URL(links.x);
+  assert.equal(x.origin + x.pathname, "https://x.com/intent/post");
+  assert.equal(x.searchParams.get("text"), "This year & beyond");
+  assert.equal(x.searchParams.get("url"), links.url);
+  const facebook = new URL(links.facebook);
+  assert.equal(
+    facebook.origin + facebook.pathname,
+    "https://www.facebook.com/sharer/sharer.php"
+  );
+  assert.equal(facebook.searchParams.get("u"), links.url);
 });
