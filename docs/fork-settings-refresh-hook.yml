@@ -16,7 +16,7 @@ name: Notify website of settings schema changes
 
 on:
   push:
-    branches: [dev, dev-a, stg, stg-a, rel, rel-a]
+    branches: [dev, stg, stg-a, rel, rel-a]
     paths:
       - "openpilot/sunnypilot/sunnylink/settings_ui_src/pages/*.yaml"
 

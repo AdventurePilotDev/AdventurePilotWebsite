@@ -8,7 +8,7 @@
 //   node scripts/gen-settings-branches.mjs --write   update content/settings.json
 //   node scripts/gen-settings-branches.mjs --check   exit 1 on drift (CI warn step)
 //
-// Branch lines come in pairs (dev/dev-a, stg/stg-a, rel/rel-a); the docs treat
+// dev is a single branch; stg and rel still come in pairs (stg/stg-a, rel/rel-a). The docs treat
 // a pair as one line, so presence on either counts. A setting whose yaml key
 // exists on rel but describes only a partial feature (e.g. Screen Saver's
 // basic switch) should use keys that exist only with the full feature.
@@ -23,7 +23,7 @@
 import { readFileSync, writeFileSync } from "fs";
 
 const REPO = "AdventurePilotDev/AdventurePilot";
-const BRANCHES = ["dev", "dev-a", "stg", "stg-a", "rel", "rel-a"];
+const BRANCHES = ["dev", "stg", "stg-a", "rel", "rel-a"];
 const PAGES_DIR = "openpilot/sunnypilot/sunnylink/settings_ui_src/pages";
 const raw = (b, p) => `https://raw.githubusercontent.com/${REPO}/${b}/${p}`;
 
@@ -48,7 +48,7 @@ const present = (haystack, key) =>
 
 function tagFor(pres) {
   const rel = pres["rel"] || pres["rel-a"];
-  const dev = pres["dev"] || pres["dev-a"];
+  const dev = pres["dev"];
   const stg = pres["stg"] || pres["stg-a"];
   if (rel) return "";
   if (dev && stg) return "stg+dev";
