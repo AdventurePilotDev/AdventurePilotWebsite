@@ -16,7 +16,7 @@ When you add a setting, move it between branch lines, or change what it does:
 2. Do NOT hand-edit the branch tag (`t`) of entries that have `keys`. The
    website repo's refresh bot derives it from the Sunnylink schema yaml
    (`openpilot/sunnypilot/sunnylink/settings_ui_src/pages/*.yaml`) across
-   dev / dev-a / stg / stg-a / rel / rel-a and opens a PR when it drifts.
+   dev / stg / stg-a / rel / rel-a and opens a PR when it drifts.
    Tag semantics: `""` = on rel (stable), `"dev"`, `"stg"`, `"stg+dev"`.
 3. Entries with empty `keys` (device-only features, apps, or settings whose
    yaml can't discriminate them — see Screen Saver and Speed Limit Assist in

@@ -3,7 +3,6 @@
     "note": "Single source of truth for the Getting Started settings guide. Branch tags (t) of entries with keys are derived by scripts/gen-settings-branches.mjs from the fork's Sunnylink schema yaml on dev/stg/rel; entries with empty keys keep a manual tag.",
     "branches": [
       "dev",
-      "dev-a",
       "stg",
       "stg-a",
       "rel",

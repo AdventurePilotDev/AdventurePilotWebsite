@@ -48,7 +48,7 @@ jobs:
             echo "## Settings branch tag refresh"
             echo
             echo "Recomputed from the fork's Sunnylink schema yaml on"
-            echo "dev / dev-a / stg / stg-a / rel / rel-a."
+            echo "dev / stg / stg-a / rel / rel-a."
             echo
             echo "Review the tag changes; merging publishes them."
           } > pr-body.md
