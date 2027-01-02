@@ -382,13 +382,13 @@
       "keysNote": "discriminating keys: rel carries only the basic switch, not the text/logo feature"
     },
     {
-      "n": "OPRivView",
+      "n": "GeoRivView",
       "c": "lane",
       "t": "",
       "h": "any",
       "d": "oprivview.md",
       "keys": [],
-      "b": "Mirrors the device's driving screen live to a phone, tablet or head unit, overlay and all.",
+      "b": "Mirrors the comma's driving screen live to a phone, tablet or head unit. Choose Classic, like the comma 3X, or Detailed, with the driving data in cards.",
       "keysNote": "not in Sunnylink schema; tag maintained by hand"
     },
     {
